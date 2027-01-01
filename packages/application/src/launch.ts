@@ -1,7 +1,7 @@
 // Campaign instantiation. Only declarative, version-pinned commands enter the engine.
 import { z } from 'zod';
 import { canonical, plan, MAX_OPS, replay, resolve, type Context, type Operation } from '@cn2/core';
-import { CATALOG, sceneFrame } from '@cn2/modules';
+import { CATALOG, sceneFrame, editions, packChoices } from '@cn2/modules';
 import { CampaignBody, CampaignSetup, CardBody, Id, PersonaBody, type CampaignListing, type CampaignResponse } from '@cn2/contracts';
 import { campaignCard } from './library.ts';
 import { AI_DEFAULTS } from './director.ts';
@@ -171,6 +171,41 @@ function prepare(ctx:Context,p:Ports,b:CampaignBody,x:CampaignSetup) {
         if(!r.ok) fail(r.errors.slice(0,4).map(e=>'Step '+(i+e.index+1)+' '+ops[i+e.index]?.kind+' '+e.field+' ('+e.code+')').join('. '));
         initial.push({eventId:p.ids.next(),body:{type:'module',ops:[...r.ops],events:[...r.events]}});
         world=r.world;
+    }
+    // A platform definition alone does not create a playable outlet. Respect
+    // explicit disables, existing channels and story-specific settings.
+    const media=world['media'] as {platformDefs?:Record<string,{on?:boolean;channel?:unknown;name:string}>;
+        outlets?:Record<string,{name:string;seed?:string}>}|undefined;
+    const outlets=Object.values(media?.outlets??{});
+    const platforms=Object.entries(media?.platformDefs??{}).filter(([id,d])=>d.on===true&&d.channel&&
+        !outlets.some(o=>o.seed===id||o.name.toLowerCase()===d.name.toLowerCase())).map(([id])=>id);
+    if(platforms.length&&!ops.some(o=>o.kind==='media.platformsOn')){
+        const enable=command('media.platformsOn',{platforms});
+        const result=plan(CATALOG,bundle,world,{role:'owner',actorId:null,ops:[enable],newId:()=>p.ids.next()});
+        if(!result.ok)fail('Check the enabled platform and its channel settings.');
+        world=result.world;
+        ops.push(enable);
+        initial.push({eventId:p.ids.next(),body:{type:'module',ops:[...result.ops],events:[...result.events]}});
+    }
+    // Legacy bundles sometimes declare tolerance or a profile without a usable
+    // definition. Honor explicit pack settings and authored definitions first.
+    const substances=world['substance'] as {defs?:Record<string,unknown>}|undefined;
+    if(substances&&!packChoices(bundle).some(x=>x.id==='vices')){
+        const refs=new Set(ops.filter(o=>o.kind==='substance.profile'||o.kind==='substance.set')
+            .map(o=>(o.payload as {substance:string}).substance.toLowerCase()));
+        const missing:Operation[]=[];
+        for(const {op,if:condition,...def} of editions.find(e=>e.id==='vices')?.ops??[]){
+            const id=String(def['id']);
+            if(op==='substance.define'&&refs.has(id)&&!substances.defs?.[id])
+                missing.push(command(op,def));
+        }
+        if(missing.length){
+            const r=plan(CATALOG,bundle,world,{role:'owner',actorId:null,ops:missing,newId:()=>p.ids.next()});
+            if(!r.ok)fail('Check the referenced substance definitions.');
+            world=r.world;
+            ops.push(...missing);
+            initial.push({eventId:p.ids.next(),body:{type:'module',ops:[...r.ops],events:[...r.events]}});
+        }
     }
     const frame=sceneFrame(CATALOG,bundle,world);
     if(!frame.player || !frame.place || !frame.present.includes(frame.player)) fail('Opening needs a player at the visible starting place.');

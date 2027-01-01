@@ -12,7 +12,7 @@ export function isolatedWord(text: string, scene: Scene): string | null {
     // A token containing both scripts is still suspect inside dialogue, in either order.
     const fused = other.find(w => /\p{Script=Latin}\p{M}*\p{Script=Latin}/u.test(w));
     const word = fused ?? other[0]!;
-    if (!fused && (other.length !== 1 || words.length < 3 || !/^[\p{Ll}\p{Lo}]\p{M}*\p{L}/u.test(word))) return null;
+    if (!fused && (other.length !== 1 || words.length < 3 || (!/^\p{Script=Han}$/u.test(word) && !/^[\p{Ll}\p{Lo}]\p{M}*\p{L}/u.test(word)))) return null;
     if (['"' + word + '"', '“' + word + '”', '‘' + word + '’', "'" + word + "'"].some(q => text.includes(q))) return null;
     const scripts = [
         [/\p{Script=Cyrillic}/u, /\b(?:cyrillic|russian|ukrainian|bulgarian|serbian)\b/i],
@@ -88,6 +88,16 @@ export function rhythm(history: readonly string[], player: string): string {
     const military = /\b(?:soldiers?|sergeant|batt(?:lefield|alion)|platoon|warfare|chain of command|combat|salut(?:e[sd]?|ing)|tactical(?:ly)?|debrief(?:ing)?|briefing|doctrine|flanking|reconnaissance|mission accomplished|marching orders|rules of engagement|commanding officer|at ease|copy that|roger that)\b/i;
     if (recurring(legal)) notes.push('Give courtroom banter and mock legal declarations a rest, including in dialogue. Let the character say what they mean. Keep real legal matters and established facts accurate.');
     if (recurring(military)) notes.push('Rest military metaphors and mock orders in dialogue and narration. Show the immediate action or feeling in everyday language. Preserve literal service history and genuine military situations.');
+    // Count recurring forms across replies without feeding player text back as instructions.
+    const addresses = new Map<string,number>();
+    for(const text of recent){
+        const names=new Set([...text.matchAll(/,\s+(\p{Lu}[\p{L}'-]+)(?=[.!?,"\u201d])/gu)].map(m=>m[1]!));
+        for(const name of names)addresses.set(name,(addresses.get(name)??0)+1);
+    }
+    if([...addresses.values()].some(n=>n>=3))notes.push('Ease off repeated direct address. Reserve names and nicknames for moments that need them.');
+    if(frequent(/\b(?:okay|right|wow|yeah|oh)\b[,.!?]/i,4))notes.push('Skip automatic acknowledgements and repeated interjections.');
+    if(recurring(/\b(?:company policy|compliance|certifi\w+|infrastructure|requisition|management|contract\w*|department|officially|mandate|employee|approved|perks|merger|clause\w*)\b/i))
+        notes.push('Let a personal moment stay personal. Avoid turning ordinary exchanges into business metaphors, rules or mock announcements. Keep real work factual.');
     const openings = recent.map(x=>x.trim().match(/^[*_]*([\p{L}]+)\b/u)?.[1]?.toLowerCase());
     if (openings.some(w=>w && openings.filter(v=>v===w).length >= Math.max(3,recent.length*.6)))
         notes.push('Vary the name-first reaction opening. Try direct dialogue or a consequence.');
@@ -116,7 +126,7 @@ export function reportedOnly(quote:string, source:string): boolean {
 }
 
 export function copyWarnings(text:string) {
-    const hits = text.match(/\b[A-Za-z]+,[A-Z][a-z]+|\b[a-z]+[.!?] (?:she|he|they|it|that|we|you)\b|\byou (?:wanders|says|goes|thinks|walks)\b|\b(?:a|the)(?:fraction|instant|moment|second|minute)\b/gu) ?? [];
+    const hits = text.match(/\b[a-z]{3,},[a-z]{2,}\b|\b[A-Za-z]{3,}[.!?][A-Z][a-z]+\b|\b[A-Za-z]+,[A-Z][a-z]+|\b[a-z]+[.!?] (?:she|he|they|it|that|we|you)\b|\byou (?:wanders|says|goes|thinks|walks)\b|\b(?:a|the)(?:fraction|instant|moment|second|minute)\b/gu) ?? [];
     return [...new Set(hits)].slice(0,3);
 }
 

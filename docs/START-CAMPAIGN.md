@@ -43,3 +43,7 @@ Shared play is explicit. First create a shared instance when permitted. Later la
 ## Resource limits
 
 The HTTP envelope is limited to 16 MiB. Validation bounds nesting to 32 and visits to 400,000 values. Allow up to 200 roles with 20 variants each, 100 pairings, 15,000 world and 15,000 campaign operations, 2,000 per supplemental list, 30,000 combined authored commands and 24 million serialized expanded payload characters. The planner processes bounded batches in order. Art is limited to 1.4 million data URL characters per image and must pass the picture validator. The opening is limited to 50,000 characters. World Studio supports 2,000 places and 6,000 routes. Module constraints still apply. Preview every supported role and pairing before publishing. Installation checks the default, and launch rechecks the selected configuration.
+
+## Simulation setup checks
+
+At new launch, explicitly configured enabled channels are materialized when no platform selection operation was supplied. Disabled platforms stay disabled. An unregistered outlet can hold a handle while awaiting verification. Keep pending status in an open story thread until an actual response. A profile or tolerance referencing a known bundled substance can supply its missing definition at setup when there is no explicit pack selection for it. Authored definitions take precedence. Older saves retain their recorded setup.

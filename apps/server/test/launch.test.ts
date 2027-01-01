@@ -200,3 +200,22 @@ test('local campaign update is approved, additive and restricted to the owned pi
         assert.deepEqual(e.p.history.currentBranch(story),before);
     } finally {e.store.close();}
 });
+
+test('configured platform creates one unregistered outlet and respects disabled platforms',()=>{
+    const e=fixture();
+    try {
+        const payload={...b,version:4,operations:[...b.operations,
+            op('substance.profile',{who:'Kit',substance:'caffeine',text:'Likes tea.'}),
+            op('media.platform',{id:'gallery',name:'Gallery',kind:'cam',on:true}),
+            op('media.channel',{platform:'gallery',registered:false,handle:'workshop'}),
+            op('media.platform',{id:'closed',name:'Closed',kind:'cam',on:false}),
+            op('media.channel',{platform:'closed',registered:false})]};
+        const init={action:'author',payload},pre=e.req(init);
+        assert.ok(pre.approval,pre.error);
+        assert.ok(e.req({...init,approve:pre.approval}).campaign);
+        const state=e.state(e.launch({version:4}));
+        assert.ok((state.world['substance'] as {defs:Record<string,unknown>}).defs['caffeine']);
+        const m=state.world['media'] as {outlets:Record<string,{name:string;registered:boolean}>};
+        assert.deepEqual(Object.values(m.outlets).map(o=>[o.name,o.registered]),[['Gallery',false]]);
+    } finally{e.store.close();}
+});

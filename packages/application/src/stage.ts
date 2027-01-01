@@ -2,6 +2,7 @@
 // the state, with a model's permissions; one the story refuses is held for a person with the story's own reason, and
 // whatever depended on it is refused in its turn. Then the engine's own passes run, as after every turn. The copy is
 // thrown away: only the events go into the commit, with the text they came from.
+import { explicitRemoval, installedReference, measuredInterval, wardrobeGap } from './continuity.ts';
 import { effective, plan, runtime, type ModuleEvent, type Operation, type Role, type State, type World } from '@cn2/core';
 import { CATALOG, autopilotPlan, autopilotScene, billsDue, crewNote, leastPlan, sceneFrame } from '@cn2/modules';
 import type { Candidate, Finding, Scene } from './director.ts';
@@ -19,7 +20,7 @@ export function stage(state: Pick<State, 'bundle' | 'world'>, candidates: readon
     const ops: Operation[] = [], events: ModuleEvent[] = [], refused: Finding[] = [];
     let world = state.world;
     for (const c of candidates) {
-        const batch = pair?.move === c ? pair.ops : [c.op];
+        const batch = pair?.move === c ? pair.ops : [installedReference(world,c.op)];
         const r = tryOps(state.bundle, world, batch, 'model', newId);
         if ('why' in r) {
             // An unknown seat need not invalidate a separately stated pose. Revalidate every
@@ -200,8 +201,12 @@ function jointMove(scene: Scene, candidates: readonly Candidate[], findings: rea
 
 /** Apply dialogue once, before due work. */
 export function stageTurn(scene: Scene, reply: string, candidates: readonly Candidate[], findings: readonly Finding[], newId: NewId): Staged & { refused: Finding[]; speechCarry?: number } {
+    candidates=[...candidates,...explicitRemoval(scene,reply,candidates,findings)];
+    const measured=measuredInterval(scene,reply,candidates,findings);
+    if(measured)candidates=[...candidates,measured];
     const pair = jointMove(scene,candidates,findings);
     const staged = stage(scene.state, candidates, newId, pair);
+    if(!scene.deferTracking)staged.refused.push(...wardrobeGap(scene,staged.world));
     if ([...findings,...staged.refused].some(f => f.ops.some(o => o.kind.startsWith('clock.'))) ||
         (staged.events.some(e => e.type.startsWith('clock.')) && !candidates.some(c => c.op.kind === 'clock.advance'))) return staged;
     const pace = dialoguePlan(scene,reply,candidates);

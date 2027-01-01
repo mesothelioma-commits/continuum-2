@@ -29,3 +29,22 @@ test('local tool requires the named admin owner and exact scene, previews and co
         assert.equal(run(audit).status,'denied');
     } finally {e.store.close();}
 });
+
+test('repair validates the whole batch, fences stale writes and only accepts private media',()=>{
+    const e=setup({});
+    try {
+        e.store.admins.set(ALEX,true);
+        const q={story:e.story,branch:e.view().branch.id,head:e.view().head,at:e.now().slice(0,16)};
+        const run=(action:string,ops:object[])=>ownerCommand(e.p,e.publish,'Alex',{...q,action,change:{ops}});
+        const tick={kind:'clock.advance',schema:1,payload:{minutes:11}};
+        assert.equal(run('apply',[tick,tick]).status,'invalid');
+        assert.equal(run('apply',[{kind:'media.add',schema:1,payload:{purpose:'channel'}}]).status,'invalid');
+        assert.notEqual(run('apply',[tick,{kind:'item.move',schema:1,payload:{}}]).status,'committed');
+        const ops=[tick,{kind:'scene.set',schema:1,payload:{summary:'A quiet visit.'}}];
+        assert.equal(run('preview',ops).status,'preview');
+        assert.equal(e.view().head,q.head);
+        assert.equal(run('apply',ops).status,'committed');
+        assert.equal(e.now().slice(11,16),'15:12');
+        assert.equal(run('apply',ops).status,'stale');
+    } finally {e.store.close();}
+});

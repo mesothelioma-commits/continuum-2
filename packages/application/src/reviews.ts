@@ -113,6 +113,8 @@ export function reviewQueue(ctx: Context, p: Ports, storyId: string): Ranked[] |
         if (kind === 'untracked' || kind === 'conflict') return {record,level:'important',reason:'The reply needs attention.'};
         if (id && ops.length === 1) {
             const op = ops[0]!, target = field(op);
+            if(kind==='held' && validationCode==='not_found' && /^(media\.(?:browse|outletUpdate)|phone\.(?:answer|hangup)|knowledge\.add)$/.test(op.kind))
+                return {record,level:'diagnostic',reason:'Missing reference. Check the source and setup before retrying.'};
             if (recorded.get(id)?.has(canonical(op))) return {record,level:'routine',reason:'Already recorded on or immediately after this turn.'};
             // A background estimate belongs to its source turn. A later explicit
             // correction or enough elapsed time makes replaying that estimate unsafe.

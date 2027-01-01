@@ -181,9 +181,16 @@ function physical(scene:Scene, pack:Pack, world:Physical, blocked:Set<string>) {
     return {stage,acts};
 }
 
+function needsContinuity(scene:Scene){
+    const media=scene.state.world['media'] as {platformDefs?:Record<string,unknown>}|undefined;
+    return !!scene.campaignGuidance||Object.keys(media?.platformDefs??{}).length>0;
+}
+
 export function narrationPacks(scene:Scene) {
     const packs=activePacks(scene.state.bundle);
-    if(!packs.length) return {text:'',avoid:[],words:0};
+    const guard=needsContinuity(scene) ?
+        'Respect the current room, worn layers and actual holders. Follow stated changes in order. Never invent a prior move, wardrobe change, consent or player action to bridge a gap. Keep screen content separate from people in the room. Pending submissions are not approvals. A timer or playback length is not the current time. Check spacing, language and names before responding.' : '';
+    if(!packs.length) return {text:guard,avoid:[],words:0};
     const world=scene.state.world as Physical;
     const {blocked,lines}=attempts(scene,packs,world);
     const out=new Set<string>(lines), avoid=new Set<string>();
@@ -222,11 +229,23 @@ export function narrationPacks(scene:Scene) {
     const {loreTotal,loreChars}=packSettings(scene.state.bundle);
     const summary=(scene.state.world['scene'] as {summary?:string}|undefined)?.summary??'';
     out.add(lore(packs,[...scene.lines.slice(-3).map(l=>l.text),scene.player,summary].join('\n'),scene.player,loreTotal,loreChars));
+    if(guard)out.add(guard);
     return {text:[...out].filter(Boolean).join('\n'),avoid:[...avoid],words};
 }
 
 export function trackerPacks(scene:Scene) {
     const out=new Set<string>();
+    const w=scene.state.world;
+    if(needsContinuity(scene)){
+    if(w['media'])out.add('Distinguish people on screen from the scene. For completed captures include a title, device, by and shows. Use private purpose unless explicitly for publication. A pending channel submission is registered false. Only use installed outlets.');
+    if(w['clothing'])out.add('Track each garment on removal and dressing, using the worn item and stated destination. Resolve both people on shared moves. End contacts explicitly stopped. Never infer a move from furniture alone.');
+    if(w['clock'])out.add('Estimate elapsed time across completed activity in context, including dressing, cleanup and playback. Count overlapping speech once. Separate elapsed time from deadlines, durations left, on-screen events and future plans.');
+    const defs=(w['substance'] as {defs?:Record<string,{forms:Record<string,unknown>}>}|undefined)?.defs;
+    if(defs)out.add('Available substance IDs and forms (empty means omit use): '+JSON.stringify(Object.entries(defs).slice(0,32).map(([id,d])=>[id,Object.keys(d.forms).slice(0,20)])));
+    const profiles=(w['fluid'] as {profiles?:Record<string,Record<string,unknown>>}|undefined)?.profiles;
+    if(profiles)out.add('Use only existing release kinds for each present actor. Never infer one from another: '+JSON.stringify(scene.frame.present.map(id=>[scene.frame.names[id],Object.keys(profiles[id]??{})])));
+
+    }
     for(const {pack,values} of activePacks(scene.state.bundle)) {
         out.add(fill(trackerNote(pack),values));
         if(pack.acts) {

@@ -16,6 +16,7 @@ test('Language review distinguishes stray words from quotations, names and multi
     assert.equal(isolatedWord('She whispers, “Welcome, 친구.”', scene), '친구');
     for (const line of ['She calls to Иван.', 'The label reads “мост”.', 'She says, “Доброе утро, my friend.”', 'She orders a café au lait.'])
         assert.equal(isolatedWord(line, scene), null);
+    assert.equal(isolatedWord('She looks at the \u89d2 of the room.', scene), '\u89d2');
     const draft = 'She calls him друг.';
     assert.equal(isolatedWord(draft, sceneOf(s, 'I say друг.')), null);
     assert.equal(isolatedWord(draft, sceneOf(s, 'I wave.', { settings: { style: 'Use Russian greetings.' } })), null);

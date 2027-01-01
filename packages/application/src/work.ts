@@ -3,6 +3,7 @@
 // again on the story as it stands when it is done: a result that no longer fits is dropped, one whose reply was undone,
 // edited or taken out expires, and none is written while a reply is being written. What it may do by itself is fixed
 // here per kind of work; anything else goes to a person.
+import {repeatedMemory} from './continuity.ts';
 import { heldElsewhere } from './world-log.ts';
 import { canonical, effective, plan, type ModuleEvent, type Operation, type Role } from '@cn2/core';
 import { CATALOG } from '@cn2/modules';
@@ -79,6 +80,7 @@ export function workHandler(director: Director, publish: Publish): Handler {
         let world = then.state.world;
         for (const o of out.ops) {
             if (!may.kinds.includes(o.kind)) { findings.push({ kind: 'held', why: 'Background work may not do this by itself.', quote: '', ops: [o], cites: [] }); continue; }
+            if(repeatedMemory(world,o)){notes.push('Existing memory retained.');continue;}
             const r = plan(CATALOG, then.state.bundle, world, { ops: [o], role: may.as, actorId: null, newId: () => p.ids.next() });
             if (!r.ok) { notes.push(`dropped ${o.kind}: ${r.errors.map(e => e.message).join('; ')}`); continue; }
             ops.push(...r.ops); events.push(...r.events); world = r.world;

@@ -66,3 +66,7 @@ The opt-in owner socket accepts a single compact JSON line up to 2 Mi characters
 ## Optional party hooks
 
 Forward the two [signed party POST endpoints](OPTIONAL-INTEGRATIONS.md#discord-and-slack-parties) unchanged over HTTPS. Maintain clock synchronization. No incoming message subscription or additional port is needed. Keep a single server writer for party-channels.json in the data directory. Restrict backups and rotate credentials after exposure. Before restoring older data stop the service and set aside the channel file to prevent publishing to stale links. Reconnect explicitly after checking membership.
+
+## Owner continuity maintenance
+
+The local owner socket accepts a bounded change.ops array through preview and apply. It allows selected scene, clock, wardrobe, memory, private media, definition and story operations. Use the exact branch, head and current minute. A running turn or stale head blocks the change. Preview first and compare resulting events on a checked copy. The owner command applies the validated batch through normal history. It cannot edit transcript lines. A separate dismiss-reviewed request takes explicit review IDs for the current story and revision, excluding untracked work. Check the count returned. This step closes reviewed proposals without applying them. Never automatically accept old time or physical proposals.

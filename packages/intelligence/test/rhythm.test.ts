@@ -36,3 +36,11 @@ test('spaced catchphrases fade from the longer window',()=>{
     assert.match(rhythm(lines,'Hello.'),/courtroom/);
     assert.doesNotMatch(rhythm([...lines,...plain,...plain],'Hello.'),/courtroom/);
 });
+
+test('business jokes and repeated direct address use generic guidance',()=>{
+    const note=rhythm(['Fine, Avery. Department meeting.','Yes, Avery. Company policy.','Hello, Avery. Management speaking.'],'Go on.');
+    assert.match(note,/direct address/);
+    assert.match(note,/business metaphors/);
+    assert.doesNotMatch(note,/Avery/);
+    assert.deepEqual(copyWarnings('Wait.Then she paused,unsure.'),['Wait.Then','paused,unsure']);
+});
