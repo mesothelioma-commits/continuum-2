@@ -63,7 +63,7 @@ function contextual(scene: Scene, both: string, bare: string, estimate: Estimate
     if (start < 0 || !quote.trim() || both.lastIndexOf(quote) !== start || quote.includes('\n')) return;
     const end = start + quote.length;
     const part = sentences(bare).find(s=>s.at<=start && s.at+s.text.length>=end);
-    if (!part || uncertain.test(part.text) || bare.slice(start,end).trim() !== outsideSpeech(quote).trim()) return;
+    if (!part || /\b(?:planning|planned|intended|attempted|considered)\b/i.test(part.text) || uncertain.test(part.text) || bare.slice(start,end).trim() !== outsideSpeech(quote).trim()) return;
     if (/\b(?:minutes?|hours?|seconds?|days?|tomorrow|yesterday|later|last week|used to|would|until|intend\w*|expect\w*|hop(?:e|es|ing)|about to|going to|gonna|decid\w* to|will)\b|\d:\d\d/i.test(part.text)) return;
     const action = bare.slice(start,end);
     if (/\b(?:used to|could have|last night|in the past|the next day|back then|flashback|recall\w*|hope[sd]?|intends?|needs? to|supposed to|meant to|prepar(?:e|es|ed) to)\b/i.test(part.text)) return;

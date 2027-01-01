@@ -32,7 +32,7 @@ const advice: Record<DiagnosticCause, [string, string]> = {
     slow:['Call took at least 30 seconds','Compare calls to the same model and inspect network and provider latency.'],
 };
 const date = (x: string) => new Date(x).toLocaleString();
-const download = (report: DiagnosticReport) => {
+const download = (report: DiagnosticReport | import("@cn2/contracts").DiagnosticReportV2) => {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' }));
     a.download = 'continuum-diagnostics-' + report.generated.slice(0,10) + '-' + (report.page+1) + '.json';
@@ -42,6 +42,19 @@ const download = (report: DiagnosticReport) => {
 
 function Report({ data }: { data: Diagnostics }) {
     const {report:r, models} = data;
+    const decisions=new Map(data.details?.map(x=>[x.run,x]));
+    const outcome=(id:number)=>{
+        const d=decisions.get(id);
+        if(!d?.result) return <p>Saved outcome unknown</p>;
+        return <p>Turn {d.turn} on branch {d.branch} | Revision {d.revision} | {d.mode} | {d.result.replaceAll('_',' ')}
+            {d.mode==='inline' && ' | Prose saved'}
+            {d.parent && ' | follows run '+d.parent}
+            {d.minutes!==null && ' | Recorded '+d.minutes+' min'}
+            {d.net!==null && ' | net '+d.net+' min'}
+            {d.carryOut!==null && ' | speech '+d.carryIn+' to '+d.carryOut+' words'}
+            {d.holds!==null && ' | '+d.holds+' held'}
+            {['unresolved','stage_refused','replay_conflict'].includes(d.result) && ' | Saved text kept. Open Review to check this reply before asking for another read.'}</p>;
+    };
     const [filter, choose] = useState('all');
     const flags = r.flags.filter(f => filter === 'all' || f.status === filter);
     const find = (id:number|null) => r.runs.find(x=>x.ref===id);
@@ -74,11 +87,14 @@ function Report({ data }: { data: Diagnostics }) {
         </details>
         <details><summary>Model runs ({r.runs.length})</summary>
             {models.map((name,i)=><p className="small" key={i}>M{i+1} | {name}</p>)}
-            {r.runs.map(t=><details key={t.ref}><summary>Run {t.ref} | {date(t.at)} | {t.signals.length ? 'Check signals' : 'No signals'}</summary>
+            {r.runs.map(t=><details key={t.ref}><summary>Run {t.ref} | {decisions.get(t.ref)?.scope==="linked"?"Linked history":"Page"} | {date(t.at)} | {t.signals.length ? 'Check signals' : 'No signals'}</summary>
+                {outcome(t.ref)}
                 {t.used!==null && <p>Prompt {t.used} of {t.room} tokens</p>}
-                <p>{t.corrections} corrections including {t.clockCorrections} clock changes</p>
+                <p>{t.corrections} corrections including {t.clockCorrections} clock display repairs</p>
                 {t.steps.map((s,i)=><p key={i}>{role(s)} | {s.ms===null?'No timing':s.ms+' ms'} | {s.finish ?? 'No finish recorded'} | {s.dropped} filtered
-                    {s.clock && ' | Clock preview +' + s.clock.planned + ' min, ' + s.clock.held + ' held' + (s.clock.heldMinutes ? ' (+'+s.clock.heldMinutes+' min)' : '')}
+                    {decisions.get(t.ref)?.steps[i]?.stage && ' | '+decisions.get(t.ref)?.steps[i]?.stage?.replaceAll('_',' ')}
+                    {decisions.get(t.ref)?.steps[i]?.preview===false?' | Preview unavailable':s.clock && ' | Clock preview +' + s.clock.planned + ' min, ' + s.clock.held + ' held' + (s.clock.heldMinutes ? ' (+'+s.clock.heldMinutes+' min)' : '')}
+                    {decisions.get(t.ref)?.steps[i]?.change && ' | Time evidence '+decisions.get(t.ref)?.steps[i]?.change}
                     {s.failure && ' | '+s.failure}{s.attempts!==null && ' | attempts '+s.attempts}
                     {s.firstTextMs!==null && ' | first text '+s.firstTextMs+' ms'}
                     {s.input!==null && ' | '+(s.measured?'':'estimated ')+s.input+' input tokens'}
@@ -102,6 +118,7 @@ function Report({ data }: { data: Diagnostics }) {
         </details>
         <p className="small muted">The report includes dates, operations, decisions, timings and numbered models. It excludes model names, prompts, story text and keys. Nothing is shared automatically.</p>
         <button type="button" onClick={()=>download(r)}>Download diagnostic report</button>
+        {data.details && <button type="button" onClick={()=>download({...r,format:'continuum-2/diagnostics@2',details:data.details!})}>Download detailed report (v2)</button>}
     </div>;
 }
 
@@ -111,7 +128,7 @@ function Snapshot({ story }: { story:string }) {
     const [data,set] = useState<Diagnostics | 'failed' | null>(null);
     useEffect(()=>{
         const abort = new AbortController();
-        void call('GET','/stories/'+story+'/diagnostics?page='+page,Diagnostics,undefined,undefined,undefined,abort.signal)
+        void call('GET','/stories/'+story+'/diagnostics?page='+page+'&detail=2',Diagnostics,undefined,undefined,undefined,abort.signal)
             .then(value=>{if(!abort.signal.aborted) set({...value,report:{...value.report,device:log.slice()}});},()=>{if(!abort.signal.aborted) set('failed');});
         return ()=>abort.abort();
     },[story,page,revision,log]);

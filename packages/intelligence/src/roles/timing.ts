@@ -40,7 +40,8 @@ export function completedDuration(s:string): number | null {
     const hits = [...bare.matchAll(quantity)];
     if (hits.length !== 1) return null;
     const hit = hits[0]!, before = bare.slice(0,hit.index), after = bare.slice(hit.index+hit[0].length);
-    const done = (!before.trim() && /^\s+(?:pass(?:ed)?|elapse[ds]?|later)\b/i.test(after))
+    const done = /^(?:they|we|i|she|he|you)\s+wait(?:ed|s)?\s+$/i.test(before.trimStart()) && /^[.!\s]*$/.test(after)
+        || (!before.trim() && /^\s+(?:pass(?:ed)?|elapse[ds]?|later)\b/i.test(after))
         || /\b(?:took|takes|spent|spends?|lasted|lasts|(?:walked|walks?|worked|works?|drove|drives?|talked|talks?|waited|waits?|ran|runs?|practiced|practices?) for)\s+$/i.test(before);
     return done && value(hit[1]!) > 0 ? value(hit[1]!) : null;
 }

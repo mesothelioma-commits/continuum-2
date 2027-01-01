@@ -22,6 +22,7 @@ function standing(p: Ports, branchId: string, history = p.history.events(branchI
     const unread = new Set(readTurns(history,state).filter(t=>t.from!==t.now).map(t=>t.body.reply.occurrence));
     return r => {
         if (r.occurrence === null) return r.branchId === branchId;
+        if (!ancestors.has(r.branchId)) return false;
         if (r.finding.kind === 'untracked' && r.branchId !== branchId &&
             (!ancestors.has(r.branchId) || !unread.has(r.occurrence))) return false;
         return keys.get(r.occurrence) === r.revision;

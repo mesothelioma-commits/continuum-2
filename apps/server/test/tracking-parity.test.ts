@@ -103,6 +103,10 @@ test('P15.2 LLM-501 stale successes, truncations, partial refusals and malformed
             assert.deepEqual(e.reviews(),before);
             assert.equal(cold(e),'16:01');
             await e.work();
+            assert.equal(cold(e),'16:01','the player edit did not remove the narrated wait');
+            assert.ok(e.reviews().some(r=>r.occurrence===reply.id&&r.finding.kind==='untracked'));
+            e.edit(reply.id,'They look around.');
+            await e.work();
             assert.equal(cold(e),'15:01');
         } finally { release.resolve(); e.store.close(); }
     }
@@ -133,6 +137,11 @@ test('P15.2 LLM-301 LLM-401 partial and full refusal preserve earlier and later 
             }
             result = { text:'{"ops":[]}' };
             e.edit(first.reply.id,'They stand still.');
+            await e.work();
+            assert.equal(cold(e),'16:11','an implicit empty read cannot retract the hour');
+            assert.ok(e.reviews().some(r=>r.finding.kind==='untracked'));
+            result=NOTHING;
+            assert.equal(askToRead(e.ctx(),e.p,e.story,first.reply.id).kind,'queued');
             await e.work();
             assert.equal(cold(e),'15:11');
             assert.deepEqual(e.reviews(),[]);

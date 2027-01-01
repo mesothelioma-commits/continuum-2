@@ -322,7 +322,14 @@ test('P15.2 LLM-402 LLM-502 LLM-601 completion signals govern empty re-reads thr
             try {
                 const p = portsOf(copy,{ next:id },e.clock);
                 const state = stateAt(p,p.history.currentBranch(e.story).id);
-                assert.equal(nowOf(state.world).slice(11,16),complete ? '15:01' : '16:01',name);
+                // Transport completion cannot erase the unchanged wait.
+                assert.equal(nowOf(state.world).slice(11,16),'16:01',name);
+                assert.equal(e.unread(),1,name);
+                assert.ok(e.reviews().some(r=>r.finding.kind==='untracked'));
+                // With the wait actually removed the original finish matrix applies.
+                e.edit(first.reply.id,'They look around.');
+                await e.work();
+                assert.equal(nowOf(stateAt(p,p.history.currentBranch(e.story).id).world).slice(11,16),complete ? '15:01' : '16:01',name);
                 assert.equal(e.unread(),complete ? 0 : 1,name);
             } finally { copy.close(); }
         } finally { e.store.close(); }

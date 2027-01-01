@@ -102,11 +102,11 @@ export type ExtractInput = Readonly<{
 const STATUS = ['done', 'planned', 'asked', 'remembered', 'imagined', 'refused', 'said', 'tried'] as const;
 const ExtractAnswer = z.object({
     ops: z.array(z.object({ kind: Str(80), payload: z.record(z.string(), z.unknown()), quote: Str(4000), status: z.enum(STATUS).default('done') })).max(400),
-    elapsed:z.strictObject({quote:Str(400),minutes:z.number().int().min(1).max(60),status:z.literal('done')}).optional().catch(undefined),
-    activities:z.array(z.object({quote:Str(400),minutes:z.number().int().min(1).max(60)})).max(12).catch([]).optional(),
+    elapsed:z.strictObject({quote:Str(400),minutes:z.number().int().min(1).max(60),status:z.literal('done')}).optional().nullable().catch(null),
+    activities:z.array(z.object({quote:Str(400),minutes:z.number().int().min(1).max(60)})).max(12).nullable().catch(null).optional(),
     nothing: z.boolean().default(false),
 });
-export type Extracted = Readonly<{ elapsed?: Estimate; activities?: readonly Estimate[]; partial?: boolean; candidates: readonly Candidate[]; findings: readonly Finding[]; nothing: boolean }>;
+export type Extracted = Readonly<{ reconstructed?:boolean;invalidTiming?:boolean;inconclusive?:boolean;elapsed?: Estimate; activities?: readonly Estimate[]; partial?: boolean; candidates: readonly Candidate[]; findings: readonly Finding[]; nothing: boolean }>;
 export const EXTRACT_CAP = 200;
 /** The operations a prompt offers, cut to fit: first those whose words are in the text, then the everyday ones. */
 export function fitGuide(guide: readonly GuideEntry[], text: string, tokens: number): GuideEntry[] {
@@ -180,6 +180,7 @@ export const EXTRACT: Role<ExtractInput, z.infer<typeof ExtractAnswer>, Extracte
             if (why) { findings.push(heldFinding(c, why)); continue; }
             list.push(c);
         }
+        let reconstructed=false;
         // A successful read may have noticed movement but missed a narrated time skip.
         // Never bypass a disputed clock or combine a fallback with a scheduled catch-up.
         if (guide.has('clock.advance') && read === a.ops.length && (a.nothing || a.ops.length || a.elapsed || a.activities?.length) &&
@@ -191,6 +192,7 @@ export const EXTRACT: Role<ExtractInput, z.infer<typeof ExtractAnswer>, Extracte
                 const first = positions.findIndex(h => h[0]!.start >= at);
                 const index = first < 0 ? list.length : first;
                 if (positions.every((h,j) => h.length === 1 && (j < index ? h[0]!.end <= at : h[0]!.start >= at))) {
+                    reconstructed=true;
                     list.splice(index,0,action);
                     list.forEach((c,beat) => { list[beat] = { ...c,beat }; });
                 }
@@ -201,7 +203,16 @@ export const EXTRACT: Role<ExtractInput, z.infer<typeof ExtractAnswer>, Extracte
         dropped.push(...once.dropped);
         // Past the cap nothing is quietly lost: the rest goes to Review.
         for (const c of once.keep.slice(EXTRACT_CAP)) findings.push(heldFinding(c, `More than ${EXTRACT_CAP} changes in one reply: this one waits for you.`));
-        return { value: { ...(a.elapsed ? {elapsed:a.elapsed} : {}), ...(a.activities?.length ? {activities:a.activities} : {}), candidates: once.keep.slice(0, EXTRACT_CAP), findings, ...(read < a.ops.length ? { partial:true } : {}), nothing: !once.keep.length && !findings.length }, dropped, unreadable: a.ops.length > 0 && !read };
+        // Only a complete, affirmative statement can retract earlier effects.
+        const timing=!!a.elapsed || !!a.activities?.length;
+        const invalidTiming=a.elapsed===null || a.activities===null ||
+            (a.nothing && (timing || a.ops.length>0));
+        const unsupportedTiming=[...(a.elapsed?[a.elapsed]:[]),...a.activities??[]].some(t=>
+            placesOf(both,t.quote).length!==1);
+        const partial=invalidTiming || unsupportedTiming || read<a.ops.length || (a.ops.length>0 && !once.keep.length && !findings.length);
+        const nothing=a.nothing && !partial && !timing && !a.ops.length && !once.keep.length && !findings.length;
+        const inconclusive=!nothing && !timing && !a.ops.length && !once.keep.length;
+        return { value: { reconstructed,invalidTiming,inconclusive,...(a.elapsed ? {elapsed:a.elapsed} : {}), ...(a.activities?.length ? {activities:a.activities} : {}), candidates: once.keep.slice(0, EXTRACT_CAP), findings, ...(partial ? { partial:true } : {}), nothing }, dropped, unreadable: a.ops.length > 0 && !read };
     },
     fallback: () => ({ candidates: [], findings: [], nothing: false }),
 };

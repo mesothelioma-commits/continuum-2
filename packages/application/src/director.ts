@@ -79,9 +79,19 @@ export type Finding = Readonly<{
 /** One line of a prompt's account of itself: what was given, left out or kept back, and why. Kept-back text is never copied here. */
 export type ContextEntry = Readonly<{ id: string; section: string; tokens: number; status: 'included' | 'omitted' | 'withheld'; why: string }>;
 export type Manifest = Readonly<{ fits?: boolean; contextTokens: number; reply: number; used: number; entries: readonly ContextEntry[] }>;
-export type Step = Readonly<{ clock?: { planned:number; held:number; heldMinutes:number }; omittedOperations?: number; role: string; ok: boolean; why: string | null; dropped: readonly string[]; receipt: (Partial<Pick<CallReceipt,'attempts'|'firstTextMs'|'inputEstimate'|'outputLimit'>> & { failure?: NonNullable<CallReceipt['error']>['kind']; uncertain?: boolean } & Pick<CallReceipt, 'id' | 'model' | 'finish' | 'totalMs' | 'usage' | 'costMicros'>) | null }>;
+export type ReadStage = 'context_fit'|'configuration'|'length_no_text'|'length_partial'|'json_object'|'answer_schema'|'missing_quote'|'unsupported_operation'|'ambiguous'|'cancelled'|'provider'|'inconclusive'|'invalid_timing'|'evidence';
+export type ReadDecision = Readonly<{
+    branch:string; occurrence:string; revision:string; parent?:string;
+    mode:'inline'|'queued'|'manual'|'handoff'|'restored'|'background';
+    result:'applied'|'held'|'pending'|'replaced'|'retry'|'unresolved'|'replay_conflict'|'commit_conflict'|'stale'|'stage_refused'|'background';
+    minutes?:number; net?:number; staged?:number; carryIn?:number; carryOut?:number; due?:number; holds?:number; operations?:number;
+}>;
+export type Step = Readonly<{ stage?:ReadStage; answerPresent?:boolean; previewAvailable?:boolean;
+    comparison?:'unchanged'|'missing'|'introduced'|'changed'|'ambiguous'|'aligned'|'retired';
+    request?:{messages:number; before:number; final:number; system:number; output:number; attempt:'ordinary'|'format'|'expanded'};
+ clock?: { planned:number; held:number; heldMinutes:number }; omittedOperations?: number; role: string; ok: boolean; why: string | null; dropped: readonly string[]; receipt: (Partial<Pick<CallReceipt,'attempts'|'firstTextMs'|'inputEstimate'|'outputLimit'>> & { failure?: NonNullable<CallReceipt['error']>['kind']; uncertain?: boolean } & Pick<CallReceipt, 'id' | 'model' | 'finish' | 'totalMs' | 'usage' | 'costMicros'>) | null }>;
 export type Edit = Readonly<{ start: number; end: number; before: string; after: string; cite: string; clock?: { verdict: "contradicted"; at: string; audience: string; revision: string; beat: number } }>;
-export type Trace = Readonly<{ manifest: Manifest | null; steps: readonly Step[]; edits: readonly Edit[]; notes: readonly string[] }>;
+export type Trace = Readonly<{ decision?:ReadDecision; manifest: Manifest | null; steps: readonly Step[]; edits: readonly Edit[]; notes: readonly string[] }>;
 
 /** A GivenView without where it stands: what the storyteller's side lays out. */
 export type GivenLines = Omit<GivenView, 'head' | 'line'>;

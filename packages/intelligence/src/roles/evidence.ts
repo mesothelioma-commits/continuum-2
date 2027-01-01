@@ -71,6 +71,7 @@ export function notShown(op: Operation, quote: string, text: string, things: rea
         return null;
     }
     if (clock(op.kind)) {
+        if (/\b(?:planned|planning|intended?|intends?|intending|considered|considering|expected|hoping|hoped|wanted)\b/i.test(outsideSpeech(sentence))) return reason;
         if (op.kind === 'clock.advance' && mentionsTimeFilled(action))
             return timeFilled(sentence)===p['minutes'] ? null : reason;
         const directive = /^(?:(?:please|we|i)\s+)?(?:skip|advance|fast[- ]forward|jump|set (?:the )?clock)\b/i;

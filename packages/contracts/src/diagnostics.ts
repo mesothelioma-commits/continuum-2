@@ -40,6 +40,54 @@ export const DiagnosticReport = z.strictObject({
     })).max(50).optional(),
 });
 export type DiagnosticReport = z.infer<typeof DiagnosticReport>;
+const stage=z.enum(['context_fit','configuration','length_no_text','length_partial','json_object','answer_schema','missing_quote','unsupported_operation','ambiguous','cancelled','provider','inconclusive','invalid_timing','evidence']);
+const stepDetail=z.strictObject({
+    pass:ref, receipt:ref.nullable(),stage:stage.nullable(),answer:z.boolean().nullable(),preview:z.boolean().nullable(),
+    change:z.enum(['unchanged','missing','introduced','changed','ambiguous','aligned','retired']).nullable(),
+    omitted:count.nullable(), uncertain:z.boolean().nullable(), estimatedCostMicros:count.nullable(),
+    request:z.strictObject({messages:count,before:count,final:count,system:count,output:count,attempt:z.enum(['ordinary','format','expanded'])}).nullable(),
+});
+const detail=z.strictObject({
+    run:ref, scope:z.enum(['page','linked']),branch:ref.nullable(),turn:ref.nullable(),revision:ref.nullable(),parent:ref.nullable(),
+    mode:z.enum(['inline','queued','manual','handoff','restored','background']).nullable(),
+    result:z.enum(['applied','held','pending','replaced','retry','unresolved','replay_conflict','commit_conflict','stale','stage_refused','background']).nullable(),
+    minutes:z.int().nullable(),net:z.int().nullable(),staged:z.int().nullable(),carryIn:count.nullable(),carryOut:count.nullable(),
+    due:count.nullable(),holds:count.nullable(),operations:count.nullable(),steps:z.array(stepDetail),
+});
+export const DiagnosticReportV2=DiagnosticReport.extend({format:z.literal('continuum-2/diagnostics@2'),details:z.array(detail)});
+export type DiagnosticReportV2=z.infer<typeof DiagnosticReportV2>;
+export const DiagnosticFile=z.discriminatedUnion('format',[DiagnosticReport,DiagnosticReportV2]);
+
+// Scope these totals to a single page. Never count a receipt twice, fill gaps with
+// estimates, or conflate cache hits with a smaller request.
+export function accountPage(report:DiagnosticReportV2) {
+    const seen=new Set<number>(), turns=new Set<number>();
+    let measured=0,input=0,output=0,reportedOutput=0,knownCache=0,fresh=0,cached=0,unlinked=0,incomplete=0,pending=0,estimatedCostMicros=0,priced=0;
+    const populations={page:{steps:0,failed:0},linked:{steps:0,failed:0}};
+    for(const d of report.details) {
+        const run=report.runs.find(r=>r.ref===d.run);
+        if(!run) {incomplete++;continue;}
+        if(d.turn && d.mode==='inline') turns.add(d.turn);
+        if(d.result==='pending'||d.result==='retry') pending++;
+        run.steps.forEach((s,i)=>{
+            const x=d.steps[i];
+            if(!x?.receipt) {if(s.attempts!==0) unlinked++;return;}
+            if(seen.has(x.receipt)) return;
+            seen.add(x.receipt);
+            populations[d.scope].steps++;
+            if(!s.ok) populations[d.scope].failed++;
+            if(!s.measured || s.input===null || s.output===null || s.attempts!==1 || x.uncertain) incomplete++;
+            if(s.measured && s.input!==null){
+                measured++;input+=s.input;
+                if(s.cached!==undefined && s.cached<=s.input) {knownCache++;cached+=s.cached;fresh+=s.input-s.cached;}
+            }
+            if(s.measured && s.output!==null) {output+=s.output;reportedOutput++;}
+            if(x.estimatedCostMicros!==null){estimatedCostMicros+=x.estimatedCostMicros;priced++;}
+        });
+    }
+    return {populations,receipts:seen.size,measured,input:measured?input:null,output:reportedOutput?output:null,knownCache,fresh:knownCache?fresh:null,cached:knownCache?cached:null,incomplete,unlinked,
+        acceptedOnPage:turns.size,pendingRecords:pending,estimatedCostMicros:priced?estimatedCostMicros:null,priced};
+}
 // Owner-only labels are deliberately outside the downloadable object.
-export const Diagnostics = z.strictObject({ report:DiagnosticReport, models:z.array(z.string().max(200)) });
+export const Diagnostics = z.strictObject({ report:DiagnosticReport,details:z.array(detail).optional(), models:z.array(z.string().max(200)) });
 export type Diagnostics = z.infer<typeof Diagnostics>;

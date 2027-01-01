@@ -125,7 +125,7 @@ export interface Direction {
     diagnosticPage(storyId: string, offset: number, limit: number): {
         reviews: ReviewRecord[];
         totals: Record<ReviewRecord['status'], number>;
-        moreTraces: boolean;
+        moreTraces: boolean; selected?:number;
         traces: TraceRecord[];
         tasks: { key: string; at: string; system: string; state: string; attempts: number; reason: string }[];
     };

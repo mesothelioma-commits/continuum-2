@@ -613,6 +613,7 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
             ) ORDER BY created_at DESC, rowid DESC`, id, limit, offset);
             const moreTraces = traces.length === limit;
             if (moreTraces) traces.pop();
+            const selected = traces.length;
             const keys = new Set(traces.map(r => String(r['key'])));
             for (const key of [...reviews.slice(0,limit-1).map(r => r.traceKey), ...tasks.slice(0,limit-1).map(t => t.key)]) {
                 if (!key || keys.has(key)) continue;
@@ -620,7 +621,7 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
                 const row = one('SELECT key, created_at, body FROM traces WHERE story_id=? AND key=?', id, key);
                 if (row) traces.push(row);
             }
-            return { reviews, totals, tasks, moreTraces,
+            return { reviews, totals, tasks, moreTraces, selected,
                 traces: traces.map(r => ({ storyId:id, key:String(r['key']), createdAt:String(r['created_at']), trace:JSON.parse(String(r['body'])) as TraceRecord['trace'] })) };
         },
         reviews: (id, status) => all('SELECT * FROM reviews WHERE story_id = ? AND (? IS NULL OR status = ?) ORDER BY created_at, rowid', id, status, status).map(reviewOf),

@@ -35,3 +35,13 @@ GET /api/v2/stories/:id/diagnostics?page=0 requires an authenticated story owner
 ## Clock previews
 
 Each successful new extraction step can show how many minutes passed validation, how many clock proposals were held and the sum of their explicitly proposed relative minutes. Absolute targets do not contribute to the held minute count. Each row describes one pass. Do not add passes together. A preview can be superseded or discarded before commit. Clock corrections include both displayed readings and scheduled countdowns. Exports contain aggregate numbers without the appointment, dialogue or story date.
+
+## Detailed report
+
+**Download detailed report (v2)** includes an extra details list. The ordinary download stays at version 1. The owner endpoint accepts `?page=0&detail=2` to include details beside its v1 report. Omitting the parameter preserves the original response shape. The CLI reads either downloaded format. For example, run `node tools/diagnose.ts path/to/report.json`. Only share a redacted file after checking it. Model labels stay outside both downloads.
+
+Run, branch, turn, paired revision, parent and receipt numbers are local to one page. Page rows come from the requested time slice. Linked rows are historical context appended for a job or review. Never join these numbers across pages or use the linked exceptions as a current failure rate. A missing field in historical data means unknown. A successful model step may still end in refused staging or failed replay. A pending record is a snapshot when the reply was saved. Follow its queued read and refresh the current Review list to determine whether work remains.
+
+Per-pass clocks are proposals. The recorded interval comes from the committed events for this reading. Net is the signed difference from the previous effective interval when replacing it. Check speech carry and due counts separately. A zero preview differs from an unavailable one. The owner can expand a saved untracked reply already on screen in Review or open its source. Requesting another read can contact the configured tracker. Downloading a report never does.
+
+Estimates use the local content estimate and per-message allowance, before aliases and after the retry hint. The reported provider usage remains separate. The CLI deduplicates physical receipt references within this file, marks multiple transport attempts or missing usage incomplete and separates measured input, cached reads, known fresh input, output and priced estimates. Reasoning belongs within output. Configured prices cannot prove actual billing. A page can omit earlier attempts, discarded drafts or future jobs, so its accepted count does not by itself establish a cost or savings rate per player turn.

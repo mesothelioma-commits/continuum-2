@@ -10,12 +10,12 @@ Every phase has four implementation tickets and an evidence gate. The JSON ledge
 
 S, M, L and XL describe relative engineering uncertainty. Split large tickets into PRs that fit one session, retaining the parent acceptance criterion. Give a calendar forecast only after the P03 and P04 vertical slices supply actual velocity. Start near 50% shared engine, 35% app, 15% integration effort. Reallocate for evidence gaps.
 
-## Status (30 December 2026)
+## Status (31 December 2026)
 
 Copied from [the ledger](../registers/backlog.json), which decides if the two differ. A ticked box is a verified ticket.
 
-- P00 through P09 are closed. The [audit requalification](../evidence/audit-2026-12-30/qualification.md) records offline checks at baec2e1. The ledger records 74 of 95 tickets and 10 of 19 gates verified.
-- **Active:** P10 to P17. See [local acceptance](../evidence/P17/P17.5.md) and [gameplay qualification](../evidence/P16/P16.5.md). P10.1 has its 5 slices built ([evidence](../evidence/P10/P10.1.md)); P10.4 has story files and backups from Home, preferences that follow the account with a look for each voice, and accounts and administration ([evidence](../evidence/P10/P10.4.md)). P10.2 has its 6 slices built: editing, other replies and branches; Character and Inventory; Phone (messages, calls, fan pages, bank) and Relationships; Journal, Map, and World with skipping ahead; Home; the library, cards in a story, how it is told, and the keyboard ([evidence](../evidence/P10/P10.2.md)). P10.1 and P10.2 remain blocked on physical input, sustained play and assistive technology. See the [observation procedures](../evidence/P10/observations.md). P10.3 has its one slice built: changes shown in words, putting facts right, and deciding what waits ([evidence](../evidence/P10/P10.3.md)). P10.4-1c adds practice, shared worlds, Home settings, trash expiry and safe start. The [P10.5 audit](../evidence/P10/P10.5.md) tracks gallery and state gaps. The recovery follow-up covers read-only drafts, pending submissions, delayed corrections and failed checks. Source tracing now checks the active branch and compares edited lines. A competing revision requires review before saving. The [next batch](../handoffs/2026-12-29-P10-checks.md) adds presence checks, correction recovery and timestamped diagnostics. The [draft and session batch](../handoffs/2026-12-29-P10-drafts.md) covers conflicting tabs, interrupted reply reads and account changes. Clean CI and the state matrix have been refreshed. The current runtime still needs its hour of sustained play. The [interface and recovery batch](../evidence/P10/P10.5.md) adds turn receipts, retries, recent administrator activity and provider options. The gate remains open. The slices are listed in [UX-INTEGRATION](UX-INTEGRATION.md).
+- P00 through P07 are closed. The [read recovery work](../evidence/P08/2026-12-31-read-recovery.md) reopens P08.2 through P08.5 and the dependent P09 gate. Prior evidence and commit references describe the previous qualification. The [audit requalification](../evidence/audit-2026-12-30/qualification.md) records offline checks at baec2e1. The ledger records 69 of 95 tickets and 8 of 19 gates verified.
+- **Active:** P08 to P17. See [local acceptance](../evidence/P17/P17.5.md) and [gameplay qualification](../evidence/P16/P16.5.md). P10.1 has its 5 slices built ([evidence](../evidence/P10/P10.1.md)); P10.4 has story files and backups from Home, preferences that follow the account with a look for each voice, and accounts and administration ([evidence](../evidence/P10/P10.4.md)). P10.2 has its 6 slices built: editing, other replies and branches; Character and Inventory; Phone (messages, calls, fan pages, bank) and Relationships; Journal, Map, and World with skipping ahead; Home; the library, cards in a story, how it is told, and the keyboard ([evidence](../evidence/P10/P10.2.md)). P10.1 and P10.2 remain blocked on physical input, sustained play and assistive technology. See the [observation procedures](../evidence/P10/observations.md). P10.3 has its one slice built: changes shown in words, putting facts right, and deciding what waits ([evidence](../evidence/P10/P10.3.md)). P10.4-1c adds practice, shared worlds, Home settings, trash expiry and safe start. The [P10.5 audit](../evidence/P10/P10.5.md) tracks gallery and state gaps. The recovery follow-up covers read-only drafts, pending submissions, delayed corrections and failed checks. Source tracing now checks the active branch and compares edited lines. A competing revision requires review before saving. The [next batch](../handoffs/2026-12-29-P10-checks.md) adds presence checks, correction recovery and timestamped diagnostics. The [draft and session batch](../handoffs/2026-12-29-P10-drafts.md) covers conflicting tabs, interrupted reply reads and account changes. Clean CI and the state matrix have been refreshed. The current runtime still needs its hour of sustained play. The [interface and recovery batch](../evidence/P10/P10.5.md) adds turn receipts, retries, recent administrator activity and provider options. The gate remains open. The slices are listed in [UX-INTEGRATION](UX-INTEGRATION.md).
 - **Planned:** P18.
 
 ## Milestone decisions
@@ -155,10 +155,10 @@ Read [MEMORY-ARCHITECTURE](MEMORY-ARCHITECTURE.md), [SECURITY-AND-PRIVACY](SECUR
 Read [AI-ORCHESTRATION](AI-ORCHESTRATION.md), [NARRATIVE-INTELLIGENCE](NARRATIVE-INTELLIGENCE.md), [API-SPECIFICATION](API-SPECIFICATION.md).
 
 - [x] **P08.1** Implement the provider-neutral AI gateway (OpenAI-compatible, native and local adapters), owner-set spending limits and deterministic model doubles. **Pass when** request receipts normalize stream, usage, errors and termination.
-- [x] **P08.2** Compose the role graph, intent, context and actor views. **Pass when** active instructions and newest player action survive trimming.
-- [x] **P08.3** Stage extraction, continuity review and corrections before commit. **Pass when** interrupted or stale proposals cannot replace accepted actions.
-- [x] **P08.4** Add independent background work and diagnostics. **Pass when** out-of-order results rescope or expire with no hidden writes.
-- [x] **P08.5** Run the phase gate and archive evidence. **Pass when** All 14 responsibilities have input, output, failure and evaluation cases.
+- [ ] **P08.2** Compose the role graph, intent, context and actor views. **Pass when** active instructions and newest player action survive trimming.
+- [ ] **P08.3** Stage extraction, continuity review and corrections before commit. **Pass when** interrupted or stale proposals cannot replace accepted actions.
+- [ ] **P08.4** Add independent background work and diagnostics. **Pass when** out-of-order results rescope or expire with no hidden writes.
+- [ ] **P08.5** Run the phase gate and archive evidence. **Pass when** All 14 responsibilities have input, output, failure and evaluation cases.
 
 **Rollback** — Pin the previous prompt graph and stop new dispatch while preserving drafts.
 
@@ -170,7 +170,7 @@ Read [WORLD-SIMULATION](WORLD-SIMULATION.md), [CHARACTER-AUTONOMY](CHARACTER-AUT
 - [x] **P09.2** Implement NPC goals, schedules and independent decision proposals. **Pass when** actors can decline or initiate within knowledge and resources.
 - [x] **P09.3** Implement scoped world publications, claims and historical views. **Pass when** competing campaigns agree at a fixed revision.
 - [x] **P09.4** Profile population updates and time jumps. **Pass when** documented equivalent invariants survive segmented and bulk advancement.
-- [x] **P09.5** Run the phase gate and archive evidence. **Pass when** Two campaigns share a public closure while its private cause stays private.
+- [ ] **P09.5** Run the phase gate and archive evidence. **Pass when** Two campaigns share a public closure while its private cause stays private.
 
 **Rollback** — Pause world workers and replay from last consistent watermark.
 

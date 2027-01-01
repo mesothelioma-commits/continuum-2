@@ -5,7 +5,7 @@ import { aiSettings, readKey } from './scene.ts';
 
 /** Reading a saved reply for what it changed. `at` is the head that asked for it, `n` which of the three tries this is. */
 export const TRIES = 3;
-export type TrackPayload = Readonly<{ occurrence: string; revision: string; at: number; n: number; handoff?: boolean; trackerRetry?: boolean }>;
+export type TrackPayload = Readonly<{ occurrence: string; revision: string; at: number; n: number; parent?:string; handoff?: boolean; trackerRetry?: boolean }>;
 export const trackJob = (branchId: string, x: TrackPayload): JobSpec => ({ workKey: `track:${branchId}:${x.occurrence}:${x.at}:${x.n}`, kind: 'track', payload: x });
 type TurnBody = Extract<EventBody, { type: 'turn.committed' }>;
 export type ReadTurn = Readonly<{
@@ -30,10 +30,13 @@ export function readTurns(events: readonly HistoryEvent[], state: Pick<State, 'l
     return out;
 }
 export const toRead = (events: readonly HistoryEvent[], state: Pick<State, 'lines'>): ReadTurn[] => readTurns(events, state).filter(t => t.now !== t.from);
-/**
- * The oldest turn at or before `seq` still to be read, if any. Whoever finds one makes sure it is queued: a fork, or
- * tracking turned back on, can leave a turn nobody is reading.
- */
+/** Reviews from a sibling branch never exhaust this branch. */
+export function lineage(p:Ports, branch:string): Set<string>{
+    const ids=new Set<string>();
+    for(let b=p.history.branch(branch);b&&!ids.has(b.id);b=b.parentId?p.history.branch(b.parentId):null) ids.add(b.id);
+    return ids;
+}
+/** Queue the oldest unread turn, including one inherited on a fork. */
 export function firstUnread(p: Ports, storyId: string, branchId: string, turns: readonly ReadTurn[], seq: number): ReadTurn | null {
     if (!aiSettings(p, storyId).track) return null;
     // One given up on holds nothing back, until a person asks for it again.
@@ -41,9 +44,11 @@ export function firstUnread(p: Ports, storyId: string, branchId: string, turns: 
     // Load exhausted attempts once per scan. Re-reading the entire review log for
     // every earlier failure made long queues quadratic in database reads.
     let exhausted: Set<string> | undefined;
+    let branches:Set<string>|undefined;
     const t = turns.find(x => {
         if (x.seq > seq || x.now === x.from) return false;
-        exhausted ??= new Set(p.direction.reviews(storyId,null).filter(r => r.finding.kind === 'untracked')
+        branches??=lineage(p,branchId);
+        exhausted ??= new Set(p.direction.reviews(storyId,null).filter(r => branches!.has(r.branchId) && r.finding.kind === 'untracked')
             .map(r => r.occurrence + ':' + r.revision));
         return !exhausted.has(x.body.reply.occurrence + ':' + x.now) || asked(x);
     });

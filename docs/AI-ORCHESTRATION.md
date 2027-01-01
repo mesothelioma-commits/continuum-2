@@ -98,3 +98,17 @@ A held duration alone no longer suppresses confirmed dialogue carry. If the turn
 ### Dialogue quality
 
 The existing reviewer may return an optional wording array alongside claims. Each entry uses a short exact quote and an issue code (selection, imagery, voice, payoff or meaning). Invalid advice is ignored. These signals and the local repetition and spacing checks cover speech and narration. They produce up to three non-actionable diagnostics per reviewed reply. They never authorize an edit or trigger a model call. The narrator receives general guidance and, when space allows, feedback on recurring spoken endings. See [verification and limitations](../handoffs/2026-12-31-wording.md).
+
+## Call commitments and chapter history
+
+The prompt projection reads current agreement, schedule and phone state on each branch. An agreement stays voluntary. An author can supply an explicit reference as a separate consent term `through-call:<plan-id>` alongside the exact terms. When an actual call has a known identity, its plan can carry `call:<call-id>` as the entire schedule detail. These are optional read-only conventions for already accepted data. Keep existing free-form details intact. No operation, grant, consent response, session or link is synthesized by the renderer.
+
+Only an agreed proposal can receive the live reminder. Current plan time follows the same plan ID across rescheduling. Due means the deadline was reached. An identified participant must be in the referenced call. A matched, answered call ending normally reaches the condition. A missed, canceled, declined, unreachable or dropped call leaves the next decision open. Withdrawal, impairment and changed terms take precedence. A contact name or a similar title alone has no authority. The projection cannot infer a missing link from ordinary dialogue. Unlinked remarks remain speech. Do not automatically move anyone, grant permission or publish a private outcome.
+
+The renderer scopes terms to the parties. Admitted matching exchanges and surrounding turns are protected from chapter replacement within the existing history budget. New summaries retain static open threads as chapter history. They do not append changing schedule or phone reminders or copy private terms into narrator-wide notes. Earlier summaries remain historical. Retain the original revisions. Use the current projection for outstanding obligations.
+
+## Tracker diagnostics and experiments
+
+Use the [turn contract](TURN-CONTRACT.md) for replacement rules and [diagnostics](STORY-DIAGNOSTICS.md) for the owner report. Recovery distinguishes an unreadable object from schema and evidence failures. The tracker accepts a whole object or a fenced JSON object. It cannot salvage a nested object from a truncated envelope. Format retries retain ordinary capacity. The existing single expanded attempt uses the configured override and only follows an eligible cutoff. Cancellation or uncertain delivery stops automatic retries.
+
+The candidate row encoder, alternate lookup query, linked history and refill comparisons live under packages/intelligence/test. No live route enables these experiments. No model, pricing, reasoning, context window or output default changed.

@@ -1,8 +1,8 @@
 // Read only an explicitly supplied, redacted diagnostic export. No database or network.
 import { readFileSync, statSync } from 'node:fs';
-import { DiagnosticReport } from '@cn2/contracts';
+import { DiagnosticFile, accountPage, type DiagnosticReport, type DiagnosticReportV2 } from '@cn2/contracts';
 
-function analyse(report: DiagnosticReport) {
+function analyse(report: DiagnosticReport|DiagnosticReportV2) {
     const groups=new Map<string,number>();
     const add=(label:string,n=1)=>groups.set(label,(groups.get(label)??0)+n);
     const calls=new Map<string,{latency:number[]; failed:number; total:number}>();
@@ -27,7 +27,7 @@ function analyse(report: DiagnosticReport) {
         return {name,steps:c.total,failed:c.failed,timed:sorted.length,
             medianMs:sorted[Math.ceil(sorted.length*0.5)-1]??null,maximumMs:sorted.at(-1)??null};
     });
-    return {build:report.build,generated:report.generated,page:report.page+1,olderPages:report.more,
+    return {...(report.format==='continuum-2/diagnostics@2'?{accounting:accountPage(report),reads:report.details}:{}),build:report.build,generated:report.generated,page:report.page+1,olderPages:report.more,
         allDecisions:report.totals,signalsOnPage:report.patterns,byFrequency:rows,modelSteps:timing};
 }
 try {
@@ -35,9 +35,9 @@ try {
     if(!path || process.argv.length!==3) throw Error();
     const stat=statSync(path);
     if(!stat.isFile() || stat.size>16*1024*1024) throw Error();
-    const report=DiagnosticReport.parse(JSON.parse(readFileSync(path,'utf8')));
+    const report=DiagnosticFile.parse(JSON.parse(readFileSync(path,'utf8')));
     console.log(JSON.stringify(analyse(report),null,2));
 } catch {
-    console.error('Expected one readable continuum-2/diagnostics@1 JSON export up to 16 MiB. Do not supply a story file or a database.');
+    console.error('Expected one readable continuum-2/diagnostics@1 or @2 JSON export up to 16 MiB. Do not supply a story file or a database.');
     process.exitCode=1;
 }

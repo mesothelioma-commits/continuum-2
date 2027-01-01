@@ -259,6 +259,31 @@ export function promptSections(cat: Catalog, bundle: Bundle, world: World, opts:
         return lines;
     }
 
+    // Explicit references only. The plan never supplies a phone transition,
+    // and the phone never supplies consent. Render solely to the deal audience.
+    const link=/^through-call:([a-zA-Z0-9_-]{1,128})$/;
+    const session=/^call:([a-zA-Z0-9_-]{1,128})$/;
+    const detail=(e:Any)=>session.test(e.detail)?'':e.detail;
+    const reminder=(d:Any,plan:string)=>{
+        const p=has('schedule')?w['schedule'].plans[plan]:undefined;
+        if(!p || p.id!==plan)return 'Event link unresolved. Check the terms with the parties.';
+        const when=longText(p.at);
+        if(p.status==='missed'||p.status==='cancelled')return p.status+' at '+when+'. No fulfilled condition established. Check what follows.';
+        const id=session.exec(p.detail)?.[1];
+        const call=id&&has('phone')?w['phone'].calls.find((c:Any)=>c.id===id):undefined;
+        if(!id){
+            if(p.status==='done')return 'Plan marked done. No linked call ending established.';
+            return (ago(p.at)<0?'pending at '+when+', in '+spanText(ago(p.at)):'due at '+when)+
+                ', no linked call yet. Agreement still active until the matching call ends.';
+        }
+        const joined=call && [call.from.actor,call.to.actor].some(x=>x && d.parties.includes(x));
+        if(!joined || call.at<d.at || !call.reached || call.dropped || ['missed','declined'].includes(call.status)){
+            const outcome=!joined||call.at<d.at?'unconfirmed':call.dropped?'dropped':call.status==='declined'?'declined':'missed or unreachable';
+            return 'Call '+outcome+'. No fulfilled condition established. Check what follows.';
+        }
+        if(call.status==='ended' && call.answered && call.over)return 'Matching call ended. End condition reached. No movement or further permission implied.';
+        return 'Call '+call.status+'. Agreement still active until the matching call ends. No permission implied.';
+    };
     // ---- what is agreed, refused and ruled ----
     if (has('consent')) {
         const c = w['consent'];
@@ -273,7 +298,11 @@ export function promptSections(cat: Catalog, bundle: Bundle, world: World, opts:
                 const st = dealStatus(d);
                 if (!LABEL[st]) continue;
                 const old = st === 'pending' && ago(d.at) > 1440 ? ` (asked ${dateText(d.at)}, never answered)` : ago(d.at) > 1440 ? ` (${dateText(d.at)})` : '';
-                line(`deal:${d.id}`, `${LABEL[st]}${old}: ${d.name}${d.terms.length ? `. Terms: ${d.terms.join('; ')}` : ''} [${d.parties.map((p: string) => `${first(p)}: ${d.responses[p]?.answer === 'pending' ? 'no answer yet' : d.responses[p]?.answer ?? 'no answer yet'}`).join(', ')}].`, d.parties);
+                const links=(d.terms as string[]).filter(t=>link.test(t));
+                const terms=(d.terms as string[]).filter(t=>!link.test(t));
+                const condition=st==='agreed' && links.length===1 && terms.length
+                    ? ' '+reminder(d,link.exec(links[0]!)![1]!) : '';
+                line(`deal:${d.id}`, `${LABEL[st]}${old}: ${d.name}${terms.length ? `. Terms: ${terms.join('; ')}` : ''} [${d.parties.map((p: string) => `${first(p)}: ${d.responses[p]?.answer === 'pending' ? 'no answer yet' : d.responses[p]?.answer ?? 'no answer yet'}`).join(', ')}].${condition}`, d.parties);
             }
             for (const x of Object.values(c.permits) as Any[]) line(`permit:${x.id}`, `Standing: ${first(x.from)} lets ${first(x.who)} ${x.name} without asking${x.every ? `, about every ${x.every} days` : ''}.`, [x.who, x.from]);
         }, ALL);
@@ -287,14 +316,14 @@ export function promptSections(cat: Catalog, bundle: Bundle, world: World, opts:
     // ---- the clock's business ----
     const horizon = (opts.horizonHours ?? 72) * 60;
     section('due', 'Due now', 0, () => {
-        if (has('schedule')) for (const e of Object.values(w['schedule'].plans) as Any[]) if (e.status === 'due' || (e.status === 'pending' && ago(e.at) >= 0)) line(`plan:${e.id}`, `${e.name}${e.detail ? ` (${e.detail})` : ''}: was due ${ago(e.at) < 1440 ? clockText(e.at) : longText(e.at)}${ago(e.at) >= 1 ? `, ${spanText(ago(e.at))} ago` : ''}, and has not happened yet.`);
+        if (has('schedule')) for (const e of Object.values(w['schedule'].plans) as Any[]) if (e.status === 'due' || (e.status === 'pending' && ago(e.at) >= 0)) line(`plan:${e.id}`, session.test(e.detail) ? `${e.name}: scheduled for ${longText(e.at)}. Check the call separately.` : `${e.name}${detail(e) ? ` (${detail(e)})` : ''}: was due ${ago(e.at) < 1440 ? clockText(e.at) : longText(e.at)}${ago(e.at) >= 1 ? `, ${spanText(ago(e.at))} ago` : ''}, and has not happened yet.`);
         if (has('await')) for (const x of r.select<Any[]>('await', 'open', now)) if (x.due) line(`wait:${x.id}`, `${side(x.from)} would have answered ${side(x.who)} about ${x.about} by now.`, x.who.actor ? [x.who.actor] : 'all');
         if (has('timer')) for (const t of r.select<Any[]>('timer', 'at', now)) line(`timer:${t.what}`, `${t.what}: started ${clockText(t.from)}, done ${diffMinutes(now, t.until) > 0 ? `in ${spanText(diffMinutes(now, t.until))}` : `${spanText(ago(t.until))} ago`}.`);
     }, ALL);
     section('schedule', 'Coming up', 2, () => {
         if (!has('schedule')) return;
         const plans = (Object.values(w['schedule'].plans) as Any[]).filter(e => e.status === 'pending' && ago(e.at) < 0 && -ago(e.at) <= horizon).sort((a, b) => a.at.localeCompare(b.at));
-        for (const e of plans) line(`plan:${e.id}`, `${e.name}: ${longText(e.at)}, in ${spanText(ago(e.at))}${e.detail ? `. ${e.detail}` : ''}. It has not happened.`);
+        for (const e of plans) line(`plan:${e.id}`, `${e.name}: ${longText(e.at)}, in ${spanText(ago(e.at))}${detail(e) ? `. ${detail(e)}` : ''}. It has not happened.`);
     }, 3);
     section('calendar', 'Today in town', 3, () => {
         if (!has('calendar')) return;

@@ -68,7 +68,11 @@ export function workHandler(director: Director, publish: Publish): Handler {
         const disputedEvidence=x.work==='memory' ? disputed() : [];
         const out = await director.background(x.work, { ...whole, disputedEvidence, retryFormat: job.attempts > 1, backgroundAttempt:job.attempts, lines: whole.lines.filter(l => l.seq <= source.seq) }, signal);
         signal.throwIfAborted();
-        const now = p.clock.now().toISOString(), notes = [...out.trace.notes], account = () => ({ key: job.workKey, storyId, createdAt: now, trace: { ...out.trace, notes } });
+        const now = p.clock.now().toISOString(), notes = [...out.trace.notes], account = () => ({ key: job.workKey, storyId, createdAt: now, trace: { ...out.trace, notes, decision:{branch:branchId,occurrence:source.body.reply.occurrence,revision:x.revision,mode:"background" as const,result:"background" as const,parent:source.body.attemptId} } });
+        if (job.attempts>1) {
+            const previous=p.direction.trace(storyId,job.workKey);
+            if(previous?.trace.steps.some(s=>s.receipt?.attempts)) p.direction.record([],{...previous,key:job.workKey+'/attempt/'+(job.attempts-1)});
+        }
         if (out.kind === 'nothing') {
             p.direction.record([], account());
             if (out.waits) return { defer: { until: later(p, HELD_SECONDS), reason: out.why } };

@@ -17,6 +17,8 @@ import { operationGuide } from './guide.ts';
 import { mustAsk, needsModel, readMessage, type Known } from './intent.ts';
 import { activityTime } from './activities.ts';
 import { countdowns, elapsedAction, timeClaim } from './timing.ts';
+import { compareIntervals } from './intervals.ts';
+import { estimateTokens } from '../gateway/signals.ts';
 import { placesOf } from './text.ts';
 import { isolatedWord, ticsIn } from './prose.ts';
 import { runRole, type DirectorDeps, type Meta, type Outcome } from './run.ts';
@@ -97,7 +99,11 @@ export function requiresClockRead(text:string) {
 export function stateText(cat: Catalog, scene: Scene, reply = ""): string {
     const here = new Set([...scene.frame.present, scene.frame.player]);
     const lines = scene.sections.filter(s => s.id !== 'slips').flatMap(s => s.lines.filter(l => l.for === 'all' || (Array.isArray(l.for) && l.for.some(id => here.has(id)))).map(l => l.text));
+    const visibleDeals=new Set(scene.sections.find(s=>s.id==='deals')?.lines.filter(l=>
+        l.for==='all'||Array.isArray(l.for)&&l.for.some(id=>here.has(id))).map(l=>l.id));
     const views = Object.entries(modelView(runtime(cat, scene.state.bundle), scene.state.world)).filter(([m]) => !['knowledge', 'memory'].includes(m)).map(([m, v]) => {
+        if(m==='consent' && v && typeof v==='object' && 'deals' in v && Array.isArray(v.deals))
+            return [m,JSON.stringify({...v,deals:v.deals.filter(d=>visibleDeals.has('deal:'+d.id))})] as const;
         const scoped = m==='scene' && scene.supersededScene ? {...(v as object),summary:''} : Array.isArray(v) ? v.filter(row => !row || typeof row !== 'object' || !('knownBy' in row) ||
             row.knownBy === 'all' || (Array.isArray(row.knownBy) && row.knownBy.some((id: string) => here.has(id)))) : v;
         return [m, m === 'item' ? catalogue(scoped,scene,reply) : m === 'place' ? locationIndex(scoped) : JSON.stringify(scoped)] as const;
@@ -125,7 +131,9 @@ function clockStep(read:Outcome<Extracted>, beats:readonly Candidate[] | null): 
         const n = (op.payload as {minutes?:number})?.minutes;
         return typeof n === 'number' && Number.isSafeInteger(n) && n > 0 && n <= 527040 ? n : 0;
     };
-    return { ...read.step, clock: {
+    return { ...read.step, ...(read.value.invalidTiming?{stage:'invalid_timing' as const}:
+        read.value.inconclusive?{stage:'inconclusive' as const}:read.value.findings.length?{stage:'evidence' as const}:{}),
+        previewAvailable:beats!==null, clock: {
         planned: (beats ?? []).reduce((n,b)=>n+minutes(b.op),0),
         held: held.length, heldMinutes: held.reduce((n,o)=>n+minutes(o),0),
     }};
@@ -166,6 +174,10 @@ function clockRead(scene: Scene, read: Outcome<Extracted>, reply: string) {
                     placesOf(scene.player+'\n'+reply,f.quote).length===1 && !/\d+:\d\d|\b(minutes?|hours?|seconds?)\b/i.test(f.quote));
         if (activity && (!held.length || confirms)) read={...read,value:{...read.value,nothing:false,
             findings:read.value.findings.filter(x=>x!==f),candidates:[...read.value.candidates,activity]}};
+    }
+    if (read.ok && !read.value.candidates.length && !read.value.findings.length &&
+        (read.value.elapsed || read.value.activities?.length)) {
+        read={...read,value:{...read.value,inconclusive:true,partial:true}};
     }
     const { candidates } = read.value;
     let { findings } = read.value;
@@ -288,7 +300,8 @@ export function director(d: DirectorDeps): Director {
             packAvoid = c.avoid;
             const a = await d.models.ask({ purpose: 'narrate', lane: 'core', messages: c.messages, maxOutput: c.maxOutput, ...meta, singleAttempt: !!pass }, AbortSignal.any([signal, AbortSignal.timeout(NARRATE_MS)]), pass || c.secrets.length || characters.length || scene.campaignGuidance ? undefined : preview);
             const r = a.receipt;
-            steps.push({ role: 'narrate', ok: isComplete(a), why: isComplete(a) ? null : r.error?.message ?? r.finish, dropped: [], receipt: { id: r.id, model: r.model, finish: r.finish, totalMs: r.totalMs,
+            const size=(system:boolean)=>c.messages.reduce((n,m)=>n+(!system||m.role==='system'?estimateTokens(m.content)+4:0),0);
+            steps.push({ answerPresent:!!a.text,request:{messages:c.messages.length,before:size(false),final:size(false),system:size(true),output:c.maxOutput,attempt:'ordinary'},role: 'narrate', ok: isComplete(a), why: isComplete(a) ? null : r.error?.message ?? r.finish, dropped: [], receipt: { id: r.id, model: r.model, finish: r.finish, totalMs: r.totalMs,
             attempts: r.attempts, firstTextMs: r.firstTextMs,
             ...(r.error ? { failure: r.error.kind, uncertain: r.error.ambiguous } : {}), ...(r.inputEstimate!==undefined ? {inputEstimate:r.inputEstimate} : {}), ...(r.outputLimit!==undefined ? {outputLimit:r.outputLimit} : {}), usage: r.usage, costMicros: r.costMicros } });
             if (original) {
@@ -334,6 +347,7 @@ export function director(d: DirectorDeps): Director {
         const voice = (scene.state.world['voice'] as { narration?: { avoid?: string[] } | null; voices?: Record<string, { bits?: string[]; phrases?: string[]; ticsOk?: string[] }> } | undefined);
         const tics = scene.settings.edit ? ticsIn(text, scene.lines.filter(l => l.role === 'reply').map(l => l.text), { avoid: [...voice?.narration?.avoid ?? [], ...packAvoid], allowed: Object.values(voice?.voices ?? {}).flatMap(v => [...(v.bits ?? []), ...(v.phrases ?? []), ...(v.ticsOk ?? [])]) }) : [];
         let read: Outcome<Extracted> | null = null, seen: Outcome<Reviewed> | null = null;
+        let priorText=text,changes:Edit[]=[];
         const divergence: Finding[] = [];
         const wording = (v:Outcome<Reviewed>|null, styleEdits:readonly Edit[], times:Edit[]) => {
             const facts = [...times, ...(v?.value.edits ?? []).filter(f => !timeClaim(f.before) && !timeClaim(f.after) && !times.some(t => t.start < f.end && f.start < t.end))];
@@ -381,7 +395,7 @@ export function director(d: DirectorDeps): Director {
                 styleEdits = edited?.value ?? [];
                 editStep = edited?.step;
             }
-            const preview = x?.ok ? clockRead(scene,x,text) : null;
+            let preview = x?.ok ? clockRead(scene,x,text) : null;
             const previous: Outcome<Extracted> | null = read;
             read = preview?.read ?? x; seen = v;
             if (x) {
@@ -392,6 +406,31 @@ export function director(d: DirectorDeps): Director {
             if (editStep) steps.push(editStep);
             if (signal.aborted) return stop('interrupted', 'Stopped before the reply was saved. It is kept as a draft.', text);
             if (previous?.ok && read?.ok) {
+                if(read.value.reconstructed && !previous.value.reconstructed && previous.value.candidates.some(c=>c.op.kind==='clock.advance'))
+                    divergence.push({kind:'suggestion',why:'The tracker omitted the duration after a wording correction. The completed action was checked independently.',quote:elapsedAction(text)?.quote??'',ops:[],cites:['now/time']});
+                const assessment=compareIntervals(priorText,text,changes,previous.value.candidates,read.value.candidates);
+                const index=steps.findLastIndex(s=>s.role==='extract');
+                if(index>=0) steps[index]={...steps[index]!,comparison:assessment.change};
+                let equivalent=assessment.equivalent;
+                const recovered=assessment.recover;
+                if(recovered){
+                    const both=scene.player+'\n'+text;
+                    if(read.value.invalidTiming || read.value.partial || read.value.findings.length ||
+                        read.value.candidates.length || placesOf(both,recovered.quote).length!==1 ||
+                        notShown(recovered.op,recovered.quote,both,things,people,scene.player,null)) equivalent=undefined;
+                    else {
+                        preview=clockRead(scene,{...read,value:{...read.value,nothing:false,candidates:[recovered]}},text);
+                        read=preview.read;
+                    }
+                }
+                if(assessment.uncertain?.length){
+                    const why='The corrected wording does not establish a unique elapsed interval.';
+                    const remaining=read.value.candidates.filter(c=>!assessment.uncertain!.includes(c));
+                    const existing=previous.value.candidates.filter(c=>c.op.kind.startsWith('clock.')&&placesOf(text,c.quote).length);
+                    if(!existing.length) divergence.push(...assessment.uncertain.map(c=>heldFinding(c,why)));
+                    read={...read,value:{...read.value,candidates:remaining,nothing:false}};
+                    preview=null;
+                }
                 // A corrected countdown may remove a bad proposal on the next read.
                 // Keep its review evidence if the cited action itself is unchanged.
                 for (const f of previous.value.findings) {
@@ -412,21 +451,13 @@ export function director(d: DirectorDeps): Director {
                         (next.quote.includes(c.quote) || c.quote.includes(next.quote)) &&
                         [text,scene.player].some(s => placesOf(s,c.quote).length === 1 && placesOf(s,next.quote).length === 1);
                 };
-                const missing = previous.value.candidates.filter(c => !after.has(identity(c)) && !agreed(c) && (placesOf(text,c.quote).length || placesOf(scene.player,c.quote).length));
+                const missing = previous.value.candidates.filter(c => c!==equivalent && !after.has(identity(c)) && !agreed(c) && (placesOf(text,c.quote).length || placesOf(scene.player,c.quote).length));
                 if (missing.length) {
                     const why = 'Tracking changed after a wording correction despite unchanged evidence. Check the original proposal.';
                     notes.push(why);
-                    // A display-only repair cannot erase an untouched, validated wait. Never append
-                    // the old action to a competing extraction or offer an already applied op again.
-                    if (read.value.nothing && previous.value.candidates.length === missing.length &&
-                        made.every(edit => edit.clock) && missing.every(c => c.op.kind === 'clock.advance')) {
-                        divergence.push({kind:'suggestion',why,quote:missing[0]!.quote,ops:[],cites:['now/time']});
-                        read = previous;
-                    } else {
-                        divergence.push(...missing.map(c => heldFinding(c,why)));
-                        const changed = new Set(missing.map(c => c.op.kind.split('.')[0]));
-                        read = { ...read, value: { ...read.value, candidates: read.value.candidates.filter(c => !changed.has(c.op.kind.split('.')[0])), nothing: false } };
-                    }
+                    divergence.push(...missing.map(c => heldFinding(c,why)));
+                    const changed = new Set(missing.map(c => c.op.kind.split('.')[0]));
+                    read = { ...read, value: { ...read.value, candidates: read.value.candidates.filter(c => !changed.has(c.op.kind.split('.')[0])), nothing: false } };
                     break;
                 }
             }
@@ -443,6 +474,7 @@ export function director(d: DirectorDeps): Director {
             if (!edits.length) break;
             if (cycle >= cycles) { notes.push(`${edits.length} contradiction${edits.length === 1 ? '' : 's'} left after ${cycles} corrections`); break; }
             const done = applyEdits(text, edits);
+            priorText=text;changes=done.applied;
             text = done.text;
             made.push(...done.applied);
         }
@@ -476,7 +508,8 @@ export function director(d: DirectorDeps): Director {
             if (q) findings.push({ kind: 'held', why: 'The words this rests on contradict the story. Decide that first.', quote: c.quote, ops: [c.op], cites: [] });
             return !q;
         });
-        const tracked = !scene.settings.track || !!read?.ok;
+        const tracked = !scene.settings.track || (!!read?.ok && !read.value.inconclusive && !read.value.invalidTiming);
+        if(read?.ok && !tracked) read={...read,step:{...read.step,why:'No conclusive changes or valid no-change declaration. Check the saved reply.'}};
         if (seen && !seen.ok) notes.push(`not checked: ${seen.step.why}`);
         if (!tracked && !scene.deferTracking && !trackingPending) findings.push({ kind: 'untracked', why: read ? `The reply was saved, but reading it for changes failed: ${read.step.why}.` : 'No model is set up to read replies for changes.', quote: '', ops: [], cites: [] });
         // The final prose survives a missing extraction. Never reuse a failed model's proposals.
@@ -504,6 +537,7 @@ export function director(d: DirectorDeps): Director {
         const {read:o, beats, independent, speech} = clockRead(scene,result,reply);
         const trace: Trace = { manifest: null, steps: [o.ok ? clockStep(o,beats) : o.step], edits: [], notes: reuse ? ['Used the original in-flight tracker request.'] : [] };
         if (!o.ok) return { kind: 'unread', why: o.step.why ?? 'it failed', retry: o.retry && !o.ambiguous, trace };
+        if(o.value.inconclusive || o.value.invalidTiming) return {kind:'unread',why:'The answer did not establish what changed. Check the saved reply.',retry:false,trace};
         const stale: Finding[] = (beats && !independent ? timeEdits(reply,scene.frame.now,beats.filter(b=>!b.activity),undefined,speech) : []).map(e => ({
             kind: 'conflict', quote: e.before, why: 'After delayed tracking, the clock at this point reads ' + e.after + '. Check the original reply.', ops: [], cites: [e.cite],
         }));

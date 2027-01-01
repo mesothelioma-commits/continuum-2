@@ -27,7 +27,7 @@ export function scripted(script: Readonly<Record<string, Answers>>, room = { con
         async ask(req, signal, onText) {
             const nth = used.get(req.purpose) ?? 0;
             used.set(req.purpose, nth + 1);
-            calls.push(req);
+            const dispatch=calls.push(req);
             const from = answersFor(req.purpose);
             const s: Scripted = from === undefined ? { error: callError('none-configured') }
                 : typeof from === 'function' ? from(req, nth)
@@ -43,7 +43,7 @@ export function scripted(script: Readonly<Record<string, Answers>>, room = { con
             }
             const error = signal.aborted ? callError('cancelled') : s.error ?? null;
             const receipt: CallReceipt = {
-                id: `double-${calls.length}`, purpose: req.purpose, lane: req.lane, storyId: req.storyId ?? null, attemptId: req.attemptId ?? null,
+                id: `double-${dispatch}`, purpose: req.purpose, lane: req.lane, storyId: req.storyId ?? null, attemptId: req.attemptId ?? null,
                 connection: 'double', adapter: null, model: 'double', startedAt: '2026-01-01T00:00:00.000Z', firstTextMs: 0, totalMs: 0, attempts: 1,
                 finish: signal.aborted ? 'cancelled' : s.finish ?? (error ? 'error' : 'stop'), native: null, providerId: null,
                 usage: { input: req.messages.reduce((n, m) => n + estimateTokens(m.content), 0), output: estimateTokens(text), cached: null, measured: false }, costMicros: 0, error,

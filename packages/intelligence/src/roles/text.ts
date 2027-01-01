@@ -32,8 +32,16 @@ export function sentences(text: string): Array<{ text: string; at: number }> {
 export const outsideSpeech = (text: string) => plain(text).replace(/"[^"\n]*("|$)/g, m => ' '.repeat(m.length));
 
 /** The object a model answered with, or null when there is none to read. Prose, fences and thinking around it are ignored. */
-export function readObject(answer: string): Record<string, unknown> | null {
+export function readObject(answer: string, single=false): Record<string, unknown> | null {
     const t = answer.replace(/<think(ing)?>[\s\S]*?<\/think(ing)?>/gi, ' ');
+    // An incomplete outer response must not turn a nested object into a retraction.
+    if(single){
+        const value=t.trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'');
+        try {
+            const obj:unknown=JSON.parse(value);
+            return obj && typeof obj==='object' && !Array.isArray(obj)?obj as Record<string,unknown>:null;
+        } catch { return null; }
+    }
     for (let at = t.indexOf('{'); at >= 0; at = t.indexOf('{', at + 1)) {
         let depth = 0, str = false;
         for (let i = at; i < t.length; i++) {

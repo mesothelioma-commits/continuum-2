@@ -42,11 +42,12 @@ const retryShape: Partial<Record<RoleId,string>> = {
 const WHY: Readonly<Record<string, string>> = { length: 'the answer was cut off', filter: 'the provider withheld the answer', incomplete: 'the answer stopped early', cancelled: 'stopped', error: 'the call failed' };
 
 export async function runRole<I, A, O>(models: Models, role: Role<I, A, O>, input: I, meta: Meta, signal: AbortSignal, onText?: (piece: string) => void): Promise<Outcome<O>> {
-    let guide: { omittedOperations?: number } = {};
-    const fail = (why: string, receipt: Step['receipt'], more: { ambiguous?: boolean; retry?: boolean; waits?: boolean } = {}): Outcome<O> =>
-        ({ ok: false, value: role.fallback(input, why), ambiguous: more.ambiguous ?? false, retry: more.retry ?? false, waits: more.waits ?? false, step: { ...guide, role: role.id, ok: false, why, dropped: [], receipt } });
+    let guide: Pick<Step,"omittedOperations"|"request"|"answerPresent"> = {};
+    const fail = (why: string, receipt: Step['receipt'], more: { stage?:Step["stage"]; ambiguous?: boolean; retry?: boolean; waits?: boolean } = {}): Outcome<O> =>
+        ({ ok: false, value: role.fallback(input, why), ambiguous: more.ambiguous ?? false, retry: more.retry ?? false, waits: more.waits ?? false, step: { ...guide, stage: more.stage ?? (more.ambiguous ? "ambiguous" : receipt?.finish === "cancelled" ? "cancelled" : receipt ? "provider" : "configuration"), role: role.id, ok: false, why, dropped: [], receipt } });
     if (!models.ready(role.id)) return fail('no model is set up for this', null);
-    const compact = compactReferences(role.id,role.prompt(input, omittedOperations => { guide = { omittedOperations }; }));
+    const original = role.prompt(input, omittedOperations => { guide = { omittedOperations }; });
+    const compact = compactReferences(role.id,original);
     const prompt = compact.messages;
     const hint = meta.retryFormat && (retryShape[role.id] ?? (role.lane==='background' ? 'Use only the requested fields. Keep exact evidence and return the complete object.' : undefined));
     const messages = hint ? prompt.map((m,i)=> i === 0 && m.role === 'system'
@@ -62,7 +63,7 @@ export async function runRole<I, A, O>(models: Models, role: Role<I, A, O>, inpu
         }
         const used = messages.reduce((n,m) => n + estimateTokens(m.content) + 4,0);
         if (room && used + maxOutput > room.contextTokens)
-            return fail('The tracker context cannot fit the instructions and output reservation. Nothing was sent.',null);
+            return fail('The tracker context cannot fit the instructions and output reservation. Nothing was sent.',null,{stage:"context_fit"});
     }
     const background = role.lane === 'background';
     const attempt = meta.backgroundAttempt ?? 1;
@@ -70,40 +71,45 @@ export async function runRole<I, A, O>(models: Models, role: Role<I, A, O>, inpu
     const capacity = room ? Math.min(room.maxOutput,room.contextTokens-messages.reduce((n,m)=>n+estimateTokens(m.content)+4,0)) : maxOutput;
     if (background && attempt>1) maxOutput = Math.max(maxOutput,Math.min(capacity,maxOutput * (attempt===2 ? 3 : 6)));
     const req: ModelRequest = { purpose: role.id, lane: role.lane, messages, maxOutput, ...(background && attempt>1 ? {backgroundRetry:true} : {}), ...(expanded ? {trackerRetry:true,singleAttempt:true} : {}), storyId: meta.storyId, attemptId: meta.attemptId, ...(role.answer ? { json: true } : {}) };
+    const size = (rows:readonly ChatMessage[]) => rows.reduce((n,m)=>n+estimateTokens(m.content)+4,0);
+    guide = {...guide,request:{messages:messages.length,before:size(original),final:size(messages),
+        system:size(messages.filter(m=>m.role==='system')),output:maxOutput,attempt:expanded?'expanded':hint?'format':'ordinary'}};
     const limit = AbortSignal.timeout(role.timeoutMs);
     const a = await models.ask(req, AbortSignal.any([signal, limit]), onText);
+    guide = {...guide,answerPresent:a.text.length>0};
     const r = a.receipt, receipt: Step['receipt'] = { id: r.id, model: r.model, finish: r.finish, totalMs: r.totalMs,
             attempts: r.attempts, firstTextMs: r.firstTextMs,
             ...(r.error ? { failure: r.error.kind, uncertain: r.error.ambiguous } : {}), ...(r.inputEstimate!==undefined ? {inputEstimate:r.inputEstimate} : {}), ...(r.outputLimit!==undefined ? {outputLimit:r.outputLimit} : {}), usage: r.usage, costMicros: r.costMicros };
     if (!isComplete(a)) {
         if (role.id === 'extract' && r.finish === 'length' && !r.error)
-            return fail(r.firstTextMs === null ? 'The tracker reached its output limit before returning text.' : 'The tracker answer was cut off.',
-                receipt,{ retry: canExpand && !signal.aborted && !limit.aborted });
+            return fail(!a.text.length ? 'The tracker reached its output limit before returning text.' : 'The tracker answer was cut off.',
+                receipt,{ stage:a.text.length?'length_partial':'length_no_text', retry: canExpand && !signal.aborted && !limit.aborted });
         if (background && r.finish==='length' && !r.error) {
             const retry = capacity>maxOutput && attempt<3 && !signal.aborted && !limit.aborted;
             return fail('Background output limit reached at '+Math.min(capacity,maxOutput)+' tokens'+
                 (retry ? '. Retry with more output room.' : '. Check the model output limit.'),receipt,{retry});
         }
         const late = limit.aborted && !signal.aborted;
-        return fail(late ? 'it took too long' : r.error?.message ?? WHY[r.finish] ?? r.finish, receipt, { ambiguous: r.error?.ambiguous ?? late, retry: !signal.aborted && (r.error ? r.error.retryable : true), waits: r.error?.kind === 'limit' || r.error?.kind === 'paused' });
+        const stop = r.finish==='cancelled' || !!r.error?.ambiguous || signal.aborted || late;
+        return fail(late ? 'it took too long' : r.error?.message ?? WHY[r.finish] ?? r.finish, receipt, { ambiguous: !!r.error?.ambiguous || late, retry: !stop && (r.error ? r.error.retryable : true), waits: r.error?.kind === 'limit' || r.error?.kind === 'paused' });
     }
     if (!role.answer) {
         const c = role.check(a.text as A, input);
-        return { ok: true, value: c.value, ambiguous: false, retry: false, waits: false, step: { role: role.id, ok: true, why: null, dropped: c.dropped, receipt } };
+        return { ok: true, value: c.value, ambiguous: false, retry: false, waits: false, step: { ...guide, role: role.id, ok: true, why: null, dropped: c.dropped, receipt } };
     }
-    const obj = readObject(a.text), parsed = obj === null ? null : role.answer.safeParse(compact.decode(obj));
-    if (!parsed) return fail('the answer did not contain a readable JSON object', receipt, { retry: true });
+    const obj = readObject(a.text,role.id==='extract'), parsed = obj === null ? null : role.answer.safeParse(compact.decode(obj));
+    if (!parsed) return fail('the answer did not contain a readable JSON object', receipt, { stage:'json_object',retry: true });
     if (!parsed.success) {
         // Report only schema codes, never provider text, keys or values.
         const code = parsed.error.issues[0]?.code ?? 'invalid';
-        return fail(`the JSON object did not match the expected fields (${code})`, receipt, { retry: true });
+        return fail(`the JSON object did not match the expected fields (${code})`, receipt, { stage:"answer_schema",retry: true });
     }
     const c = role.check(parsed.data, input);
     if (c.unreadable) {
         const failed = fail('nothing in the answer could be used', receipt, { retry: true });
         // The provider controls operation names. Keep only fixed categories on failure.
         const dropped = c.dropped.map(reason => reason.endsWith(': its quote is not in the text') ? 'quote is not in the text' : 'unsupported operation');
-        return { ...failed, step: { ...failed.step, dropped } };
+        return { ...failed, step: { ...failed.step, stage:dropped.includes("quote is not in the text")?"missing_quote":"unsupported_operation", dropped } };
     }
     return { ok: true, value: c.value, ambiguous: false, retry: false, waits: false, step: { ...guide, role: role.id, ok: true, why: null, dropped: c.dropped, receipt } };
 }

@@ -1,6 +1,6 @@
 import { test,expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { DiagnosticReport } from '@cn2/contracts';
+import { DiagnosticReport, DiagnosticReportV2 } from '@cn2/contracts';
 import { kitchen,box } from './play.ts';
 
 test('Story diagnostics load on demand and download only the safe report',async({page})=>{
@@ -41,6 +41,32 @@ test('Story diagnostics load on demand and download only the safe report',async(
     const {device: _device,...server}=report;
     expect(server).toEqual((await result.json()).report);
     for(const value of ['private synthetic','Synthetic private',k.at.slice(9),'"models"']) expect(text).not.toContain(value);
+    const detailed=page.getByRole('button',{name:'Download detailed report (v2)'});
+    for (const [width,height] of [[360,420],[820,740]] as const) {
+        await page.setViewportSize({width,height});
+        await page.locator('.panel-body').evaluate(p=>p.style.fontSize='125%');
+        await detailed.focus();
+        await expect(detailed).toBeFocused();
+        expect(await page.locator('.panel-body').evaluate(p=>p.scrollWidth<=p.clientWidth+1)).toBe(true);
+    }
+    const next=page.waitForEvent('download');
+    await detailed.press('Enter');
+    const v2=readFileSync(await (await next).path(),'utf8');
+    // The browser harness uses the open streaming writer, which has no model receipts.
+    const detailedReport=DiagnosticReportV2.parse(JSON.parse(v2));
+    expect(detailedReport.details).toEqual((await result.json()).details);
+    expect(detailedReport.details).toHaveLength(report.runs.length);
+    for(const value of ['private synthetic','Synthetic private',k.at.slice(9),'"models"']) expect(v2).not.toContain(value);
+    // Exercise the owner view with a populated synthetic read as well.
+    const sample=await result.json();
+    sample.report.runs=[{ref:1,at:sample.report.generated,used:null,room:null,corrections:1,clockCorrections:0,steps:[],signals:[]}];
+    sample.details=[{run:1,scope:'linked',turn:2,branch:1,revision:1,parent:null,mode:'queued',result:'replaced',
+        minutes:2,staged:2,net:0,carryIn:149,carryOut:1,operations:1,holds:0,due:1,steps:[]}];
+    await page.route('**/diagnostics?**',route=>route.fulfill({json:sample}));
     await page.getByRole('button',{name:'Refresh diagnostics'}).click();
+    const run=page.getByText(/Run 1 .*Linked history/);
+    if(!await run.isVisible()) await page.getByText(/^Model runs \(/).click();
+    await run.click();
+    await expect(page.getByText(/Recorded 2 min.*net 0 min/)).toBeVisible();
     await expect.poll(()=>reads).toBe(2);
 });

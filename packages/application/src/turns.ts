@@ -9,6 +9,7 @@ import type { Background, Director, Draft, Finding, Scene, StoryLine } from './d
 import type { DiscardReason, JobSpec, Ports, Provider, ReviewRecord, StoredEvent, TurnExtras } from './ports.ts';
 import { firstUnread, readTurns, trackJob } from './read-queue.ts';
 import { readKey, sceneAt } from './scene.ts';
+import { atCommit } from './decisions.ts';
 import { afterTurn, stageTurn } from './stage.ts';
 
 /** Background work recorded with each committed turn (the outbox): a note on it, written by the worker. */
@@ -73,7 +74,7 @@ export async function runAttempt(p: Ports, writer: Provider | Director, storyId:
         }
         const ids = { event: p.ids.next(), player: p.ids.next(), playerRevision: p.ids.next(), reply: p.ids.next(), replyRevision: p.ids.next() };
         const { jobs, extras } = director.open ? { jobs: [], extras: { text: draft.text } } : settle(p, director, scene, draft, ids, now());
-        done = p.turns.commit(storyId, attemptId, ids, now(), [...turnJobs(attemptId), ...jobs], { ...extras, draft: draft.draft, ...(trace ? { trace } : {}) });
+        done = p.turns.commit(storyId, attemptId, ids, now(), [...turnJobs(attemptId), ...jobs], { ...extras, draft: draft.draft });
     } catch {
         deliver(p.turns.discard(storyId, attemptId, signal.aborted ? 'interrupted' : 'failed'));
         return 'discarded';
@@ -110,17 +111,24 @@ function settle(p: Ports, director: Director, scene: Scene, draft: Extract<Draft
         if (staged.ops.length) held.push({ kind: 'held', why: `These changes do not fit together: ${e.message}`, quote: '', ops: candidates.map(c => c.op), cites: [] });
         valid = false; ops = []; events = []; world = scene.state.world;
     }
+    const audit=(result:'stage_refused'|'pending'|'applied'|'held'|'unresolved')=>({
+        key:scene.attemptId!, storyId,createdAt:now,trace:{...draft.trace,decision:{
+            branch:branchId,occurrence:ids.reply,revision,mode:'inline' as const,result,
+            ...atCommit(scene,events,valid?staged.speechCarry:undefined,held.filter(f=>f.kind==='held'||f.kind==='conflict').length,
+                ops.length,undefined,[...staged.events,...after.events]),
+        }}
+    });
     if (pending) {
         const firstRead = scene.deferTracking || draft.trackingPending;
         const retry = firstRead || draft.retry;
         const cutoff = !firstRead && draft.trace.steps.findLast(s=>s.role==='extract')?.receipt?.finish === 'length';
         const jobs = retry ? [trackJob(branchId, { occurrence: ids.reply, revision, at: scene.head + 1, n: firstRead ? 1 : 2, ...(draft.trackingPending ? { handoff:true } : {}), ...(cutoff ? {trackerRetry:true} : {}) })] : [];
-        return { jobs, extras: { text:draft.text, tracked:false, ...(events.length ? { ops, events } : {}),
+        return { jobs, extras: { trace:audit(retry?'pending':'unresolved'),text:draft.text, tracked:false, ...(events.length ? { ops, events } : {}),
             ...(valid && staged.speechCarry !== undefined ? { speechCarry:staged.speechCarry } : {}),
             reviews:review(held.filter(f => !(retry && f.kind === 'untracked'))) } };
     }
     const due = scene.settings.background ? director.due(sceneAfter(scene, world, draft.text, ids, p), draft.text, ops) : [];
-    return { jobs: workJobs(due, scene.attemptId!, revision), extras: { text: draft.text, ops, events, ...(valid && staged.speechCarry !== undefined ? { speechCarry:staged.speechCarry } : {}), reviews: review(held) } };
+    return { jobs: workJobs(due, scene.attemptId!, revision), extras: { trace:audit(!valid?'stage_refused':held.some(f=>f.kind==='held'||f.kind==='conflict')?'held':'applied'),text: draft.text, ops, events, ...(valid && staged.speechCarry !== undefined ? { speechCarry:staged.speechCarry } : {}), reviews: review(held) } };
 }
 
 /** A stopped draft was never checked for what its reader may not know: in a shared story only the owner sees it. */

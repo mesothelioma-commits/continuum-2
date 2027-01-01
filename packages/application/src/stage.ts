@@ -283,7 +283,7 @@ function reconcile(scene:Scene, staged:Staged & {refused:Finding[]}, newId:NewId
 }
 
 /** Apply dialogue once, before due work. */
-export function stageTurn(scene: Scene, reply: string, candidates: readonly Candidate[], findings: readonly Finding[], newId: NewId): Staged & { refused: Finding[]; speechCarry?: number } {
+function planTurn(scene: Scene, reply: string, candidates: readonly Candidate[], findings: readonly Finding[], newId: NewId): Staged & { refused: Finding[]; speechCarry?: number } {
     candidates=[...handoff(scene,reply,candidates,findings),...candidates,...explicitRemoval(scene,reply,candidates,findings)];
     const measured=measuredInterval(scene,reply,candidates,findings);
     if(measured)candidates=[...candidates,measured];
@@ -319,4 +319,17 @@ export function stageTurn(scene: Scene, reply: string, candidates: readonly Cand
     const tick = tryOps(scene.state.bundle, staged.world, [{ kind:'clock.advance', schema:1, payload:{ minutes } }], 'model', newId);
     if ('why' in tick) return staged;
     return { ops:[...staged.ops,...tick.ops], events:[...staged.events,...tick.events], world:tick.world, refused:staged.refused, speechCarry:carry };
+}
+
+/** Include automatic schedule catch-up and speech in the same turn allowance. */
+export function stageTurn(scene: Scene, reply: string, candidates: readonly Candidate[], findings: readonly Finding[], newId: NewId): Staged & { refused: Finding[]; speechCarry?: number } {
+    const result=planTurn(scene,reply,candidates,findings,newId);
+    const minute=(w:Scene['state']['world'])=>(w['clock'] as {minute?:number}|undefined)?.minute;
+    const start=minute(scene.state.world), end=minute(result.world);
+    if(start===undefined || end===undefined || end-start<=scene.settings.maxAdvanceMinutes) return result;
+    // A dependent command may have been planned against the later clock.
+    return {world:scene.state.world,events:[],ops:[],refused:[...result.refused,{
+        kind:'held',quote:reply,why:'The combined changes move the clock more than the limit. Check their order before applying them.',
+        ops:candidates.map(c=>c.op),cites:['now/time']
+    }]};
 }

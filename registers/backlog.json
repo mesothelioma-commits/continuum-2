@@ -760,6 +760,7 @@
           "accept": "request receipts normalize stream, usage, errors and termination",
           "status": "verified-offline",
           "evidence": [
+            "evidence/P08/2026-12-31-read-recovery.md",
             "evidence/P08/P08.1.md",
             "evidence/P08/P08.5-tests.txt",
             "evidence/P08/P08.5-mutants.txt"
@@ -771,8 +772,9 @@
           "id": "P08.2",
           "action": "Compose the role graph, intent, context and actor views",
           "accept": "active instructions and newest player action survive trimming",
-          "status": "verified-offline",
+          "status": "active",
           "evidence": [
+            "evidence/P08/2026-12-31-read-recovery.md",
             "handoffs/2026-12-31-wording.md",
             "handoffs/2026-12-31-continuity-recovery.md",
               "evidence/audit-2026-12-30/qualification.md",
@@ -789,8 +791,9 @@
           "id": "P08.3",
           "action": "Stage extraction, continuity review and corrections before commit",
           "accept": "interrupted or stale proposals cannot replace accepted actions",
-          "status": "verified-offline",
+          "status": "active",
           "evidence": [
+            "evidence/P08/2026-12-31-read-recovery.md",
             "handoffs/2026-12-31-wording.md",
             "handoffs/2026-12-31-continuity-recovery.md",
               "evidence/audit-2026-12-30/qualification.md",
@@ -807,8 +810,9 @@
           "id": "P08.4",
           "action": "Add independent background work and diagnostics",
           "accept": "out-of-order results rescope or expire with no hidden writes",
-          "status": "verified-offline",
+          "status": "active",
           "evidence": [
+            "evidence/P08/2026-12-31-read-recovery.md",
             "handoffs/2026-12-31-continuity-recovery.md",
               "evidence/audit-2026-12-30/qualification.md",
             "evidence/audit-2026-12-30/remediation.md",
@@ -823,8 +827,9 @@
           "id": "P08.5",
           "action": "Run the phase gate and archive evidence",
           "accept": "All 14 responsibilities have input, output, failure and evaluation cases",
-          "status": "verified-offline",
+          "status": "active",
           "evidence": [
+            "evidence/P08/2026-12-31-read-recovery.md",
               "evidence/audit-2026-12-30/qualification.md",
             "evidence/audit-2026-12-30/remediation.md",
             "evidence/P08/P08.5.md",
@@ -910,8 +915,9 @@
           "id": "P09.5",
           "action": "Run the phase gate and archive evidence",
           "accept": "Two campaigns share a public closure while its private cause stays private",
-          "status": "verified-offline",
+          "status": "active",
           "evidence": [
+            "evidence/P08/2026-12-31-read-recovery.md",
               "evidence/audit-2026-12-30/qualification.md",
             "evidence/audit-2026-12-30/remediation.md",
             "evidence/P09/P09.5.md",
@@ -974,6 +980,7 @@
           "accept": "a user can locate and correct a discrepancy without JSON",
           "status": "verified-offline",
           "evidence": [
+            "evidence/P08/2026-12-31-read-recovery.md",
             "evidence/P10/P10.3.md",
             "evidence/P10/P10.5-ci.txt"
           ],
@@ -986,6 +993,7 @@
           "accept": "tutorial works without credentials and private controls stay restricted",
           "status": "verified-offline",
           "evidence": [
+            "evidence/P08/2026-12-31-read-recovery.md",
             "handoffs/2026-12-31-continuity-recovery.md",
             "evidence/P10/P10.4.md",
             "evidence/P10/P10.5-ci.txt",
@@ -1381,6 +1389,7 @@
           "accept": "each accepted difference has a signed decision and replacement test",
           "status": "blocked",
           "evidence": [
+            "evidence/P08/2026-12-31-read-recovery.md",
             "evidence/P15/P15.5.md",
             "evidence/P15/tracking.md",
             "evidence/P15/P15.5-ci.txt",

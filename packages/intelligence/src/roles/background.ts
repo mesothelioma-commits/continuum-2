@@ -316,8 +316,11 @@ export const SUMMARY: Role<BackInput, z.infer<typeof SummaryAnswer>, Value> = {
             return !bad;
         });
         if (!keep.length) return { value: NOTHING, dropped };
-        const open = commitments(i.scene);
-        return { value: { ...NOTHING, note: { kind: 'summary', for: 'narrator', ...stretch(i.scene), text: `${keep.map(s => s.text).join(' ')}${open.length ? ` Still open: ${open.join(' ')}` : ''}` } }, dropped };
+        // Static open threads retain a chapter record. Never copy participant
+        // terms or a changing countdown into narrator-wide history.
+        const threads=i.scene.sections.find(s=>s.id==='threads')?.lines
+            .filter(l=>l.for==='narrator'||l.for==='all').slice(0,20).map(l=>l.text)??[];
+        return { value: { ...NOTHING, note: { kind: 'summary', for: 'narrator', ...stretch(i.scene), text: `${keep.map(s => s.text).join(' ')}${threads.length?" Open at chapter end: "+threads.join(" "):""}` } }, dropped };
     },
 };
 

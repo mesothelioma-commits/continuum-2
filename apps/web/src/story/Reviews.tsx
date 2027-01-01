@@ -77,11 +77,14 @@ function Item({ s, client, blocked, x, line, source, done }: { s: StoryState; cl
         setPending(true); setFailed('');
         try { await action(); } finally { setPending(false); }
     };
+    const saved=unread && x.line ? s.messages.find(m=>m.id===x.line && m.role==='reply') : undefined;
     const read = () => readAgain(s.story!.id, x.line!).then(() => done('It is being read again. What it changed will show by itself.'), (e: unknown) => setFailed(e instanceof ApiError && e.body ? e.body.message : 'The server did not answer. Try again.'));
     const dismiss = () => client.dismissReview(x.id, s.head).then(r => { if (r !== null) done(unread ? 'No further changes. Time already counted stays on the clock.' : 'Dismissed. The story stays as it is.'); else setFailed('Dismissal was not confirmed. Check the list before trying again.'); });
     return (
         <li data-testid="waiting" aria-current={open ? true : undefined}>
             <strong>{KIND[x.kind]}</strong>{x.reason && <span className="muted small">{x.reason}</span>}<span id={why}>{x.why}</span>{x.quote && <q className="muted">{x.quote}</q>}
+            {saved && <details><summary>Saved reply</summary><p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{saved.text}</p></details>}
+            {unread && <span className="small muted">Another read checks the saved words for state changes. It may use the tracker again. It keeps the original prose.</span>}
             {x.kind === 'conflict' && !x.cites.length && <span className="muted small">No fact was named that shows this.</span>}
             {open ? <Proposal {...{ s, client, blocked }} look={head => previewReview(s.story!.id, x.id, head)} make={p => client.approve(p.head, { review: x.id })} label="Apply it" top cancel={() => { setOpen(false); queueMicrotask(() => look.current?.focus()); }} done={() => done('Applied. The story has it now.')} /> : <>
                 <div className="row">

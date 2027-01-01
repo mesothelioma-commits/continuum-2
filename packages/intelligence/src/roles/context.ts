@@ -112,7 +112,7 @@ export function composeNarration(scene: Scene, store: RecordStore, reading: Read
     for (const r of store.records.values()) if (r.kind === 'fact' && r.status !== 'outdated' && !given.has(r.id) && ![...here].some(id => mayShow(r, { kind: 'actor', id })) && r.audience !== 'all') entries.push({ id: r.id, section: 'facts', tokens: 0, status: 'withheld', why: 'nobody here knows it' });
     // 4. Notes background work left: chapters stand in for the talk they cover.
     // A picture's plan and fans' words are for their own screens.
-    for (const n of scene.notes) { if (n.kind !== 'summary' && n.kind !== 'campaign') continue; const g = groupFor(n.for, `note-${n.kind}`, here); const id = `note/${n.kind}/${n.ofSeq}`; if (g === null) entries.push({ id, section: 'notes', tokens: 0, status: 'withheld', why: 'nobody here knows it' }); else add(g, n.kind === 'summary' ? 'Earlier in the story' : n.kind === 'campaign' ? 'Possible turns the story could take, if the moment suits; never forced' : 'Notes', id, n.text, n.kind === 'summary' ? 0.9 : 2.2, false); }
+    for (const n of scene.notes) { if (n.kind !== 'summary' && n.kind !== 'campaign') continue; const g = groupFor(n.for, `note-${n.kind}`, here); const id = `note/${n.kind}/${n.ofSeq}`; if (g === null) entries.push({ id, section: 'notes', tokens: 0, status: 'withheld', why: 'nobody here knows it' }); else add(g, n.kind === 'summary' ? 'Earlier in the story (historical, including old countdowns and agreements. Use current state for what still applies)' : n.kind === 'campaign' ? 'Possible turns the story could take, if the moment suits; never forced' : 'Notes', id, n.text, n.kind === 'summary' ? 0.9 : 2.2, false); }
 
     // 5. What must be there.
     const fixed = narratorRules({...scene.settings,words}, frame.player ? name(frame.player) : null);
@@ -169,7 +169,23 @@ export function composeNarration(scene: Scene, store: RecordStore, reading: Read
         const cost = estimateTokens(hint);
         if (hint && used+cost<=prompt) { rules+=hint; used+=cost; }
     }
-    const covered = coveredHistory({...scene,lines},kept,new Set([...taken].map(it=>it.id)));
+    const admitted=new Set([...taken].map(it=>it.id));
+    const covered = coveredHistory({...scene,lines},kept,admitted);
+    if(covered.size){
+        // Restore original exchanges only inside the pre-budgeted audience.
+        // The current agreements are re-derived on every branch. A term match
+        // preserves a claim, never an invitation to create a deal.
+        const deals=scene.state.world['consent'] as {deals:Record<string,{id:string;terms:string[]}>}|undefined;
+        const terms=Object.values(deals?.deals??{}).filter(d=>admitted.has('deals/deal:'+d.id))
+            .flatMap(d=>d.terms.filter(t=>t.length>=8&&!t.startsWith('through-call:')));
+        const protect=new Set<number>();
+        for(const i of kept){
+            const l=lines[i]!;
+            if(terms.some(t=>l.text.includes(t)) || /\b(?:withdraw|withdrawn|take it back|changed my mind|no longer agree)\b/i.test(l.text))
+                for(let j=i-2;j<=i+2;j++) if(lines[j])protect.add(lines[j]!.seq);
+        }
+        for(const i of covered)if(protect.has(lines[i]!.seq))covered.delete(i);
+    }
     if (covered.size) {
         const gaps='\nOlder exchanges are excerpts with gaps. Use the chapter summaries for sequence and the current state for what is true now.';
         for (const i of covered) used -= estimateTokens(lines[i]!.text)+6;

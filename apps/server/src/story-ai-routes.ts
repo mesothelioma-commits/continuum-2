@@ -53,13 +53,14 @@ export function storyAiRoutes(app: FastifyInstance, k: Kit): void {
         return reply.code(202).send({ queued: true });
     });
 
-    app.get<P & { Querystring: { page?: string } }>('/api/v2/stories/:id/diagnostics', async (req, reply) => {
+    app.get<P & { Querystring: { page?: string; detail?:string } }>('/api/v2/stories/:id/diagnostics', async (req, reply) => {
         const ctx = contextFor(req, reply);
         if (!ctx) return reply;
         reply.header('Cache-Control', 'private, no-store');
         const page = req.query.page ?? '0';
         if (typeof page !== 'string' || !/^\d{1,6}$/.test(page)) return fail(reply, 'malformed', 'Check the page number.');
         const result = ids(req.params.id) && diagnostics(ctx, p, req.params.id, Number(page), k.build);
+        if(result && req.query.detail!=="2") return {models:result.models,report:result.report};
         return result || fail(reply, 'not-found', NONE);
     });
 

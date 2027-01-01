@@ -91,7 +91,26 @@ export function diagnostics(ctx:Context, p:Ports, story:string, page=0, build='l
         if (cause) signals.push(cause);
         return {at:stamp(t.at),system:group(t.system),state:t.state,attempts:t.attempts,run:refs.get(t.key) ?? null,cause};
     });
-    return Diagnostics.parse({models:models.map(m=>m.slice(0,200)),report:{
+    const receipts:string[]=[], turns:string[]=[], revisions:string[]=[];
+    const details=data.traces.map(({trace},i)=>{
+        const d=trace.decision, passes=new Map<string,number>();
+        return {run:i+1,scope:i<(data.selected??PAGE)?'page':'linked',
+            branch:d?number(branches,d.branch):null,turn:d?number(turns,d.occurrence):null,
+            revision:d?number(revisions,d.revision):null,parent:d?.parent?refs.get(d.parent)??null:null,
+            mode:d?.mode??null,result:d?.result??null,minutes:d?.minutes??null,net:d?.net??null,
+            staged:d?.staged??null,carryIn:d?.carryIn??null,carryOut:d?.carryOut??null,
+            due:d?.due??null,holds:d?.holds??null,operations:d?.operations??null,
+            steps:trace.steps.map(s=>{
+                const r=s.receipt, pass=(passes.get(s.role)??0)+1;
+                passes.set(s.role,pass);
+                const q=s.request;
+                return {pass,receipt:r?.id && r.attempts!==0?number(receipts,r.id):null,
+                    answer:s.answerPresent??null,stage:s.stage??null,preview:s.previewAvailable??null,change:s.comparison??null,
+                    omitted:s.omittedOperations??null,uncertain:r?r.uncertain??false:null,estimatedCostMicros:r?.costMicros??null,
+                    request:q?{messages:q.messages,before:q.before,final:q.final,system:q.system,output:q.output,attempt:q.attempt}:null};
+            })};
+    });
+    return Diagnostics.parse({details,models:models.map(m=>m.slice(0,200)),report:{
         format:'continuum-2/diagnostics@1',generated:ctx.now.toISOString(),build:/^[a-f0-9]{7,64}$/.test(build)?build:'local',
         page,more:data.moreTraces || data.reviews.length>PAGE || data.tasks.length>PAGE,
         totals:data.totals,flags,runs,tasks,patterns:counts(signals),
