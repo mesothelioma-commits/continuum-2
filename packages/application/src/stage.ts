@@ -294,7 +294,7 @@ export function stageTurn(scene: Scene, reply: string, candidates: readonly Cand
     // A held estimate is not elapsed time. Keep the independent spoken
     // fraction unless a real movement or a clock correction is in dispute.
     const blockedTime=findings.some(f=>f.ops.some(o=>o.kind.startsWith('clock.') &&
-        (o.kind!=='clock.advance'||f.kind!=='held'||timed.some(c=>/^(clock|travel|schedule)\./.test(c.op.kind)))));
+        (o.kind!=='clock.advance'||f.kind!=='held'||/\b\d{1,2}:\d{2}\b/.test(f.quote)||timed.some(c=>/^(clock|travel|schedule)\./.test(c.op.kind)))));
     const ring=candidates.find(c=>c.op.kind==='phone.call');
     let speechSpent=0;
     if(ring && ring.quote && !scene.player.includes(ring.quote) && reply.indexOf(ring.quote)>=0 &&
