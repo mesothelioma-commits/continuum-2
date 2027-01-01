@@ -21,3 +21,7 @@ Run apps/server/test/recovery-continuity.test.ts and packages/intelligence/test/
 Hedged history, quoted claims, recaps and screen action require attribution. Sentence-frame and gesture guidance uses frequencies without repeating source prose. These checks cannot establish intent, model every joint, identify every metaphor or reconstruct missing records. A short quote may be ambiguous. Do not rewrite historical text, backfill doses, infer permission or apply queued effects without separate approval. Validate narrative quality on an authorized live session. The offline suite exercises behavior with scripted responses.
 
 The first clean checkout caught five visibility wording failures. Restored the per-site jewelry instruction and verified the combined visibility and prompt suite (29 passed). No test expectations changed.
+
+The browser regression requires the quiet review confirmation to remain recognizable. Keep that confirmation with a separate explanation of the available background log.
+
+Synthetic 1,000-message comparison, tools/p16/load.ts, 30 samples per process. Baseline abac867 versus da58d80. Scene median 1.01 ms versus 1.00 and 1.03 ms. Scripted append median 11.97 ms versus 12.30 and 12.17 ms, p95 17.16 versus 18.76 and 20.75 ms. Tail latency increased in these local samples. This is not provider latency. At da58d80 all 897 unit/server checks passed and 202 browser checks passed with one wording failure. The three optional measurements require CN2_MEASURE.
