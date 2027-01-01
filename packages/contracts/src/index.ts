@@ -258,6 +258,7 @@ export const StoryView = z.object({ story: StoryRef, branch: Branch, head: Head,
     scene: SceneView.nullable().default(null),
     /** How many decisions wait for the owner; null for anyone else. */
     reviews: z.number().int().nullable().default(null),
+    diagnostics: z.number().int().nonnegative().nullable().optional(),
     modules: StoryModules, messages: z.array(Message),
     /** How many lines of the story come before and after the ones sent. */
     earlier: z.number().int().default(0), later: z.number().int().default(0),

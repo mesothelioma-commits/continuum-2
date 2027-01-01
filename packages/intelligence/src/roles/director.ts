@@ -98,7 +98,7 @@ export function stateText(cat: Catalog, scene: Scene, reply = ""): string {
     const here = new Set([...scene.frame.present, scene.frame.player]);
     const lines = scene.sections.filter(s => s.id !== 'slips').flatMap(s => s.lines.filter(l => l.for === 'all' || (Array.isArray(l.for) && l.for.some(id => here.has(id)))).map(l => l.text));
     const views = Object.entries(modelView(runtime(cat, scene.state.bundle), scene.state.world)).filter(([m]) => !['knowledge', 'memory'].includes(m)).map(([m, v]) => {
-        const scoped = Array.isArray(v) ? v.filter(row => !row || typeof row !== 'object' || !('knownBy' in row) ||
+        const scoped = m==='scene' && scene.supersededScene ? {...(v as object),summary:''} : Array.isArray(v) ? v.filter(row => !row || typeof row !== 'object' || !('knownBy' in row) ||
             row.knownBy === 'all' || (Array.isArray(row.knownBy) && row.knownBy.some((id: string) => here.has(id)))) : v;
         return [m, m === 'item' ? catalogue(scoped,scene,reply) : m === 'place' ? locationIndex(scoped) : JSON.stringify(scoped)] as const;
     }).filter(([, v]) => v !== '{}' && v !== 'null');
@@ -246,6 +246,8 @@ export function director(d: DirectorDeps): Director {
         const stop = (reason: StopReason, message: string, text = '', finish: Extract<Draft, { kind: 'stopped' }>['finish'] = null): Draft => ({ kind: 'stopped', reason, text, message, finish, trace: trace() });
         const did = <O>(o: Outcome<O>): O => { steps.push(o.step); return o.value; };
 
+        if(scene.supersededScene)notes.push('Earlier scene summary withheld after a later change.');
+        if(scene.deferTracking)notes.push('Earlier tracking pending. Recent positions may change.');
         // 1. The newest message, read by rules; by a model where they leave something open.
         const things = thingsOf(scene), people = peopleOf(scene);
         let reading = readMessage(scene.player, things, people);

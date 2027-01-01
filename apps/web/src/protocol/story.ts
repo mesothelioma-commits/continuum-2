@@ -44,6 +44,7 @@ export type StoryState = {
     scene: Scene;
     /** Decisions waiting for the owner; null for anyone else. */
     reviews: number | null;
+    diagnostics?: number | null;
     /** What a practice story's guide can tell from the story; null for any other story. */
     practice: StoryView['practice'];
     modules: Modules;
@@ -80,7 +81,7 @@ export type Outgoing = Readonly<{ text: string; kept: boolean; sent: { text: str
 type Outcome = { made: string } | { refused: string; status: number } | 'lost' | 'busy' | 'over';
 
 const EMPTY: StoryState = {
-    receipt: null, tools: 'ready', status: 'loading', story: null, branch: null, branchName: null, branches: 1, undo: null, head: '', world: { minute: null, entities: [], places: [] }, scene: null, reviews: null, practice: null, modules: { installed: [], dormant: [], canRollBack: false },
+    receipt: null, tools: 'ready', status: 'loading', story: null, branch: null, branchName: null, branches: 1, undo: null, head: '', world: { minute: null, entities: [], places: [] }, scene: null, reviews: null, diagnostics: null, practice: null, modules: { installed: [], dormant: [], canRollBack: false },
     messages: [], source: null, earlier: 0, later: 0, at: null, pending: null, draft: '', kept: true, sent: null, stopped: null, recovery: null, spare: null, competing: null, notice: null, saved: false, texts: {},
 };
 /** Every change answers with where the story is now; another reply only says that it is being written. */
@@ -241,7 +242,7 @@ export function createStoryClient(storyId: string, accountId: string) {
         lastId = v.lastEventId;
         if (v.branch.id !== state.branch) moveTo(v.branch.id);
         set({
-            tools: 'ready', status: 'live', story: v.story, branchName: v.branch.name, branches: v.branches, undo: v.undo, head: v.head, world: v.world, scene: v.scene, reviews: v.reviews, practice: v.practice, modules: v.modules, messages: v.messages, earlier: v.earlier, later: v.later,
+            tools: 'ready', status: 'live', story: v.story, branchName: v.branch.name, branches: v.branches, undo: v.undo, head: v.head, world: v.world, scene: v.scene, reviews: v.reviews, diagnostics: v.diagnostics ?? null, practice: v.practice, modules: v.modules, messages: v.messages, earlier: v.earlier, later: v.later,
             ...(toPlace && v.messages.some(m => m.id === toPlace!.id) ? { at: toPlace } : {}),
             pending: v.attempt && { attemptId: v.attempt.attemptId, playerText: v.attempt.playerText, text: v.attempt.text },
         });
@@ -265,7 +266,7 @@ export function createStoryClient(storyId: string, accountId: string) {
                 // Close privileged tools immediately, even if the follow-up read never arrives.
                 hangUp();
                 set({ story: v.story, tools: 'stale', status: 'loading', pending: null, texts: {},
-                    messages: [], world: EMPTY.world, modules: EMPTY.modules, scene: null, reviews: null, undo: null });
+                    messages: [], world: EMPTY.world, modules: EMPTY.modules, scene: null, reviews: null, diagnostics: null, undo: null });
                 return load();
             }
             if (v.branch.id !== state.branch || v.head !== state.head) {
@@ -274,7 +275,7 @@ export function createStoryClient(storyId: string, accountId: string) {
             }
             const newest = v.messages.at(-1);
             set({
-                tools: 'ready', world: v.world, scene: v.scene, reviews: v.reviews, practice: v.practice, modules: v.modules, branchName: v.branch.name, branches: v.branches, ...(v.head === state.head ? { undo: v.undo } : {}),
+                tools: 'ready', world: v.world, scene: v.scene, reviews: v.reviews, diagnostics: v.diagnostics ?? null, practice: v.practice, modules: v.modules, branchName: v.branch.name, branches: v.branches, ...(v.head === state.head ? { undo: v.undo } : {}),
                 // A reply just saved may be one of several.
                 ...(newest?.alternates ? { messages: state.messages.map(m => (m.id === newest.id ? newest : m)) } : {}),
             });

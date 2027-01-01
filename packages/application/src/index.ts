@@ -115,7 +115,7 @@ export function readStory(ctx: Context, p: Ports, storyId: string): StorySummary
 
 export { stateAt, CHECKPOINT_EVERY } from './state.ts';
 import { stateAt } from './state.ts';
-import { reviewCount } from './reviews.ts';
+import { reviewQueue } from './reviews.ts';
 import { rereadJobs } from './tracking.ts';
 import { mayReadDraft } from './turns.ts';
 
@@ -176,13 +176,15 @@ export function viewStory(ctx: Context, p: Ports, storyId: string, w: LineWindow
     if(visible.scene && !visible.scene.at && p.library.instance(storyId)) visible.scene.at=sceneFrame(CATALOG,state.bundle,state.world).now;
     const [start, end] = windowOf(state.lines, w), messages = shown(p, b, state.lines, start, end);
     const a = p.turns.running(storyId);
+    const queue = reviewQueue(ctx,p,storyId);
     return {
         story: { id: story.id, title: story.title, role: story.role, createdAt: story.createdAt }, head: headOf(b), messages, earlier: start, later: state.lines.length - end, lastEventId: p.turns.lastEventId(storyId),
         branch: { id: b.id, parentId: b.parentId, forkSeq: b.forkSeq, head: headOf(b), name: b.name },
         branches: p.history.branches(storyId).filter(x => !x.archivedAt && !(x.again && x.head === x.forkSeq && x.id !== b.id)).length,
         undo: story.role === 'viewer' ? null : lastChange(p, b),
         ...visible,
-        reviews: reviewCount(ctx, p, storyId) ?? null,
+        reviews: queue?.filter(x=>x.level==='important').length ?? null,
+        diagnostics: queue?.filter(x=>x.level==='diagnostic').length ?? null,
         modules: {
             installed: state.bundle.map(e => ({ id: e.id, version: e.version })),
             dormant: Object.entries(state.dormant).map(([id, d]) => ({ id, version: d.version })).sort((x, y) => x.id.localeCompare(y.id)),

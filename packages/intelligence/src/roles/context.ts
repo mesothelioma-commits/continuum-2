@@ -116,7 +116,8 @@ export function composeNarration(scene: Scene, store: RecordStore, reading: Read
 
     // 5. What must be there.
     const fixed = narratorRules({...scene.settings,words}, frame.player ? name(frame.player) : null);
-    let rules = clockInstruction(frame.now) + (scene.settings.edit ? rhythm(scene.lines.filter(l=>l.role==='reply').slice(-16).map(l=>l.text),scene.player) : '');
+    let rules = clockInstruction(frame.now) +
+        (scene.deferTracking ? ' Recent tracking is pending. Do not repeat recent actions or treat prior positions as settled.' : '') + (scene.settings.edit ? rhythm(scene.lines.filter(l=>l.role==='reply').slice(-16).map(l=>l.text),scene.player) : '');
     const head = (g: string) => estimateTokens(`## ${titles.get(g)}\n`) + 2;
     let used = estimateTokens(fixed+'\n'+rules) + estimateTokens(scene.player) + 40;
     const taken = new Set<Item>(), open = new Set<string>();

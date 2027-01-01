@@ -1,7 +1,7 @@
 // The scene a Director is given (P08.2, P08.3): a branch's state, history and talk at one moment, what the state says
 // in lines that carry who may know them, the notes that still hold, and what the owner chose. Built fresh for every
 // call from stored history; nothing here is kept between calls.
-import type { Context, HistoryEvent, State } from '@cn2/core';
+import { effective, type Context, type HistoryEvent, type State } from '@cn2/core';
 import { headOf } from './change.ts';
 import { CATALOG, piercingSight, promptSections, sceneFrame } from '@cn2/modules';
 import type { AiSettings, Scene, StoryLine, StoryNote, Trace } from './director.ts';
@@ -80,17 +80,44 @@ export function dialogue(p: Ports, source: State['lines']): readonly StoryLine[]
     return lines as StoryLine[];
 }
 
+// A room can stay the same through several different activities. Inspect
+// effective effects, including replacement reads, without altering the save.
+export function supersededScene(events: readonly HistoryEvent[],present:readonly string[]) {
+    const {undone,corrected}=effective(events);
+    for(let i=events.length-1;i>=0;i--){
+        const {seq,body}=events[i]!;
+        if(undone.has(seq)||(body.type!=='module'&&body.type!=='turn.committed'))continue;
+        const changes=corrected.get(seq)?.events ?? body.events ?? [];
+        if(changes.some(e=>e.type==='scene.changed'))return false;
+        if(changes.some(e=>{
+            const d=e.data as {who?:string;actor?:string;a?:string;b?:string};
+            if(e.type==='posture.changed')return !!d.who && present.includes(d.who);
+            if(e.type==='person.changed')return !!d.who && present.includes(d.who) &&
+                (corrected.get(seq)?.operations ?? body.ops ?? []).some(o=>o.kind==='person.set' &&
+                    ('activity' in (o.payload as object) || 'posture' in (o.payload as object)));
+            if(e.type.startsWith('touch.'))return [d.a,d.b].some(id=>id && present.includes(id)) || e.type==='touch.ended';
+            return /^media\.(watch|play)/.test(e.type);
+        }))return true;
+        if(body.type==='turn.committed' && body.tracked===false && !corrected.has(seq))return true;
+    }
+    return false;
+}
+
 /** `talk`: lines to give instead of the state's own (a turn read again sees the talk before it). */
 export function sceneAt(p: Ports, o: SceneOf, given: { state?: State; talk?: readonly StoryLine[]; events?: readonly HistoryEvent[] } = {}): Scene {
     const state = given.state ?? stateAt(p, o.branchId, o.seq);
     const lines = given.talk ?? dialogue(p, state.lines);
     const recent = `${lines.slice(-4).map(l => l.text).join('\n')}\n${o.player}`;
     const frame = sceneFrame(CATALOG, state.bundle, state.world);
+    const events=given.events ?? p.history.events(o.branchId,o.seq);
+    const scene=state.world['scene'] as {summary?:string}|undefined;
+    const superseded=!!scene?.summary && supersededScene(events,frame.present);
+    const promptWorld=superseded ? {...state.world,scene:{...scene,summary:''}} : state.world;
     return {
         piercingSight:piercingSight(CATALOG,state.bundle,state.world,frame.player),
         campaignGuidance: p.library.instance(o.storyId)?.guidance ?? '',
-        storyId: o.storyId, attemptId: o.attemptId, branchId: o.branchId, head: o.seq, state, events: given.events ?? p.history.events(o.branchId, o.seq), lines,
-        frame, sections: promptSections(CATALOG, state.bundle, state.world, { recent }),
+        storyId: o.storyId, attemptId: o.attemptId, branchId: o.branchId, head: o.seq, state, events, lines, supersededScene:superseded,
+        frame, sections: promptSections(CATALOG, state.bundle, promptWorld, { recent }),
         notes: notesOf(p, o.branchId, state), settings: aiSettings(p, o.storyId), player: o.player,
     };
 }

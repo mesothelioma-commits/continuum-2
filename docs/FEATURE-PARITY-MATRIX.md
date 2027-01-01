@@ -134,3 +134,5 @@ The [tracking batch](../evidence/P15/tracking.md) adds named controls for the 27
 ## Campaign starts
 
 [Native campaign launches](START-CAMPAIGN.md) support cast versions, pairings, role fields and simulation playtests. The limited scenario adapter preserves rehearsal. Native files do not import legacy executable setup scripts or promise binary compatibility with old pack bundles.
+
+Continuity coverage now includes inventory.transfer, space.queries, memory.records, quality.trends and memory.review. See [continuity recovery](../handoffs/2026-12-31-continuity-recovery.md).

@@ -123,7 +123,9 @@ export const MEMORY: Role<BackInput, z.infer<typeof MemoryAnswer>, Value> = {
         const dropped: string[] = [], ops: Operation[] = [], known = [...i.store.records.values()].map(r => new Set(contentWords(r.text)));
         for (const m of a.memories) {
             const w = [...new Set(contentWords(m.text))];
-            const bad = reportedOnly(m.quote,source(i)) ? 'quoted claim only' : !quotes(source(i), m.quote) ? 'its quote is not in the text' : inventions(m.text, `${source(i)}\n${Object.values(i.scene.frame.names).join(' ')}`)
+            const contested=i.scene.disputedEvidence?.some(q=> !q.trim() || q.includes(m.quote) || m.quote.includes(q) ||
+                source(i).split(/[.!?\n]+/).some(part=>part.includes(q)&&part.includes(m.quote)));
+            const bad = contested ? 'evidence still under review' : reportedOnly(m.quote,source(i)) ? 'quoted claim only' : !quotes(source(i), m.quote) ? 'its quote is not in the text' : inventions(m.text, `${source(i)}\n${Object.values(i.scene.frame.names).join(' ')}`)
                 ?? (known.some(k => w.length > 2 && w.filter(x => k.has(x)).length / w.length >= 0.85) ? 'it is remembered already' : null);
             if (bad) { dropped.push(`"${m.text.slice(0, 60)}": ${bad}`); continue; }
             const about = m.about.map(n => person(i.scene, n)).filter((x): x is string => x !== null);

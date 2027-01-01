@@ -572,6 +572,7 @@
           "accept": "location, reach, layering and containers agree",
           "status": "verified-offline",
           "evidence": [
+            "handoffs/2026-12-31-continuity-recovery.md",
             "evidence/P06/P06.1.md",
             "evidence/P06/P06.1-tests.txt",
             "evidence/P06/P06.1-legacy.txt",
@@ -772,6 +773,7 @@
           "accept": "active instructions and newest player action survive trimming",
           "status": "verified-offline",
           "evidence": [
+            "handoffs/2026-12-31-continuity-recovery.md",
               "evidence/audit-2026-12-30/qualification.md",
             "evidence/audit-2026-12-30/follow-up.md",
             "evidence/audit-2026-12-30/remediation.md",
@@ -788,6 +790,7 @@
           "accept": "interrupted or stale proposals cannot replace accepted actions",
           "status": "verified-offline",
           "evidence": [
+            "handoffs/2026-12-31-continuity-recovery.md",
               "evidence/audit-2026-12-30/qualification.md",
             "evidence/audit-2026-12-30/follow-up.md",
             "evidence/audit-2026-12-30/remediation.md",
@@ -804,6 +807,7 @@
           "accept": "out-of-order results rescope or expire with no hidden writes",
           "status": "verified-offline",
           "evidence": [
+            "handoffs/2026-12-31-continuity-recovery.md",
               "evidence/audit-2026-12-30/qualification.md",
             "evidence/audit-2026-12-30/remediation.md",
             "evidence/P08/P08.4.md",
@@ -980,6 +984,7 @@
           "accept": "tutorial works without credentials and private controls stay restricted",
           "status": "verified-offline",
           "evidence": [
+            "handoffs/2026-12-31-continuity-recovery.md",
             "evidence/P10/P10.4.md",
             "evidence/P10/P10.5-ci.txt",
             "evidence/P10/P10.4-1c-ci.txt"

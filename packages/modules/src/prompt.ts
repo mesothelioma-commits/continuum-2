@@ -189,14 +189,21 @@ export function promptSections(cat: Catalog, bundle: Bundle, world: World, opts:
             if (d?.description) bits.push(d.description);
             const posture = currentPosture(d, pose?.pose);
             const moved = posture.since && ago(posture.since) >= 6 ? ` (as of ${clockText(posture.since)})` : '';
-            if (posture.text) bits.push([posture.text + moved, pose?.to && `close to ${first(pose.to)}`].filter(Boolean).join(', '));
+            const partner = pose?.to && present.includes(pose.to) ? first(pose.to) : null;
+            const seat = pose?.seat && placeRec(pose.seat);
+            const position = [posture.text && posture.text + moved,
+                pose?.legs && 'legs ' + pose.legs,
+                partner && pose.facing && 'facing ' + pose.facing + ' relative to ' + partner,
+                partner && pose.distance && pose.distance + ' (' + partner + ')',
+                seat && !seat.hidden && seat.parent === place && 'seat: ' + seat.name].filter(Boolean);
+            if (position.length) bits.push(position.join(', '));
             if (d?.activity) bits.push(`doing: ${d.activity}${d.activityAt && d.postureAt && d.activityAt < d.postureAt ? ' (before moving; may be over)' : ''}`);
             const home = has('voice') ? w['voice'].voices[id]?.home : null;
             if (d?.mood) bits.push(`mood: ${d.mood}${home ? ` (usually ${home})` : ''}`); else if (home) bits.push(`mood: ${home}, as usual`);
             if (d?.appearance && !(d.appearanceAt && ago(d.appearanceAt) > 120)) bits.push(`looks: ${d.appearance}`);
             if (worn.length) bits.push(`wearing: ${worn.map(i => thing(i) + (i.open === true ? ' [open]' : i.open === false ? ' [closed]' : '')).join(', ')}`); else if (ex) bits.push('wearing nothing');
             if (ex && worn.length) bits.push(`coverage: waist ${ex['waist']}, hips ${ex['hips']}`);
-            if (held.length) bits.push(`holding or carrying: ${held.map(i => `${thing(i)}${i.inHand ? ' [in hand]' : ''}`).join(', ')}`);
+            if (held.length) bits.push(`holding or carrying: ${held.map(i => `${thing(i)}${i.inHand===2 ? ' [both hands]' : i.inHand ? ' [in hand]' : i.pocketed ? ' [put away]' : ''}`).join(', ')}`);
             line(`present:${id}`, `${name(id)}${id === player ? ' (the player\'s character)' : ''}: ${bits.filter(Boolean).join('; ') || 'here'}.`);
         }
         const near = place && placeRec(place)?.parent;
@@ -210,8 +217,8 @@ export function promptSections(cat: Catalog, bundle: Bundle, world: World, opts:
 
     section('bodies', 'Bodies and contact', 1, () => {
         if (has('touch')) {
-            for (const c of r.select<Any[]>('touch', 'contacts')) if (here.has(c.a) || here.has(c.b)) line(`contact:${c.a}:${c.b}:${c.kind}`, `${first(c.a)} and ${first(c.b)}: ${c.kind}.`);
-            for (const a of r.select<Any[]>('touch', 'acts')) if (here.has(a.a) || here.has(a.b)) line(`act:${a.a}:${a.b}:${a.act}`, `${first(a.a)} and ${first(a.b)}: ${a.label}${a.position ? `, ${a.position.label}` : ''}${a.mods.length ? ` (${a.mods.map((m: Any) => m.label).join(', ')})` : ''}.`);
+            for (const c of r.select<Any[]>('touch', 'contacts')) if (here.has(c.a) && here.has(c.b)) line(`contact:${c.a}:${c.b}:${c.kind}`, `${first(c.a)} and ${first(c.b)}: ${c.kind}.`);
+            for (const a of r.select<Any[]>('touch', 'acts')) if (here.has(a.a) && here.has(a.b)) line(`act:${a.a}:${a.b}:${a.act}`, `${first(a.a)} and ${first(a.b)}: ${a.label}${a.position ? `, ${a.position.label}` : ''}${a.mods.length ? ` (${a.mods.map((m: Any) => m.label).join(', ')})` : ''}.`);
         }
         for (const id of present) {
             const ex = exposureOf(id);

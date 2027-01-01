@@ -227,7 +227,7 @@ export function narrationPacks(scene:Scene) {
     }
     if(avoid.size) out.add('Avoid these phrases: '+[...avoid].join(', '));
     const {loreTotal,loreChars}=packSettings(scene.state.bundle);
-    const summary=(scene.state.world['scene'] as {summary?:string}|undefined)?.summary??'';
+    const summary=scene.supersededScene?'':(scene.state.world['scene'] as {summary?:string}|undefined)?.summary??'';
     out.add(lore(packs,[...scene.lines.slice(-3).map(l=>l.text),scene.player,summary].join('\n'),scene.player,loreTotal,loreChars));
     if(guard)out.add(guard);
     return {text:[...out].filter(Boolean).join('\n'),avoid:[...avoid],words};

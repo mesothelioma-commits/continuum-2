@@ -44,3 +44,13 @@ test('business jokes and repeated direct address use generic guidance',()=>{
     assert.doesNotMatch(note,/Avery/);
     assert.deepEqual(copyWarnings('Wait.Then she paused,unsure.'),['Wait.Then','paused,unsure']);
 });
+
+test('varied nouns in the same frame and procedural jokes are measured across replies',()=>{
+    const history=['She puts the lemon on the table.','She puts the kettle on the stove.','She puts the book on the desk.'];
+    const guidance=rhythm([...history,'Committee meeting.','Motion carried.'],'Go on.');
+    assert.match(guidance,/sentence frames/);
+    assert.match(guidance,/mock rulings/);
+    assert.doesNotMatch(guidance,/lemon|kettle/);
+    assert.ok(reportedOnly('two bikes','"We bought two bikes yesterday."'));
+    assert.ok(!reportedOnly('two bikes','"We bought two bikes yesterday." They wheel two bikes outside.'));
+});

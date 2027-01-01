@@ -94,6 +94,23 @@ export function rhythm(history: readonly string[], player: string): string {
     if (recurring(legal)) notes.push('Give courtroom banter and mock legal declarations a rest, including in dialogue. Let the character say what they mean. Keep real legal matters and established facts accurate.');
     if (recurring(military)) notes.push('Rest military metaphors and mock orders in dialogue and narration. Show the immediate action or feeling in everyday language. Preserve literal service history and genuine military situations.');
     // Count recurring forms across replies without feeding player text back as instructions.
+    // Count shared sentence frames once per reply, even if the nouns vary.
+    const frames=new Map<string,number>();
+    for(const line of recent){
+        const used=new Set<string>();
+        for(const sentence of sentences(line)){
+            const words=plain(sentence.text).toLowerCase().match(/\p{L}+/gu)??[];
+            if(words.length<6)continue;
+            const form=words.slice(0,7).map(w=>/^(?:i|it|we|you|they|the|a|an|he|she|his|her|is|are|was|to|of|and|with|that|for|as|like|if|but|not)$/.test(w)?w:'_');
+            if(form.filter(w=>w!=='_').length>=3)used.add(form.join(' '));
+        }
+        for(const f of used)frames.set(f,(frames.get(f)??0)+1);
+    }
+    if([...frames.values()].some(n=>n>=3))notes.push('Vary recurring sentence frames, not just the nouns in them.');
+    const institutional=/\b(?:committee|motion carried|executive|approval|paperwork|invoic\w*|union rules|official|resolution|quorum|department|all stations|for the record|protocol|polic(?:y|ies)|regulation\w*)\b/i;
+    if(recurring(institutional))notes.push('Vary the joke structure. Skip mock rulings, workplace analogies and procedural punchlines in personal moments.');
+    if(frequent(/\b(?:laugh(?:s|ing|ed)?|grin(?:s|ning|ned)?|chuckl\w*)\b/i,4))
+        notes.push('Let dialogue carry warmth without a repeated laugh or smile reaction.');
     const addresses = new Map<string,number>();
     for(const text of recent){
         const names=new Set([...text.matchAll(/,\s+(\p{Lu}[\p{L}'-]+)(?=[.!?,"\u201d])/gu)].map(m=>m[1]!));
@@ -118,9 +135,35 @@ export function rhythm(history: readonly string[], player: string): string {
 }
 
 // Distinguish hearing a claim from witnessing an event. Never turn a joke into a possession.
+// Evaluate the cited sentence, not an unrelated remark elsewhere in the reply.
+// Unquoted action evidence wins over a second occurrence inside a quotation.
+export function depictedOnly(quote:string, source:string) {
+    const q=quote.trim();
+    if(!q)return false;
+    const parts=source.split(/(?<=[.!?])\s+|\n/).filter(x=>x.includes(q));
+    return parts.length>0 && parts.every(part=>{
+        const at=part.indexOf(q);
+        const prefix=part.slice(0,at+q.length);
+        return /\b(?:on[- ]screen|in (?:the|that|a) (?:clip|recording|movie|video|film|flashback|dream|photo)|(?:screen|video|footage|clip|photo) (?:shows?|depicts?|plays?)|imagines?|pictures? (?:herself|himself|themself))\b/i.test(prefix)
+            && !/\b(?:back in the room|meanwhile|off[- ]screen|in reality)\b/i.test(prefix);
+    });
+}
+
+export function retrospective(quote:string, source:string) {
+    const q=quote.trim();
+    if(!q)return false;
+    const matches=source.split('\n').filter(line=>line.includes(q));
+    return matches.length>0 && matches.every(line=>{
+        const dialogue=[...line.matchAll(/["\u201c]([^"\u201d\n]+)["\u201d]/g)];
+        return !outsideSpeech(line).includes(q) && dialogue.some(([full,s])=>full.includes(q) &&
+            /\b(?:remember|earlier|yesterday|last (?:night|week)|this morning|ago|we (?:already |just )?(?:had|did|drank|bought|made|got|lost|filmed|ignored|dodged|used|finished|were|went)|i (?:already |just )?(?:drank|bought|lost|used|finished|went)|you (?:said|did|had|told))\b/i.test(s!));
+    });
+}
+
 export function reportedOnly(quote:string, source:string): boolean {
     const q = quote.trim();
     if (!q) return false;
+    if(retrospective(q,source)||depictedOnly(q,source))return true;
     const lines = source.split('\n').filter(x=>x.includes(q));
     if (!lines.length) return false;
     // Check the surrounding sentence too. Extractors often quote just the noun.
@@ -131,7 +174,7 @@ export function reportedOnly(quote:string, source:string): boolean {
 }
 
 export function copyWarnings(text:string) {
-    const hits = text.match(/\b[a-z]{3,},[a-z]{2,}\b|\b[A-Za-z]{3,}[.!?][A-Z][a-z]+\b|\b[A-Za-z]+,[A-Z][a-z]+|\b[a-z]+[.!?] (?:she|he|they|it|that|we|you)\b|\byou (?:wanders|says|goes|thinks|walks)\b|\b(?:a|the)(?:fraction|instant|moment|second|minute)\b/gu) ?? [];
+    const hits = text.match(/\b[a-z]{3,}[*_]+,[A-Za-z]+|\b[a-z]{3,},[a-z]{2,}\b|\b[A-Za-z]{3,}[.!?][A-Z][a-z]+\b|\b[A-Za-z]+,[A-Z][a-z]+|\b[a-z]+[.!?] (?:she|he|they|it|that|we|you)\b|\byou (?:wanders|says|goes|thinks|walks)\b|\b(?:a|the)(?:fraction|instant|moment|second|minute)\b/gu) ?? [];
     return [...new Set(hits)].slice(0,3);
 }
 

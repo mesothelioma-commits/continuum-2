@@ -36,6 +36,8 @@ export type StoryNote = Readonly<{ covers?: readonly string[]; kind: string; tex
 export type Scene = Readonly<{
     /** A queued retry can request a more constrained answer without replaying failed output. */
     retryFormat?: boolean;
+    supersededScene?: boolean;
+    disputedEvidence?: readonly string[];
     backgroundAttempt?: number;
     trackerRetry?: boolean;
     piercingSight?:ReadonlyMap<string,string|null>;

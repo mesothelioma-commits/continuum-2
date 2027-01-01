@@ -107,3 +107,19 @@ export function explicitRemoval(scene:Scene,reply:string,candidates:readonly Can
     }
     return [...ids].map(item=>({op:{kind:'item.move',schema:1,payload:{item,to:{kind:'place',ref:place}}},beat:0,quote:match[1]!}));
 }
+
+// Only a completed, first-person pass of a single carried object. Leave
+// ownership, quantity and inferred hand use alone when the holder is unclear.
+export function handoff(scene:Scene,reply:string,candidates:readonly Candidate[],findings:readonly Finding[]):Candidate[] {
+    const {player,present,names}=scene.frame;
+    if(!player||!scene.settings.track||scene.deferTracking||findings.length||
+        candidates.some(c=>/^(item|place|scene|travel|clothing)\./.test(c.op.kind)))return [];
+    const action=scene.player.trim().match(/^\*?(I (?:hand|pass) (?:my|the) ([\p{L} '-]{1,70}) to ([\p{L} '-]{1,60}))[.!]?\*?$/iu);
+    if(!action || /\b(?:refus\w*|won't|doesn't|not|can't|cannot|unable|declin\w*|drop\w*|instead|back|miss\w*)\b/i.test(reply))return [];
+    const who=one(present.filter(id=>id!==player && names[id] && [key(names[id]!),key(names[id]!.split(' ')[0]!)].includes(key(action[3]!))));
+    if(!who)return [];
+    const items=(scene.state.world['item'] as {items:Record<string,Ref&{holder:{id:string;kind:string}|null}>}|undefined)?.items;
+    const it=one(Object.values(items??{}).filter(i=>key(i.name)===key(action[2]!) && i.holder?.kind==='carried' && i.holder.id===player));
+    if(!it)return [];
+    return [{op:{kind:'item.move',schema:1,payload:{item:it.id,to:{kind:'carried',ref:who},hands:1}},beat:0,quote:action[1]!}];
+}

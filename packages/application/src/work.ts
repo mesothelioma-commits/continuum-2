@@ -62,7 +62,11 @@ export function workHandler(director: Director, publish: Publish): Handler {
         const whole = sceneAt(p, { storyId, branchId, seq: at.state.seq, player: p.history.revision(source.player)?.text ?? '', attemptId: x.attemptId });
         if (!whole.settings.background) return { reason: 'expired: background work is turned off' };
         // The story as it is now, and the talk up to the reply this follows.
-        const out = await director.background(x.work, { ...whole, retryFormat: job.attempts > 1, backgroundAttempt:job.attempts, lines: whole.lines.filter(l => l.seq <= source.seq) }, signal);
+        const disputed = () => p.direction.reviews(storyId,'open').filter(r=>r.branchId===branchId &&
+            r.occurrence===source.body.reply.occurrence && r.revision===x.revision && r.finding.kind!=='suggestion')
+            .map(r=>r.finding.quote);
+        const disputedEvidence=x.work==='memory' ? disputed() : [];
+        const out = await director.background(x.work, { ...whole, disputedEvidence, retryFormat: job.attempts > 1, backgroundAttempt:job.attempts, lines: whole.lines.filter(l => l.seq <= source.seq) }, signal);
         signal.throwIfAborted();
         const now = p.clock.now().toISOString(), notes = [...out.trace.notes], account = () => ({ key: job.workKey, storyId, createdAt: now, trace: { ...out.trace, notes } });
         if (out.kind === 'nothing') {
@@ -75,6 +79,10 @@ export function workHandler(director: Director, publish: Publish): Handler {
         await whenIdle(p, storyId, signal);
         const then = look(), turn = then.turn;
         if (!turn) { p.direction.record([], account()); return { reason: 'expired: its reply was undone, changed or taken out while it ran' }; }
+        if(x.work==='memory' && JSON.stringify(disputedEvidence)!==JSON.stringify(disputed())){
+            p.direction.record([],account());
+            return {defer:{until:later(p,10),reason:'source findings changed during memory extraction'}};
+        }
         const may = MAY[x.work], ops: Operation[] = [], events: ModuleEvent[] = [];
         let findings: Finding[] = [...out.review];
         let world = then.state.world;

@@ -292,3 +292,5 @@ Read [DEPLOYMENT](DEPLOYMENT.md), [MIGRATION-STRATEGY](MIGRATION-STRATEGY.md).
 - [ ] **P18.5** Run the phase gate and archive evidence. **Pass when** Separate owner sign-off for each rollout ring and any eventual retirement of legacy.
 
 **Rollback** — Stop writes, archive new events, restore matching stack and route back under the runbook.
+
+P06.1, P08.2-4 and P10.4 have a continuity maintenance pass awaiting live qualification. See [continuity recovery](../handoffs/2026-12-31-continuity-recovery.md).

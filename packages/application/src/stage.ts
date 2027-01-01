@@ -2,7 +2,7 @@
 // the state, with a model's permissions; one the story refuses is held for a person with the story's own reason, and
 // whatever depended on it is refused in its turn. Then the engine's own passes run, as after every turn. The copy is
 // thrown away: only the events go into the commit, with the text they came from.
-import { explicitRemoval, installedReference, measuredInterval, wardrobeGap } from './continuity.ts';
+import { handoff, explicitRemoval, installedReference, measuredInterval, wardrobeGap } from './continuity.ts';
 import { effective, plan, runtime, type ModuleEvent, type Operation, type Role, type State, type World } from '@cn2/core';
 import { CATALOG, autopilotPlan, autopilotScene, billsDue, crewNote, leastPlan, sceneFrame } from '@cn2/modules';
 import type { Candidate, Finding, Scene } from './director.ts';
@@ -19,7 +19,16 @@ export function tryOps(bundle: State['bundle'], world: World, ops: readonly Oper
 export function stage(state: Pick<State, 'bundle' | 'world'>, candidates: readonly Candidate[], newId: NewId, pair?: ReturnType<typeof jointMove>): Staged & { refused: Finding[] } {
     const ops: Operation[] = [], events: ModuleEvent[] = [], refused: Finding[] = [];
     let world = state.world;
+    const marks=new Set<string>();
+    const markKey=(c:Candidate,what:unknown)=>{
+        const p=c.op.payload as Record<string,unknown>;
+        return JSON.stringify([c.quote,p['on'],p['where']??'',what]);
+    };
     for (const c of candidates) {
+        if(c.op.kind==='mark.add'){
+            const p=c.op.payload as Record<string,unknown>;
+            if(!p['hours'] && !p['clearedBy'] && marks.has(markKey(c,p['what'])))continue;
+        }
         const batch = pair?.move === c ? pair.ops : [installedReference(world,c.op)];
         const r = tryOps(state.bundle, world, batch, 'model', newId);
         if ('why' in r) {
@@ -39,6 +48,9 @@ export function stage(state: Pick<State, 'bundle' | 'world'>, candidates: readon
             }
             refused.push({ kind: 'held', validationCode: r.code, why: `The story refused this: ${r.why}`, quote: c.quote, ops: batch, cites: [] });
             continue;
+        }
+        if(c.op.kind==='fluid.release'){
+            for(const e of r.events)if(e.type==='mark.set')marks.add(markKey(c,(e.data as {what:string}).what));
         }
         ops.push(...r.ops); events.push(...r.events); world = r.world;
     }
@@ -199,19 +211,101 @@ function jointMove(scene: Scene, candidates: readonly Candidate[], findings: rea
     return { move, ops: [move.op, {...move.op,payload:{actor,to:dest.id}}] };
 }
 
+// Tracker estimates are totals, often appended after an interruption. Place each
+// earned increment before the next unambiguous citation, preserving command order.
+export function timeline(scene:Scene, reply:string, input:readonly Candidate[]):readonly Candidate[]{
+    const clocks=input.filter(c=>c.op.kind==='clock.advance');
+    if(clocks.length!==1 || input.length===1 || input.some(c=>c.op.kind.startsWith('travel.')))return input;
+    const clock=clocks[0]!;
+    const at=(q:string)=>{
+        if(!q)return;
+        const i=reply.indexOf(q);
+        if(i>=0 && reply.lastIndexOf(q)===i && !scene.player.includes(q))return i;
+        if(i<0 && scene.player.includes(q))return -1;
+        return;
+    };
+    const start=at(clock.quote);
+    const total=(clock.op.payload as {minutes?:number}|null)?.minutes;
+    if(!total || !Number.isSafeInteger(total)||total<1||total>scene.settings.maxAdvanceMinutes)return input;
+    const steps=clock.activity?.length ? clock.activity : start===undefined ? [] :
+        [{end:start<0?0:start+clock.quote.length,minutes:total}];
+    if(steps.at(-1)?.minutes!==total)return input;
+    const rest=input.filter(c=>c!==clock), offsets=rest.map(c=>at(c.quote));
+    const result:Candidate[]=[];
+    let spent=0, j=0;
+    for(const step of steps){
+        if(step.minutes<spent || step.end<0 || step.end>reply.length)return input;
+        while(j<rest.length && (offsets[j]===undefined ? j<input.indexOf(clock) : offsets[j]!<step.end))result.push(rest[j++]!);
+        if(step.minutes>spent)result.push({...clock,op:{...clock.op,payload:{minutes:step.minutes-spent}}});
+        spent=step.minutes;
+    }
+    return result.concat(rest.slice(j));
+}
+
+type Pose = {pose?:string;to?:string;distance?:string;facing?:string;seat?:string};
+const positions=(world:World)=>(world['posture'] as {pos:Record<string,Pose>}|undefined)?.pos ?? {};
+
+// Only invalidate a former dependent position. Never choose a new movement
+// for the player or infer orientation from a glance. Route through the planner.
+function reconcile(scene:Scene, staged:Staged & {refused:Finding[]}, newId:NewId) {
+    if(!staged.events.some(e=>e.type==='posture.changed'))return staged;
+    const old=positions(scene.state.world), now=positions(staged.world);
+    const ops:Operation[]=[];
+    const contacts=Object.values((staged.world['touch'] as {contacts?:Record<string,{a:string;b:string;kind:string}>}|undefined)?.contacts??{});
+    for(const c of contacts){
+        if(c.kind==='lap' && old[c.b]?.pose!=='standing' && now[c.b]?.pose==='standing')
+            ops.push({kind:'touch.end',schema:1,payload:{a:c.a,b:c.b,kind:'lap'}});
+    }
+    for(const [id,p] of Object.entries(now)){
+        if(!p.to)continue;
+        const prior=old[id], other=now[p.to], before=old[p.to];
+        const separated=other?.to===id && ['apart','across the room'].includes(other.distance??'') && before?.distance!==other.distance;
+        const standing=other?.pose==='standing' && before?.pose!=='standing';
+        const lostSupport=prior?.pose==='straddling' && p.pose==='straddling' && prior.to===p.to && !p.seat && (standing||separated);
+        const turned=other?.to===id && other.pose==='straddling' && before?.pose!=='straddling' &&
+            prior?.to===p.to && p.facing==='side-on' && prior.facing===p.facing &&
+            !staged.ops.some(o=>o.kind==='posture.set' && [id,scene.frame.names[id]].includes((o.payload as {who:string}).who) && 'facing' in (o.payload as object));
+        if(lostSupport || turned || (separated && p.distance==='touching')){
+            ops.push({kind:'posture.set',schema:1,payload:{who:id,...(lostSupport?{pose:'',legs:'',to:''}:turned?{facing:''}:{}),...(separated?{distance:''}:{})}});
+        }
+        if(['apart','across the room'].includes(p.distance??'') && old[id]?.distance!==p.distance && staged.world['touch'])
+            ops.push({kind:'touch.end',schema:1,payload:{a:id,b:p.to}});
+    }
+    if(!ops.length)return staged;
+    const r=tryOps(scene.state.bundle,staged.world,ops,'model',newId);
+    if('why' in r)return {...staged,refused:[...staged.refused,{kind:'held' as const,why:r.why,quote:'',ops,cites:[]}]};
+    return {...staged,world:r.world,ops:[...staged.ops,...r.ops],events:[...staged.events,...r.events]};
+}
+
 /** Apply dialogue once, before due work. */
 export function stageTurn(scene: Scene, reply: string, candidates: readonly Candidate[], findings: readonly Finding[], newId: NewId): Staged & { refused: Finding[]; speechCarry?: number } {
-    candidates=[...candidates,...explicitRemoval(scene,reply,candidates,findings)];
+    candidates=[...handoff(scene,reply,candidates,findings),...candidates,...explicitRemoval(scene,reply,candidates,findings)];
     const measured=measuredInterval(scene,reply,candidates,findings);
     if(measured)candidates=[...candidates,measured];
+    const timed=candidates;
+    candidates=timeline(scene,reply,candidates);
+    // A phone interrupt after a completed stretch of dialogue must not time
+    // out before the player sees it. Only spend speech already spoken.
+    const ring=candidates.find(c=>c.op.kind==='phone.call');
+    let speechSpent=0;
+    if(ring && ring.quote && !scene.player.includes(ring.quote) && reply.indexOf(ring.quote)>=0 &&
+        reply.indexOf(ring.quote)===reply.lastIndexOf(ring.quote) && !candidates.some(c=>/^(clock|travel|schedule)\./.test(c.op.kind)) &&
+        !findings.some(f=>f.ops.some(o=>o.kind.startsWith('clock.')))){
+        const plan=dialoguePlan(scene,reply,candidates);
+        if(plan) speechSpent=Math.min(plan.minutes,plan.before(reply.indexOf(ring.quote)));
+        if(speechSpent>0){
+            const i=candidates.indexOf(ring);
+            candidates=[...candidates.slice(0,i),{op:{kind:'clock.advance',schema:1,payload:{minutes:speechSpent}},beat:ring.beat,quote:ring.quote},...candidates.slice(i)];
+        }
+    }
     const pair = jointMove(scene,candidates,findings);
-    const staged = stage(scene.state, candidates, newId, pair);
+    const staged = reconcile(scene,stage(scene.state, candidates, newId, pair),newId);
     if(!scene.deferTracking)staged.refused.push(...wardrobeGap(scene,staged.world));
     if ([...findings,...staged.refused].some(f => f.ops.some(o => o.kind.startsWith('clock.'))) ||
         (staged.events.some(e => e.type.startsWith('clock.')) && !candidates.some(c => c.op.kind === 'clock.advance'))) return staged;
-    const pace = dialoguePlan(scene,reply,candidates);
+    const pace = dialoguePlan(scene,reply,timed);
     if (!pace) return staged;
-    const {minutes,carry} = pace;
+    const {carry} = pace, minutes=pace.minutes-speechSpent;
     if (!minutes) return { ...staged, speechCarry:carry };
     const tick = tryOps(scene.state.bundle, staged.world, [{ kind:'clock.advance', schema:1, payload:{ minutes } }], 'model', newId);
     if ('why' in tick) return staged;

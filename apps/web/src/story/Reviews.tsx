@@ -25,7 +25,7 @@ export function Reviews({ s, client, blocked, notice, line, source }: { s: Story
             {items === null && <p className="muted">Loading…</p>}
             {items === 'failed' && <p className="muted">These could not be loaded. <button type="button" onClick={() => setAgain(n => n + 1)}>Try again</button></p>}
             {Array.isArray(items) && <>
-                {!items.some(x => !x.level || x.level === 'important') && <p className="muted">Nothing waits for you.</p>}
+                {!items.some(x => !x.level || x.level === 'important') && <p className="muted">{items.length ? 'No important decisions. See the entries below.' : 'Nothing waits for you.'}</p>}
                 <ul>{items.filter(x => !x.level || x.level === 'important').map(x => <Item key={x.id} {...{ s, client, blocked, x, line, source, done }} />)}</ul>
                 {(['diagnostic','routine'] as const).map(level => {
                     const rows = items.filter(x => x.level === level);
