@@ -579,7 +579,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
     chatRoutes(app,chatBridge({p,secrets:deps.chatSecrets ?? memorySecrets(),models:deps.partyModels,publish}),contextFor);
     partyRoutes(app, { ports: p, contextFor, fail, publish, models: deps.partyModels });
     assetRoutes(app, { ports: p, contextFor, fail }, deps.integrations);
-    libraryRoutes(app, { ports: p, contextFor, fail, publish, answer, refuse });
+    libraryRoutes(app, { ports: p, models:deps.partyModels, contextFor, fail, publish, answer, refuse });
     storyAiRoutes(app, {
         build: deps.build,
         ports: p, contextFor, fail, publish, answer, refuse, wake: afterCommit,

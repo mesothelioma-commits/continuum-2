@@ -278,3 +278,9 @@ GET and POST /api/v2/parties/:id/chat use session, protocol and normal write CSR
 ### Optional diagnostic detail
 
 GET /api/v2/stories/:id/diagnostics accepts detail=2 with the existing page parameter. The default owner response is unchanged. See [Story diagnostics](STORY-DIAGNOSTICS.md) for versioned downloads and page-local references.
+
+## Narrated setup
+
+POST /api/v2/campaigns/setup uses the authenticated session and the ordinary origin check. Limit 512 KiB. Supply id, version and action. open returns owner-only topics, private profile defaults and the latest named revisions with resume links. ask adds message, optional history, suggest and draft. It returns a single proposed follow-up and typed changes. Only an explicit ask invokes the configured narration adapter. Disconnect cancels the request. An invalid proposal cannot change state.
+
+A draft contains values, per-answer sources (player or suggestion) and per-role private patches. Omitted values inherit the edition. review plans every playable role and returns prologue and review digest. save requires the same draft and digest plus name, optionally base with id and revision for optimistic concurrency. Omit base to duplicate. The response saved contains id and revision. Supply that pair as savedSetup in the normal preview and launch setup. Never include free edits alongside an interview setup. Invalid requests return error without a draft write. See [setup guide](NARRATED-CAMPAIGN-SETUP.md).

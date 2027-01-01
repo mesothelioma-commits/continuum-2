@@ -11,6 +11,10 @@ import { createWorld, setWorld } from './worlds.ts';
 import { stateAt } from './state.ts';
 import type { InitialEvent, Ports } from './ports.ts';
 
+import { workshop, checkBudget, resolveInterview, SetupError } from './workshop.ts';
+import type { Models } from './models.ts';
+import type { SetupDraft, InterviewResult } from '@cn2/contracts';
+
 class Invalid extends Error {}
 function fail(why:string):never { throw new Invalid(why); }
 function parse<T>(schema:z.ZodType<T>,value:unknown):T {
@@ -53,13 +57,14 @@ function listing(ctx:Context,p:Ports,b:CampaignBody,old=false):CampaignListing {
     const {id,version,title,description,author,rights,at,location,cover,pairings,preset,overrides}=b;
     const pin=({id,version}:{id:string;version:string})=>({id,version});
     const {operations:_,...world}=b.world;
-    const problems=resolve(CATALOG,b.modules);
+    const pins=b.interview?resolveInterview(b,b.cast.find(c=>c.playable)!.id).body.modules:b.modules;
+    const problems=resolve(CATALOG,pins);
     const standard=p.library.list(ctx.accountId).find(i=>i.standard && i.kind==='preset');
     const inherited=standard && 'values' in standard.body && typeof standard.body.values==='object'?standard.body.values:{};
     const settings={...AI_DEFAULTS,...clean(inherited),...clean(preset)};
     return {id,version,title,description,author,rights,at,location,cover,pairings:pairings.map(({name,versions})=>({name,versions})),
         preset:{...settings,words:[settings.words[0],settings.words[1]]},overrides,world,
-        legacy:old,authoring:b.publication==='author',problem:problems.ok?'':problems.problems.map(x=>x.message).join('. '),
+        ...(b.interview?{customizable:true}:{}),legacy:old,authoring:b.publication==='author',problem:problems.ok?'':problems.problems.map(x=>x.message).join('. '),
         cast:b.cast.map(({variants,playerOps,otherOps,...r})=>({...r,variants:variants.map(({id,portrait,card,defaults})=>({id,portrait,defaults,
             card:PersonaBody.parse({name:card.name,title:card.title,gender:card.gender,age:card.age,pronouns:card.pronouns,looks:card.looks,
                 about:r.editable.includes('about')?card.about:''})}))})),
@@ -76,14 +81,21 @@ export function campaignShelf(ctx:Context,p:Ports) {
 function defaults(b:CampaignBody,p:Ports) {
     return parse(CampaignSetup,{id:b.id,version:b.version,title:b.title,key:p.ids.next(),player:b.cast.find(x=>x.playable)?.id});
 }
-function prepare(ctx:Context,p:Ports,b:CampaignBody,x:CampaignSetup) {
+function prepare(ctx:Context,p:Ports,source:CampaignBody,x:CampaignSetup,reviewDraft?:SetupDraft) {
+    if(source.interview && (Object.keys(x.edits).length||Object.keys(x.answers??{}).length||x.persona||Object.keys(x.variants).length))
+        fail('Edit the setup before choosing a role.');
+    if(x.savedSetup&&(!source.interview||x.legacy))fail('This edition cannot use that setup.');
+    const ref=x.savedSetup;
+    const draft=reviewDraft??(ref?p.library.setup(ctx.accountId,x.id,x.version,ref.id,ref.revision)??fail('Setup unavailable.'):undefined);
+    const {body:b,tokens:answers,prologue}=resolveInterview(source,x.player,draft);
+
     if(new Set([...b.modules,...b.optional].map(m=>m.id)).size!==b.modules.length+b.optional.length) fail('Duplicate module pin.');
     if(!b.cast.some(r=>r.playable && r.id===x.player)) fail('Choose a playable role.');
     if(new Set(b.cast.map(r=>r.id)).size!==b.cast.length) fail('Duplicate role.');
     for(const k of [...Object.keys(x.edits),...Object.keys(x.variants),...Object.keys(x.answers??{})]) if(!b.cast.some(r=>r.id===k)) fail('Unknown role.');
     for(const k of Object.keys(x.settings)) if(!b.overrides.some(o=>o===k)) fail('That setting is locked.');
     if(x.share && (x.test||!b.world.shared||(!x.share.id && x.share.mode==='readonly'))) fail('Sharing is unavailable.');
-    if(x.share?.id && !listing(ctx,p,b).worlds.some(w=>w.id===x.share!.id)) fail('Choose an available matching world edition.');
+    if(x.share?.id && !listing(ctx,p,source).worlds.some(w=>w.id===x.share!.id)) fail('Choose an available matching world edition.');
     const chosen=b.cast.map(r=>{
         const id=x.variants[r.id]??b.pairings[0]?.versions[r.id]??r.variants[0]!.id;
         const v=r.variants.find(v=>v.id===id)??fail('Unknown character version.');
@@ -124,6 +136,7 @@ function prepare(ctx:Context,p:Ports,b:CampaignBody,x:CampaignSetup) {
     const player=chosen.find(c=>c.player)!;
     if(chosen.some(c=>c.card.name.includes('@{'))) fail('Cast names cannot contain references.');
     const tokens=new Map<string,string|number|boolean>(chosen.flatMap(c=>c.values));
+    for(const [key,value] of answers)tokens.set(key,value);
     for(const c of chosen) tokens.set(c.r.id,c.card.name);
     tokens.set('player',player.card.name);
     const expand=(s:string)=>s.replace(/@\{([a-z0-9.-]+)\}/g,(_,k:string)=>String(tokens.get(k)??fail('Unknown cast reference.')));
@@ -218,7 +231,8 @@ function prepare(ctx:Context,p:Ports,b:CampaignBody,x:CampaignSetup) {
     const opening=expand(player.v.opening??(b.opening||b.narrative[0]?.text||''));
     if(opening && !opening.trim()) fail('The opening cannot be blank space.');
     if(opening.length>50000) fail('Opening is too long.');
-    return {initial,opening,script,guidance:expand(b.guidance),summary:chosen.length+' characters, '+bundle.length+' modules, '+ops.length+' operations. '+(opening?'One opening message.':'Player opens the story.')};
+    const funding=checkBudget(b,world,tokens);
+    return {initial,opening,script,preset:b.preset,prologue:[prologue,funding].filter(Boolean).join('\n\n'),guidance:expand(b.guidance),summary:(funding?funding+' ':'')+chosen.length+' characters, '+bundle.length+' modules, '+ops.length+' operations. '+(opening?'One opening message.':'Player opens the story.')};
 }
 const request=z.discriminatedUnion('action',[
     z.strictObject({action:z.literal('install'),file:z.strictObject({payload:z.unknown(),checksum:z.string().regex(/^[a-f0-9]{64}$/)}),approve:z.string().optional()}),
@@ -248,7 +262,9 @@ function execute(ctx:Context,p:Ports,raw:unknown):CampaignResponse {
             if(!b.cast.some(r=>r.id===role && r.variants.some(a=>a.id===v))) fail('Unknown pairing reference.');
         if(b.pairings.length && b.pairings.some(pair=>b.cast.some(r=>r.variants.length>1 && !pair.versions[r.id]))) fail('Each pairing must select every variable role.');
         const checksum=p.library.digest(canonical(b)), approval=p.library.digest(canonical([ctx.accountId,checksum,'install']));
-        const {summary}=prepare(ctx,p,b,defaults(b,p));
+        const initial=defaults(b,p);
+        const {summary}=prepare(ctx,p,b,initial);
+        if(b.interview)for(const c of b.cast)if(c.playable&&c.id!==initial.player)prepare(ctx,p,b,{...initial,player:c.id});
         if(!q.approve) return {approval,summary,campaign:listing(ctx,p,b),...(q.action==='author'?{file:{payload:b,checksum}}:{})};
         if(q.approve!==approval) fail('Package changed. Preview again.');
         return p.library.atomic(()=>{
@@ -277,7 +293,7 @@ function execute(ctx:Context,p:Ports,raw:unknown):CampaignResponse {
     }
     if(!('setup' in q)) fail('Unknown request.');
     const x=q.setup, b=get(ctx,p,x);
-    const {initial,opening,summary,script,guidance}=prepare(ctx,p,b,x);
+    const {initial,opening,summary,script,guidance,preset}=prepare(ctx,p,b,x);
     if(q.action==='preview') return {summary};
     return p.library.atomic(()=>{
         const branch=p.ids.next();
@@ -290,7 +306,7 @@ function execute(ctx:Context,p:Ports,raw:unknown):CampaignResponse {
             if(!x.test||p.stories.role(x.restart,ctx.accountId)!=='owner'||!prior?.test||prior.id!==b.id||prior.version!==b.version||prior.legacy!==x.legacy||p.turns.running(x.restart)) fail('Test cannot be restarted.');
         }
         startWithStandard(p,ctx.accountId,id);
-        p.direction.saveSettings(id,{...p.direction.settings(id),...clean(b.preset),...clean(x.settings)});
+        p.direction.saveSettings(id,{...p.direction.settings(id),...clean(preset),...clean(x.settings)});
         if(opening) {
             const occurrence=p.ids.next(), revision=p.ids.next();
             const r=commitChange(ctx,p,id,{commandId:p.ids.next(),expectedHead:headOf(p.history.currentBranch(id)),digestOf:{opening},
@@ -300,6 +316,7 @@ function execute(ctx:Context,p:Ports,raw:unknown):CampaignResponse {
         }
         p.library.launch(id,{id:b.id,version:b.version,test:x.test,authoring:b.publication==='author',legacy:x.legacy,timezone:b.world.timezone},
             guidance,p.history.currentBranch(id).head,script);
+        if(x.savedSetup)p.library.setupPlay(ctx.accountId,id,x.savedSetup.id,x.savedSetup.revision);
         if(x.share) {
             const worldId=x.share.id??createWorld(ctx,p,b.world.title).id;
             if(!x.share.id) p.library.bindWorld(ctx.accountId,worldId,fingerprint(p,b));
@@ -313,7 +330,18 @@ function execute(ctx:Context,p:Ports,raw:unknown):CampaignResponse {
 }
 export function campaignRequest(ctx:Context,p:Ports,raw:unknown):CampaignResponse {
     try { return execute(ctx,p,raw); }
-    catch(e) { return {error:e instanceof Invalid?e.message:'Campaign validation or storage failed. No partial changes were saved.'}; }
+    catch(e) { return {error:e instanceof Invalid||e instanceof SetupError?e.message:'Campaign validation or storage failed. No partial changes were saved.'}; }
+}
+
+export async function setupRequest(ctx:Context,p:Ports,models:Models|undefined,raw:unknown):Promise<InterviewResult>{
+    try {
+        checkTree(raw);
+        const result=await workshop(ctx,p,models,raw,(body,player,draft)=>prepare(ctx,p,body,{...defaults(body,p),player},draft).prologue);
+        checkTree(result);
+        return result;
+    }catch(e){
+        return {error:e instanceof Invalid||e instanceof SetupError?e.message:'Unable to validate the setup. Check the campaign and answers.'};
+    }
 }
 
 // Menu progression follows occurrences on this branch. Neither an unvisited

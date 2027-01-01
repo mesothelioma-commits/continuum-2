@@ -47,3 +47,7 @@ The HTTP envelope is limited to 16 MiB. Validation bounds nesting to 32 and visi
 ## Simulation setup checks
 
 At new launch, explicitly configured enabled channels are materialized when no platform selection operation was supplied. Disabled platforms stay disabled. An unregistered outlet can hold a handle while awaiting verification. Keep pending status in an open story thread until an actual response. A profile or tolerance referencing a known bundled substance can supply its missing definition at setup when there is no explicit pack selection for it. Authored definitions take precedence. Older saves retain their recorded setup.
+
+## Reusable setups
+
+An edition with an interview offers **Play Preset**, **Customize** and **My Setups**. See [Narrated campaign setup](NARRATED-CAMPAIGN-SETUP.md) for the example, binding rules, premise checks, role selection and replay.

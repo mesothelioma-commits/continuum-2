@@ -839,7 +839,60 @@ const campaignRole = z.strictObject({
         opening:z.string().max(50000).optional(),portrait:campaignImage.optional()})).min(1).max(20),
 });
 const campaignPin = z.strictObject({id:campaignKey,version:z.string().max(40),settings:z.unknown().optional()});
+// Owner-only pre-play data. None of this shape is part of a shared world or story export.
+const topicKey=z.string().regex(/^[a-z][a-z0-9-]{0,40}(?:\.[a-z][a-z0-9-]{0,40})?$/);
+const scalar=z.union([z.number().finite(),z.string().max(1600)]);
+const topic=z.strictObject({
+    key:topicKey,label:campaignLabel,question:z.string().max(400),initial:scalar,
+    kind:z.enum(['text','number','date','difficulty','choice']),min:z.number().optional(),max:z.number().optional(),
+    options:z.array(campaignLabel).min(1).max(30).optional(),group:campaignLabel.optional(),
+});
+export type InterviewTopic=z.infer<typeof topic>;
+export const StanceLevels=['hard limit','strongly dislikes','dislikes','neutral','enjoys','loves','favorite'] as const;
+export const BodyMeasures=['flaccidLength','erectLength','flaccidCirc','erectCirc'] as const;
+export const BodyParts=['penis','vulva','breasts'] as const;
+export const BodyZones=['head','chest','waist','hips','back','arms','hands','legs','feet'] as const;
+const personal=z.strictObject({
+    anatomy:z.array(z.enum(BodyParts)).max(3).optional(),
+    measurements:z.partialRecord(z.enum(BodyMeasures),z.strictObject({value:z.number().positive().max(1000),unit:z.enum(['mm','cm','in'])}).nullable()).optional(),
+    piercings:z.array(z.strictObject({site:z.string().trim().min(1).max(80),zone:z.enum(BodyZones),jewelry:z.string().max(400),known:z.boolean()})).max(30).optional(),
+    preferences:z.array(z.strictObject({activity:z.string().trim().min(1).max(80),level:z.enum(StanceLevels)})).max(128).optional(),
+    limits:z.array(z.string().trim().min(1).max(300)).max(40).optional(),
+});
+export type PersonalProfile=z.infer<typeof personal>;
+export const SetupDraft=z.strictObject({
+    values:z.record(topicKey,scalar),sources:z.record(topicKey,z.enum(['player','suggestion'])),
+    profiles:z.record(campaignKey,personal),
+});
+export type SetupDraft=z.infer<typeof SetupDraft>;
+export const SetupRef=z.strictObject({id:Id,revision:z.int().positive()});
+export type SetupRef=z.infer<typeof SetupRef>;
+export type SavedSetup=SetupRef & {name:string;draft:SetupDraft;prologue:string;stories:{id:string;title:string;revision:number}[]};
+const interview=z.strictObject({
+    premise:z.string().min(1).max(1500),prologue:z.string().min(1).max(3000),
+    topics:z.array(topic).max(80),
+    roles:z.record(campaignKey,z.strictObject({
+        opening:z.string().min(1).max(5000),profile:personal.optional(),
+        preferenceFacts:z.array(z.strictObject({activity:z.string().min(1).max(80),fact:z.int().nonnegative()})).max(128).optional(),
+        piercingFacts:z.array(z.int().nonnegative()).max(50).optional(),
+        replaceFacts:z.record(topicKey,z.array(z.int().nonnegative()).max(150)).optional(),
+    })),
+    bindings:z.array(z.strictObject({key:topicKey,operation:z.int().nonnegative(),field:z.string().regex(/^[a-z][a-zA-Z0-9]{0,60}$/)})).max(500).optional(),
+    effects:z.array(z.strictObject({key:topicKey,value:scalar,
+        tokens:z.record(campaignKey,scalar).optional(),guidance:z.string().max(500).optional(),
+        operations:z.array(campaignOp).max(100).optional(),
+        rules:z.array(z.record(z.string(),z.unknown())).max(20).optional(),
+    })).max(300).default([]),
+    budget:z.strictObject({debt:campaignLabel,platform:campaignLabel,sales:z.union([topicKey,z.int().positive()]),
+        firstSale:z.string().max(30),days:z.int().min(1).max(366),
+        funds:z.array(z.strictObject({label:campaignLabel,cents:topicKey,at:topicKey,account:campaignLabel})).max(32),
+    }).optional(),
+});
+export type Workshop={topics:InterviewTopic[];premise:string;profiles:Record<string,PersonalProfile>;setups:SavedSetup[]};
+export type InterviewResult={workshop?:Workshop;prologue?:string;review?:string;saved?:SetupRef;
+    suggestion?:{question:string;changes:Record<string,string|number>};error?:string};
 export const CampaignBody = z.strictObject({
+    interview:interview.optional(),
     format:z.literal('continuum-2/campaign@2'),id:Id, version:z.int().positive(), title:campaignLabel,
     description:z.string().max(4000), author:campaignLabel, rights:campaignLabel,
     publication:z.enum(['author','distribution']), authorNotes:z.string().max(20000).optional(), cover:campaignImage.optional(),
@@ -859,6 +912,7 @@ export const CampaignBody = z.strictObject({
 export type CampaignBody=z.infer<typeof CampaignBody>;
 export const CampaignFile=z.strictObject({payload:CampaignBody,checksum:z.string().regex(/^[a-f0-9]{64}$/)});
 export const CampaignSetup=z.strictObject({
+    savedSetup:SetupRef.optional(),
     id:Id,version:z.int().positive(),legacy:z.boolean().default(false),title:campaignLabel,
     restart:Id.optional(),answers:z.record(campaignKey,z.record(campaignKey,answer)).optional(),
     player:campaignKey,variants:z.record(campaignKey,campaignKey).default({}),
@@ -871,7 +925,7 @@ export const CampaignSetup=z.strictObject({
 export type CampaignSetup=z.infer<typeof CampaignSetup>;
 export type CampaignListing=Pick<CampaignBody,'id'|'version'|'title'|'description'|'author'|'rights'|'cover'|'at'|'location'|'preset'|'overrides'> & {
     pairings:Array<{name:string;versions:Record<string,string>}>;
-    legacy:boolean; world:Omit<CampaignBody['world'],'operations'>; cast:Array<Omit<CampaignBody['cast'][number],'variants'|'playerOps'|'otherOps'> & {
+    customizable?:boolean; legacy:boolean; world:Omit<CampaignBody['world'],'operations'>; cast:Array<Omit<CampaignBody['cast'][number],'variants'|'playerOps'|'otherOps'> & {
         variants:Array<{id:string;defaults?:Record<string,string|number|boolean>|undefined;portrait?:string|undefined;card:PersonaBody}>}>;
     modules:Array<{id:string;version:string}>; optional:Array<{id:string;version:string}>;
     worlds:Array<{id:string;name:string}>; problem:string; authoring:boolean;

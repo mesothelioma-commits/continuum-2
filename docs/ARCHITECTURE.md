@@ -106,3 +106,7 @@ The catalog configuration hook runs at bundle transitions before removed slices 
 ## Diagnostics
 
 The [owner diagnostic projection](STORY-DIAGNOSTICS.md) reads existing reviews, traces, jobs and discarded attempts. New local review bodies carry an optional trace key. New step receipts include first text time, attempt count, failure category and uncertainty. No new table, migration, prompt copy or telemetry service is needed. The application projects a bounded report through the direction port without replaying the story or expanding compressed entry runs.
+
+## Narrated setup
+
+The web editor holds a draft until explicit review and save. The application workshop resolves baseline topics, role references, private patches and conditional commands. Both review and launch pass through the existing module planner. The configured story model can propose ordinary answers on request without a story, tracker or history write. Only the launch transaction creates a story, opening, revision link and optional world membership. See [setup guide](NARRATED-CAMPAIGN-SETUP.md).

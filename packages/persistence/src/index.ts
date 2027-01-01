@@ -725,6 +725,22 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
             const r=one('SELECT body FROM simulation_editions WHERE owner=? AND id=? AND version=?',owner,id,v);
             return r ? JSON.parse(String(r['body'])) : null;
         },
+        setups:(owner,campaign,version)=>all(`SELECT * FROM campaign_setups WHERE owner=? AND campaign=? AND version=?
+            AND (id,revision) IN (SELECT id,MAX(revision) FROM campaign_setups WHERE owner=? GROUP BY id)
+            ORDER BY name,id`,owner,campaign,version,owner).map(s=>({
+            id:String(s['id']),revision:Number(s['revision']),name:String(s['name']),draft:JSON.parse(String(s['draft'])),prologue:String(s['prologue']),
+            stories:all(`SELECT s.id,s.title,p.revision FROM setup_plays p JOIN stories s ON p.story=s.id
+                WHERE p.owner=? AND p.id=? AND s.owner_id=? AND s.trashed_at IS NULL ORDER BY s.created_at DESC`,owner,String(s['id']),owner)
+                .map(r=>({id:String(r['id']),title:String(r['title']),revision:Number(r['revision'])})),
+        })),
+        setup:(owner,campaign,version,id,revision)=>{
+            const row=one('SELECT draft FROM campaign_setups WHERE owner=? AND campaign=? AND version=? AND id=? AND revision=?',owner,campaign,version,id,revision);
+            return row?JSON.parse(String(row['draft'])):null;
+        },
+        saveSetup:(owner,campaign,version,id,revision,name,draft,prologue)=>{
+            run('INSERT INTO campaign_setups VALUES(?,?,?,?,?,?,?,?)',owner,campaign,version,id,revision,name,JSON.stringify(draft),prologue);
+        },
+        setupPlay:(owner,story,id,revision)=>{run('INSERT INTO setup_plays VALUES(?,?,?,?)',story,owner,id,revision);},
         installCampaign:(owner,x,sum)=>{run('INSERT INTO simulation_editions VALUES(?,?,?,?,?)',owner,x.id,x.version,JSON.stringify(x),sum);},
         instance:id=>{
             const r=one('SELECT * FROM simulation_runs WHERE story=?',id);

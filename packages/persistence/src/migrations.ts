@@ -351,4 +351,17 @@ CREATE TABLE simulation_runs(
 CREATE TABLE simulation_worlds(
  world TEXT PRIMARY KEY, owner TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE, fingerprint TEXT NOT NULL) STRICT;
 ` },
+    {
+        id: 24, name: 'private campaign setup revisions and launches', sql: `
+CREATE TABLE campaign_setups(
+ owner TEXT NOT NULL, campaign TEXT NOT NULL, version INTEGER NOT NULL, id TEXT NOT NULL, revision INTEGER NOT NULL,
+ name TEXT NOT NULL, draft TEXT NOT NULL CHECK(json_valid(draft)), prologue TEXT NOT NULL,
+ PRIMARY KEY(owner,id,revision), FOREIGN KEY(owner,campaign,version) REFERENCES simulation_editions(owner,id,version) ON DELETE CASCADE
+) STRICT;
+CREATE TRIGGER setup_fixed BEFORE UPDATE ON campaign_setups BEGIN SELECT RAISE(ABORT,'immutable setup'); END;
+CREATE TABLE setup_plays(
+ story TEXT PRIMARY KEY REFERENCES stories(id) ON DELETE CASCADE, owner TEXT NOT NULL, id TEXT NOT NULL, revision INTEGER NOT NULL,
+ FOREIGN KEY(owner,id,revision) REFERENCES campaign_setups(owner,id,revision) ON DELETE CASCADE
+) STRICT;
+` },
 ];

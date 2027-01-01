@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import type { WorldIndex, WorldEdition, CampaignListing as Edition, CampaignSetup, CampaignResponse, CampaignInstance, LibraryItem } from '@cn2/contracts';
+import { NarratedSetup } from './NarratedSetup.tsx';
+import type { SavedSetup, WorldIndex, WorldEdition, CampaignListing as Edition, CampaignSetup, CampaignResponse, CampaignInstance, LibraryItem } from '@cn2/contracts';
 import { call, readLibrary, template, templates, studio } from './protocol/api.ts';
 
 const catalog=()=>call<Edition[]>('GET','/campaigns',null);
@@ -21,9 +22,10 @@ function Details({b}:{b:Edition}) {
         <details><summary>Required modules ({b.modules.length})</summary><p>{b.modules.map(m=>m.id+' '+m.version).join(', ')}</p></details>
     </>;
 }
-function Setup({b,test,close,restart}:{b:Edition;test:boolean;close:()=>void;restart?:string|undefined}) {
+function Setup({b,test,close,restart,saved}:{saved?:SavedSetup|undefined;b:Edition;test:boolean;close:()=>void;restart?:string|undefined}) {
     const box=useRef<HTMLDialogElement>(null);
-    const [x,set]=useState(()=>fresh(b,test)), [people,list]=useState<LibraryItem[]>([]);
+    const initial=()=>({...fresh(b,test),...(saved?{title:saved.name,savedSetup:{id:saved.id,revision:saved.revision}}:{})});
+    const [x,set]=useState<CampaignSetup>(initial), [people,list]=useState<LibraryItem[]>([]);
     const [busy,wait]=useState(false),[problem,fail]=useState(''),[summary,show]=useState('');
     const inFlight=useRef(false);
     useEffect(()=>{const d=box.current!; d.showModal(); void readLibrary().then(l=>list(l.items.filter(i=>i.kind==='persona'&&!i.archived)),()=>fail('Library unavailable.'));return ()=>d.close();},[]);
@@ -43,6 +45,7 @@ function Setup({b,test,close,restart}:{b:Edition;test:boolean;close:()=>void;res
         } catch {fail('Connection interrupted. Retry without changing the setup to recover the same story.');}
         inFlight.current=false;wait(false);
     }
+    const display=(r:Edition['cast'][number])=>b.customizable?String(saved?.draft.values[r.id+'.name']??r.variants[0]!.card.name):r.label;
     const chosen=b.cast.find(r=>r.id===x.player)!;
     const persona=people.find(p=>p.id===x.persona?.id);
     return <dialog ref={box} aria-labelledby="launch-title" className="page library stack" style={{border:'1px solid var(--line)',borderRadius:16,background:'var(--surface)',color:'var(--ink)',maxHeight:'90dvh',width:'min(44rem,94vw)',overflow:'auto',overflowWrap:'anywhere'}} onCancel={e=>{e.preventDefault();if(!busy)close();}}>
@@ -52,14 +55,14 @@ function Setup({b,test,close,restart}:{b:Edition;test:boolean;close:()=>void;res
         <fieldset className="stack" disabled={busy}><legend>Starting setup</legend>
             <label>Story name<input value={x.title} maxLength={120} onChange={e=>change({title:e.target.value})}/></label>
             <label>Player role<select value={x.player} onChange={e=>change({player:e.target.value,persona:undefined,edits:{}})}>
-                {b.cast.filter(r=>r.playable).map(r=><option key={r.id} value={r.id}>{r.label}</option>)}</select></label>
+                {b.cast.filter(r=>r.playable).map(r=><option key={r.id} value={r.id}>{display(r)}</option>)}</select></label>
             {chosen.persona && <label>Library persona<select value={x.persona?.id??''} onChange={e=>{
                 const p=people.find(i=>i.id===e.target.value);change({persona:p?{id:p.id,version:p.version}:undefined,edits:{}});
             }}><option value="">Campaign default</option>{people.map(p=><option key={p.id} value={p.id}>{p.body.title} v{p.version}</option>)}</select></label>}
             {!!b.pairings.length && <label>Pairing<select onChange={e=>change({variants:b.pairings[Number(e.target.value)]!.versions,edits:{},answers:{}})} value={b.pairings.findIndex(p=>Object.entries(p.versions).every(([k,v])=>x.variants[k]===v))}>
                 {b.pairings.map((p,i)=><option key={i} value={i}>{p.name}</option>)}</select></label>}
             <h3>Starting cast</h3>
-            {b.cast.map(r=>{
+            {b.customizable?<p>{b.cast.map(display).join(', ')}</p>:b.cast.map(r=>{
                 const v=r.variants.find(v=>v.id===x.variants[r.id])??r.variants[0]!;
                 const portrait=v.portrait??r.portrait;
                 return <details key={r.id}><summary>{r.label} · {v.card.name}</summary>
@@ -96,14 +99,14 @@ function Setup({b,test,close,restart}:{b:Edition;test:boolean;close:()=>void;res
             {b.optional.map(m=><label key={m.id}><input type="checkbox" checked={x.optional.includes(m.id)} onChange={e=>change({optional:e.target.checked?[...x.optional,m.id]:x.optional.filter(i=>i!==m.id)})}/> Add {m.id} {m.version}</label>)}
             <details><summary>Campaign settings</summary>
             <p>Model connections stay unchanged. Unspecified settings inherit your usual preset.</p>
-            {Object.entries({...b.preset,...x.settings}).map(([k,v])=><p key={k}>{k} · {String(v)}</p>)}
+            {Object.entries({...b.preset,...x.settings}).filter(([,v])=>!String(v).includes('@{')).map(([k,v])=><p key={k}>{k} · {String(v)}</p>)}
             {b.overrides.map(k=>{
                 const value=x.settings[k]??b.preset[k];
                 return <label key={k}>{k}{['track','review','background','edit'].includes(k)?
                     <input type="checkbox" checked={!!value} onChange={e=>change({settings:{...x.settings,[k]:e.target.checked}})}/>:
                     <input value={String(value??'')} onChange={e=>change({settings:{...x.settings,[k]:k==='words'?e.target.value.split(',').map(Number):k==='style'?e.target.value:Number(e.target.value)}})}/>}</label>;
             })}</details>
-            <button type="button" onClick={()=>set(fresh(b,test))}>Reset to campaign defaults</button>
+            <button type="button" onClick={()=>set(initial())}>{saved?'Reset launch options':'Reset to campaign defaults'}</button>
         </fieldset>
         {problem && <p role="alert">{problem}</p>}
         <p role="status">{busy?'Creating story...':summary||(!problem?'Checking setup...':'')}</p>
@@ -145,8 +148,9 @@ function EditPackage({source,done,close}:{source?:string;done:(b:Edition)=>void;
     </fieldset>;
 }
 export function Campaigns({studio=false,saved}:{studio?:boolean;saved?:string}) {
+    const [interview,open]=useState<{b:Edition;library:boolean}>();
     const [creating,create]=useState(false);
-    const [items,list]=useState<Edition[]>([]),[selected,choose]=useState<{b:Edition;test:boolean}>(),[error,fail]=useState('');
+    const [items,list]=useState<Edition[]>([]),[selected,choose]=useState<{b:Edition;test:boolean;saved?:SavedSetup}>(),[error,fail]=useState('');
     const [installed,done]=useState<Edition>(),[edit,write]=useState<string>(),[versions,setVersions]=useState<Record<string,number>>({});
     const refresh=()=>catalog().then(xs=>{list(xs);if(saved)done(xs.find(x=>x.id===saved&&x.legacy));
         const again=new URLSearchParams(location.search).get('again');
@@ -162,7 +166,9 @@ export function Campaigns({studio=false,saved}:{studio?:boolean;saved?:string}) 
         } catch {fail('Could not load edition.');}
     }
     const controls=(b:Edition)=><div className="row">
-        <button type="button" className="primary" disabled={!!b.problem} onClick={()=>choose({b,test:false})}>Start Campaign</button>
+        <button type="button" className="primary" disabled={!!b.problem} onClick={()=>choose({b,test:false})}>{b.customizable?'Play Preset':'Start Campaign'}</button>
+        {b.customizable&&<><button type="button" onClick={()=>open({b,library:false})}>Customize</button>
+            <button type="button" onClick={()=>open({b,library:true})}>My Setups</button></>}
         <button type="button" disabled={!!b.problem} onClick={()=>choose({b,test:true})}>Playtest</button>
         {b.authoring && (b.legacy?<a href={'/library/campaigns?scenario='+b.id}>Edit</a>:<button type="button" onClick={()=>void author(b)}>Edit</button>)}
     </div>;
@@ -188,7 +194,8 @@ export function Campaigns({studio=false,saved}:{studio?:boolean;saved?:string}) 
                 {controls(b)}
             </article>;
         })}
-        {selected && <Setup b={selected.b} test={selected.test} close={()=>choose(undefined)}/>}
+        {interview&&<NarratedSetup {...interview} close={()=>open(undefined)} launch={s=>{open(undefined);choose({b:interview.b,test:false,saved:s});}}/>}
+        {selected && <Setup saved={selected.saved} b={selected.b} test={selected.test} close={()=>choose(undefined)}/>}
     </section>;
 }
 

@@ -1,0 +1,844 @@
+{
+  "payload": {
+    "interview": {
+      "premise": "Keep a lease shortfall that the sale can cover.",
+      "prologue": "@{maker.first} and @{runner.first} share a workshop. @{history}",
+      "topics": [
+        {
+          "key": "history",
+          "label": "History",
+          "question": "How did they meet?",
+          "initial": "Old friends.",
+          "kind": "text",
+          "group": "Background"
+        },
+        {
+          "key": "cash",
+          "label": "Available cents",
+          "question": "How much is in the till?",
+          "initial": 15000,
+          "kind": "number",
+          "min": 0,
+          "group": "Background"
+        },
+        {
+          "key": "loan",
+          "label": "Loan",
+          "question": "Any other income?",
+          "initial": 0,
+          "kind": "number",
+          "min": 0
+        },
+        {
+          "key": "release",
+          "label": "Release date",
+          "question": "When will it arrive?",
+          "initial": "2026-01-01T09:00",
+          "kind": "date"
+        },
+        {
+          "key": "axis0",
+          "label": "Finance",
+          "question": "How hard?",
+          "initial": 2,
+          "kind": "difficulty",
+          "group": "Difficulty"
+        },
+        {
+          "key": "axis1",
+          "label": "Resilience",
+          "question": "How hard?",
+          "initial": 2,
+          "kind": "difficulty",
+          "group": "Difficulty"
+        },
+        {
+          "key": "axis2",
+          "label": "Jealousy",
+          "question": "How hard?",
+          "initial": 2,
+          "kind": "difficulty",
+          "group": "Difficulty"
+        },
+        {
+          "key": "axis3",
+          "label": "Communication",
+          "question": "How hard?",
+          "initial": 2,
+          "kind": "difficulty",
+          "group": "Difficulty"
+        },
+        {
+          "key": "axis4",
+          "label": "Temptation",
+          "question": "How hard?",
+          "initial": 2,
+          "kind": "difficulty",
+          "group": "Difficulty"
+        },
+        {
+          "key": "axis5",
+          "label": "Exposure",
+          "question": "How hard?",
+          "initial": 2,
+          "kind": "difficulty",
+          "group": "Difficulty"
+        },
+        {
+          "key": "axis6",
+          "label": "Growth",
+          "question": "How hard?",
+          "initial": 2,
+          "kind": "difficulty",
+          "group": "Difficulty"
+        },
+        {
+          "key": "axis7",
+          "label": "Complications",
+          "question": "How hard?",
+          "initial": 2,
+          "kind": "difficulty",
+          "group": "Difficulty"
+        },
+        {
+          "key": "axis8",
+          "label": "Career",
+          "question": "How hard?",
+          "initial": 2,
+          "kind": "difficulty",
+          "group": "Difficulty"
+        }
+      ],
+      "roles": {
+        "maker": {
+          "opening": "@{runner.first} proposes a sale.",
+          "profile": {
+            "limits": [
+              "No publicity"
+            ]
+          }
+        },
+        "runner": {
+          "opening": "@{maker.first} proposes a sale."
+        }
+      },
+      "effects": [
+        {
+          "key": "axis0",
+          "value": 1,
+          "guidance": "Allow Finance to affect the week.",
+          "operations": [
+            {
+              "kind": "schedule.add",
+              "payload": {
+                "title": "Finance inspection",
+                "at": "2026-01-11T09:00"
+              }
+            }
+          ]
+        },
+        {
+          "key": "axis0",
+          "value": 3,
+          "guidance": "Allow Finance to affect the week.",
+          "operations": [
+            {
+              "kind": "schedule.add",
+              "payload": {
+                "title": "Finance inspection",
+                "at": "2026-01-04T11:00"
+              }
+            }
+          ]
+        },
+        {
+          "key": "axis1",
+          "value": 1,
+          "guidance": "Allow Resilience to affect the week.",
+          "operations": [
+            {
+              "kind": "schedule.add",
+              "payload": {
+                "title": "Resilience inspection",
+                "at": "2026-01-11T09:00"
+              }
+            }
+          ]
+        },
+        {
+          "key": "axis1",
+          "value": 3,
+          "guidance": "Allow Resilience to affect the week.",
+          "operations": [
+            {
+              "kind": "schedule.add",
+              "payload": {
+                "title": "Resilience inspection",
+                "at": "2026-01-04T11:00"
+              }
+            }
+          ]
+        },
+        {
+          "key": "axis2",
+          "value": 1,
+          "guidance": "Allow Jealousy to affect the week.",
+          "operations": [
+            {
+              "kind": "schedule.add",
+              "payload": {
+                "title": "Jealousy inspection",
+                "at": "2026-01-11T09:00"
+              }
+            }
+          ]
+        },
+        {
+          "key": "axis2",
+          "value": 3,
+          "guidance": "Allow Jealousy to affect the week.",
+          "operations": [
+            {
+              "kind": "schedule.add",
+              "payload": {
+                "title": "Jealousy inspection",
+                "at": "2026-01-04T11:00"
+              }
+            }
+          ]
+        },
+        {
+          "key": "axis3",
+          "value": 1,
+          "guidance": "Allow Communication to affect the week.",
+          "operations": [
+            {
+              "kind": "schedule.add",
+              "payload": {
+                "title": "Communication inspection",
+                "at": "2026-01-11T09:00"
+              }
+            }
+          ]
+        },
+        {
+          "key": "axis3",
+          "value": 3,
+          "guidance": "Allow Communication to affect the week.",
+          "operations": [
+            {
+              "kind": "schedule.add",
+              "payload": {
+                "title": "Communication inspection",
+                "at": "2026-01-04T11:00"
+              }
+            }
+          ]
+        },
+        {
+          "key": "axis4",
+          "value": 1,
+          "guidance": "Allow Temptation to affect the week.",
+          "operations": [
+            {
+              "kind": "schedule.add",
+              "payload": {
+                "title": "Temptation inspection",
+                "at": "2026-01-11T09:00"
+              }
+            }
+          ]
+        },
+        {
+          "key": "axis4",
+          "value": 3,
+          "guidance": "Allow Temptation to affect the week.",
+          "operations": [
+            {
+              "kind": "schedule.add",
+              "payload": {
+                "title": "Temptation inspection",
+                "at": "2026-01-04T11:00"
+              }
+            }
+          ]
+        },
+        {
+          "key": "axis5",
+          "value": 1,
+          "guidance": "Allow Exposure to affect the week.",
+          "operations": [
+            {
+              "kind": "schedule.add",
+              "payload": {
+                "title": "Exposure inspection",
+                "at": "2026-01-11T09:00"
+              }
+            }
+          ]
+        },
+        {
+          "key": "axis5",
+          "value": 3,
+          "guidance": "Allow Exposure to affect the week.",
+          "operations": [
+            {
+              "kind": "schedule.add",
+              "payload": {
+                "title": "Exposure inspection",
+                "at": "2026-01-04T11:00"
+              }
+            }
+          ]
+        },
+        {
+          "key": "axis6",
+          "value": 1,
+          "guidance": "Allow Growth to affect the week.",
+          "operations": [
+            {
+              "kind": "schedule.add",
+              "payload": {
+                "title": "Growth inspection",
+                "at": "2026-01-11T09:00"
+              }
+            }
+          ]
+        },
+        {
+          "key": "axis6",
+          "value": 3,
+          "guidance": "Allow Growth to affect the week.",
+          "operations": [
+            {
+              "kind": "schedule.add",
+              "payload": {
+                "title": "Growth inspection",
+                "at": "2026-01-04T11:00"
+              }
+            }
+          ]
+        },
+        {
+          "key": "axis7",
+          "value": 1,
+          "guidance": "Allow Complications to affect the week.",
+          "operations": [
+            {
+              "kind": "schedule.add",
+              "payload": {
+                "title": "Complications inspection",
+                "at": "2026-01-11T09:00"
+              }
+            }
+          ]
+        },
+        {
+          "key": "axis7",
+          "value": 3,
+          "guidance": "Allow Complications to affect the week.",
+          "operations": [
+            {
+              "kind": "schedule.add",
+              "payload": {
+                "title": "Complications inspection",
+                "at": "2026-01-04T11:00"
+              }
+            }
+          ]
+        },
+        {
+          "key": "axis8",
+          "value": 1,
+          "guidance": "Allow Career to affect the week.",
+          "operations": [
+            {
+              "kind": "schedule.add",
+              "payload": {
+                "title": "Career inspection",
+                "at": "2026-01-11T09:00"
+              }
+            }
+          ]
+        },
+        {
+          "key": "axis8",
+          "value": 3,
+          "guidance": "Allow Career to affect the week.",
+          "operations": [
+            {
+              "kind": "schedule.add",
+              "payload": {
+                "title": "Career inspection",
+                "at": "2026-01-04T11:00"
+              }
+            }
+          ]
+        }
+      ],
+      "budget": {
+        "debt": "Rent",
+        "platform": "prints",
+        "sales": 10,
+        "firstSale": "2026-01-02T09:00",
+        "days": 10,
+        "funds": [
+          {
+            "label": "Loan",
+            "cents": "loan",
+            "at": "release",
+            "account": "Till"
+          }
+        ]
+      }
+    },
+    "format": "continuum-2/campaign@2",
+    "id": "1bac5bb0-305e-422d-9376-63c831a44e37",
+    "version": 1,
+    "title": "The print workshop",
+    "description": "Two printers face a deadline on their lease.",
+    "author": "Example studio",
+    "rights": "CC0",
+    "publication": "author",
+    "authorNotes": "Unpublished workshop notes.",
+    "world": {
+      "id": "f992b300-beb4-46ae-bd87-13eb07ac1469",
+      "version": 1,
+      "title": "Brass Square",
+      "timezone": "UTC",
+      "shared": true,
+      "operations": [
+        {
+          "kind": "place.create",
+          "payload": {
+            "name": "Workshop"
+          }
+        },
+        {
+          "kind": "place.create",
+          "payload": {
+            "name": "Square"
+          }
+        },
+        {
+          "kind": "travel.map",
+          "payload": {
+            "coords": {
+              "Workshop": [
+                0,
+                0
+              ],
+              "Square": [
+                1,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "kind": "hours.set",
+          "payload": {
+            "place": "Workshop",
+            "hours": "09:00-17:00 weekdays"
+          }
+        },
+        {
+          "kind": "calendar.add",
+          "payload": {
+            "title": "Clock fair",
+            "when": "tue",
+            "from": "10:00",
+            "to": "12:00"
+          }
+        }
+      ]
+    },
+    "at": "2026-01-01T09:00",
+    "location": "Workshop",
+    "cast": [
+      {
+        "id": "maker",
+        "label": "Maker",
+        "playable": true,
+        "editable": [],
+        "persona": false,
+        "variants": [
+          {
+            "id": "early",
+            "card": {
+              "title": "Watchmaker",
+              "note": "",
+              "name": "Drew",
+              "age": 30,
+              "gender": "nonbinary",
+              "pronouns": "",
+              "looks": "Ink-stained hands",
+              "about": "",
+              "manner": "",
+              "phrases": [],
+              "never": [],
+              "examples": [],
+              "traits": "",
+              "values": "",
+              "belief": ""
+            },
+            "opening": "Kit offers a print sale. \"What do you think?\""
+          }
+        ]
+      },
+      {
+        "id": "runner",
+        "label": "Courier",
+        "playable": true,
+        "editable": [],
+        "persona": false,
+        "variants": [
+          {
+            "id": "early",
+            "card": {
+              "title": "Bicycle courier",
+              "note": "",
+              "name": "Kit",
+              "age": 30,
+              "gender": "nonbinary",
+              "pronouns": "",
+              "looks": "",
+              "about": "",
+              "manner": "Measured and quiet",
+              "phrases": [],
+              "never": [],
+              "examples": [],
+              "traits": "",
+              "values": "",
+              "belief": ""
+            }
+          }
+        ]
+      }
+    ],
+    "pairings": [],
+    "modules": [
+      {
+        "id": "clock",
+        "version": "2.0.0"
+      },
+      {
+        "id": "actor",
+        "version": "1.1.0"
+      },
+      {
+        "id": "person",
+        "version": "1.0.0"
+      },
+      {
+        "id": "rules",
+        "version": "1.1.0"
+      },
+      {
+        "id": "voice",
+        "version": "1.0.0"
+      },
+      {
+        "id": "skill",
+        "version": "1.0.0"
+      },
+      {
+        "id": "habit",
+        "version": "1.0.0"
+      },
+      {
+        "id": "notes",
+        "version": "1.0.0"
+      },
+      {
+        "id": "game",
+        "version": "1.0.0"
+      },
+      {
+        "id": "resident",
+        "version": "1.1.0"
+      },
+      {
+        "id": "trait",
+        "version": "1.0.0"
+      },
+      {
+        "id": "goal",
+        "version": "1.2.0"
+      },
+      {
+        "id": "profile",
+        "version": "1.0.0"
+      },
+      {
+        "id": "story",
+        "version": "1.0.0"
+      },
+      {
+        "id": "city",
+        "version": "1.2.0"
+      },
+      {
+        "id": "place",
+        "version": "1.3.1"
+      },
+      {
+        "id": "clothing",
+        "version": "1.1.0"
+      },
+      {
+        "id": "meter",
+        "version": "1.1.0"
+      },
+      {
+        "id": "order",
+        "version": "1.1.0"
+      },
+      {
+        "id": "item",
+        "version": "2.1.0"
+      },
+      {
+        "id": "posture",
+        "version": "1.1.0"
+      },
+      {
+        "id": "scene",
+        "version": "1.0.0"
+      },
+      {
+        "id": "schedule",
+        "version": "1.0.0"
+      },
+      {
+        "id": "calendar",
+        "version": "1.0.0"
+      },
+      {
+        "id": "timer",
+        "version": "1.0.0"
+      },
+      {
+        "id": "await",
+        "version": "1.1.0"
+      },
+      {
+        "id": "environment",
+        "version": "1.0.0"
+      },
+      {
+        "id": "knowledge",
+        "version": "1.1.0"
+      },
+      {
+        "id": "memory",
+        "version": "1.1.0"
+      },
+      {
+        "id": "privacy",
+        "version": "1.0.0"
+      },
+      {
+        "id": "relation",
+        "version": "1.0.0"
+      },
+      {
+        "id": "love",
+        "version": "1.0.0"
+      },
+      {
+        "id": "consent",
+        "version": "1.1.0"
+      },
+      {
+        "id": "text",
+        "version": "1.1.0"
+      },
+      {
+        "id": "mark",
+        "version": "1.0.0"
+      },
+      {
+        "id": "cycle",
+        "version": "1.0.0"
+      },
+      {
+        "id": "fluid",
+        "version": "1.0.0"
+      },
+      {
+        "id": "physique",
+        "version": "1.0.0"
+      },
+      {
+        "id": "touch",
+        "version": "1.0.0"
+      },
+      {
+        "id": "bed",
+        "version": "1.0.0"
+      },
+      {
+        "id": "substance",
+        "version": "1.0.0"
+      },
+      {
+        "id": "money",
+        "version": "1.1.0"
+      },
+      {
+        "id": "work",
+        "version": "1.1.0",
+        "settings": {
+          "firstShift": "2026-01-11T09:00:00"
+        }
+      },
+      {
+        "id": "prices",
+        "version": "1.0.0"
+      },
+      {
+        "id": "business",
+        "version": "1.1.0"
+      },
+      {
+        "id": "gear",
+        "version": "1.1.0"
+      },
+      {
+        "id": "travel",
+        "version": "1.1.0"
+      },
+      {
+        "id": "floorplan",
+        "version": "1.0.0"
+      },
+      {
+        "id": "hours",
+        "version": "1.1.0"
+      },
+      {
+        "id": "encounter",
+        "version": "1.0.0"
+      },
+      {
+        "id": "media",
+        "version": "1.1.0"
+      },
+      {
+        "id": "senses",
+        "version": "1.0.0"
+      },
+      {
+        "id": "queue",
+        "version": "1.0.0"
+      },
+      {
+        "id": "tier",
+        "version": "1.0.0"
+      },
+      {
+        "id": "phone",
+        "version": "1.0.0"
+      },
+      {
+        "id": "cast",
+        "version": "1.0.0"
+      }
+    ],
+    "optional": [
+      {
+        "id": "packs",
+        "version": "1.0.0"
+      }
+    ],
+    "operations": [
+      {
+        "kind": "place.move",
+        "payload": {
+          "actor": "@{runner}",
+          "to": "Workshop"
+        }
+      },
+      {
+        "kind": "place.move",
+        "payload": {
+          "actor": "@{maker}",
+          "to": "Workshop"
+        }
+      },
+      {
+        "kind": "money.account",
+        "payload": {
+          "name": "Till",
+          "cents": "@{cash}"
+        }
+      },
+      {
+        "kind": "money.debt",
+        "payload": {
+          "debt": "Rent",
+          "cents": 60000,
+          "min": 500,
+          "due": "2026-01-10T12:00"
+        }
+      },
+      {
+        "kind": "knowledge.add",
+        "payload": {
+          "text": "The dial is hollow.",
+          "knownBy": [
+            "@{runner}"
+          ]
+        }
+      },
+      {
+        "kind": "media.platform",
+        "payload": {
+          "id": "prints",
+          "name": "Prints",
+          "kind": "clips",
+          "on": true,
+          "priceCents": 1200,
+          "holdHours": 24,
+          "settleHour": 9,
+          "minPayoutCents": 1000,
+          "feePct": 20
+        }
+      },
+      {
+        "kind": "media.channel",
+        "payload": {
+          "platform": "prints",
+          "registered": false
+        }
+      },
+      {
+        "kind": "work.add",
+        "payload": {
+          "title": "Engraver",
+          "payCents": 1800
+        }
+      },
+      {
+        "kind": "consent.limit",
+        "payload": {
+          "who": "@{maker}",
+          "text": "No publicity",
+          "firm": true
+        }
+      }
+    ],
+    "opening": "Kit offers a print sale. \"What do you think?\"",
+    "guidance": "Let @{partner.first} make the proposal. Leave the response to @{player}.",
+    "preset": {
+      "style": "Plain language."
+    },
+    "overrides": [
+      "style",
+      "review"
+    ],
+    "narrative": []
+  },
+  "checksum": "4aed5d2eb3c78feb508fb382665f6141bea14d92cfeca6fed43b8a16386fb0d0"
+}

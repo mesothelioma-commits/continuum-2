@@ -1139,13 +1139,14 @@
           "id": "P12.2",
           "action": "Build Campaign Studio for cast, roles, objectives, secrets and consequences",
           "accept": "two paths reach distinct outcomes",
-          "status": "verified-offline",
+          "status": "active",
           "evidence": [
             "evidence/P12/P12.5.md",
-            "evidence/P12/P12.5-ci.txt"
+            "evidence/P12/P12.5-ci.txt",
+            "evidence/P12/narrated-setup.md"
           ],
           "blockers": [],
-          "commit": "52d6a570e1c2fd2555f22dbf58da2b3ec2d60b10"
+          "commit": ""
         },
         {
           "id": "P12.3",
@@ -1163,13 +1164,14 @@
           "id": "P12.4",
           "action": "Build a clean import and author playtest sandbox",
           "accept": "exported content installs on an empty instance without private data",
-          "status": "verified-offline",
+          "status": "active",
           "evidence": [
             "evidence/P12/P12.5.md",
-            "evidence/P12/P12.5-ci.txt"
+            "evidence/P12/P12.5-ci.txt",
+            "evidence/P12/narrated-setup.md"
           ],
           "blockers": [],
-          "commit": "52d6a570e1c2fd2555f22dbf58da2b3ec2d60b10"
+          "commit": ""
         },
         {
           "id": "P12.5",
@@ -1181,7 +1183,8 @@
             "evidence/P12/P12.5-ci.txt",
             "evidence/P12/P12.5-mutants.txt",
             "evidence/P12/P12.5-gate.txt",
-            "evidence/P12/start-campaign.md"
+            "evidence/P12/start-campaign.md",
+            "evidence/P12/narrated-setup.md"
           ],
           "blockers": ["P10.5 remains open.", "No observed nondeveloper authoring and sharing exercise."],
           "commit": "52d6a570e1c2fd2555f22dbf58da2b3ec2d60b10"

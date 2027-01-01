@@ -35,3 +35,7 @@ A continuum-2/scenario@1 file contains a world projection and scenario with exac
 ## Live campaigns
 
 The branching requirements above apply to scenario@1. The [campaign@2 specification](START-CAMPAIGN.md) defines a separate open-ended simulation package with an embedded world, declarative initialization, optional scenes, approval, pinning and full playtests. Attaching an edition to an existing story does not initialize it.
+
+## Optional interview for campaign@2
+
+Use the [authoring and validation guide](NARRATED-CAMPAIGN-SETUP.md). The interview belongs to an immutable approved edition. Named setups belong to one owner and carry intentional changes to that baseline. A run pins its revision. Role and world are chosen on launch. The scene graph and scenario@1 remain optional, separate workflows.

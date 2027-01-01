@@ -81,3 +81,7 @@ picture_jobs binds request IDs, provenance, captions, version families, labels a
 ## Migration 23
 
 simulation_editions stores the immutable normalized account edition and checksum. simulation_runs associates a story with its edition, time zone, initialization boundary, playtest flags, narration guidance and branch script. simulation_worlds binds a shared world to a template fingerprint. Existing stories have no implicit campaign. State lives in ordinary story event history.
+
+## Migration 24
+
+campaign_setups keys immutable revisions by owner, setup id and revision. Each row references the approved simulation_editions owner, campaign and version. The row stores name, validated draft JSON and the reviewed prologue. setup_plays attaches each launched story to one revision. Cascades remove links when a story is purged. Existing editions and story event logs are unchanged. Queries filter by session owner, campaign and version and exclude trashed stories from resume links.

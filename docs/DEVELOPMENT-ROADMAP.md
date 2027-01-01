@@ -294,3 +294,5 @@ Read [DEPLOYMENT](DEPLOYMENT.md), [MIGRATION-STRATEGY](MIGRATION-STRATEGY.md).
 **Rollback** — Stop writes, archive new events, restore matching stack and route back under the runbook.
 
 P06.1, P08.2-4 and P10.4 have a continuity maintenance pass awaiting live qualification. See [continuity recovery](../handoffs/2026-12-31-continuity-recovery.md).
+
+The P12.2 and P12.4 extension for [narrated setup](NARRATED-CAMPAIGN-SETUP.md) is active. The P12 gate remains open pending the original human checks and release evidence. See the [handoff](../handoffs/2027-01-01-narrated-campaign-setup.md).

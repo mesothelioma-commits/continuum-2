@@ -221,3 +221,20 @@ export const work: ModuleDef<State> = {
         { name: 'only the engine runs payday', ops: [op('work.pass', { from: '2026-01-01T09:00:00', to: '2026-01-09T09:00:00' })], expect: 'forbidden' },
     ],
 };
+
+// Edition-pinned recruitment delay. A listing or an offer is not a paid shift.
+// Already recorded work and outstanding wages use the original payday rules.
+export const work110: ModuleDef<State> = {
+    ...work, version:'1.1.0',
+    settings:{schema:z.strictObject({firstShift:Time.optional()}),defaults:{}},
+    commands:{...work.commands,'work.shift':{
+        ...work.commands['work.shift']!,
+        summary:work.commands['work.shift']!.summary+' Respect the first available shift in this edition.',
+        plan:(c,p)=>{
+            const start=c.settings.firstShift;
+            if(start && nowOf(c.read)<start)return no('payload.job','Paid shifts start '+start+'.');
+            return work.commands['work.shift']!.plan(c,p);
+        },
+    }},
+    migration:{summary:'Same postings, employment and accrued pay. The optional first shift only governs new work.',up:(s:unknown)=>structuredClone(s),down:(s:unknown)=>structuredClone(s)},
+};

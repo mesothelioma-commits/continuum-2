@@ -41,3 +41,5 @@ The documents below mix implemented behavior with design targets. Check the [tic
 - **Evidence** — [Regression audit](../evidence/audit-ce9ebc9/README.md), [parity review](../evidence/P15/P15.5.md), [gameplay qualification](../evidence/P16/P16.5.md), [local acceptance](../evidence/P17/P17.5.md) and [campaign launch checks](../evidence/P12/start-campaign.md). Each record describes its own revision.
 - **Inventory** — [Parity matrix](FEATURE-PARITY-MATRIX.md), [features](../registers/features.csv), [operations](../registers/operations.csv), [packs](../registers/packs.csv), [tests](../registers/tests.csv), [historical scenarios](../registers/historical-scenarios.csv) and [source index](../registers/source-index.csv).
 - **History** — [Original rebuild instructions](../START-HERE.md), [campaign handoff](../handoffs/2026-12-29-start-campaign.md) and [evidence template](../templates/EVIDENCE.md). The root checksum list belongs to the original distribution.
+
+[Narrated campaign setup](NARRATED-CAMPAIGN-SETUP.md) covers player choices, authoring, revision history and privacy.

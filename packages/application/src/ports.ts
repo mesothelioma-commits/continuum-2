@@ -375,6 +375,10 @@ export type LibraryRecord = LibraryItem & Readonly<{ accountId: string }>;
 export interface Library {
     campaigns(owner:string): {id:string;version:number}[];
     campaign(owner:string,id:string,version:number): import('@cn2/contracts').CampaignBody|null;
+    setups(owner:string,campaign:string,version:number):import('@cn2/contracts').SavedSetup[];
+    setup(owner:string,campaign:string,version:number,id:string,revision:number):import('@cn2/contracts').SetupDraft|null;
+    saveSetup(owner:string,campaign:string,version:number,id:string,revision:number,name:string,draft:import('@cn2/contracts').SetupDraft,prologue:string):void;
+    setupPlay(owner:string,story:string,id:string,revision:number):void;
     installCampaign(owner:string,body:import('@cn2/contracts').CampaignBody,checksum:string):void;
     instance(story:string): (import('@cn2/contracts').CampaignInstance & {guidance:string;boundary:number;script:import("@cn2/contracts").CampaignScript})|null;
     launch(story:string,pin:import('@cn2/contracts').CampaignInstance,guidance:string,boundary:number,script:import("@cn2/contracts").CampaignScript):void;

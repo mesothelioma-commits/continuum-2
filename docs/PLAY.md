@@ -62,3 +62,7 @@ Administrators can refresh server status with **Administration → Server → Ch
 ## Play in Discord or Slack
 
 Start a party for an owned story. Open Discord and Slack in the party room. Follow the [connection guide](OPTIONAL-INTEGRATIONS.md#discord-and-slack-parties) for private channels, account links, optional AI drafts and turn commands. You can still play entirely in Parties.
+
+## Customize a campaign
+
+On a supported campaign choose **Play Preset** to go straight to role and world selection, or **Customize** to talk with the narrator or edit the details. Finish, review and save. Open **My Setups** to launch either perspective, continue an existing story or save a variation. See [the walkthrough](NARRATED-CAMPAIGN-SETUP.md).
