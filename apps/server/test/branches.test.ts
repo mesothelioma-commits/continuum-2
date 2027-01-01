@@ -9,6 +9,70 @@ import { ALEX, BLAIR, NOTHING, id, op, read, setup } from './play.ts';
 type E = ReturnType<typeof setup>;
 const holder = (e: E) => { const v = e.view().world.entities, m = v.find(x => x.name === 'blue mug'); return v.find(x => x.id === m?.holder)?.name ?? null; };
 const last = (e: E) => e.view().messages.at(-1)!;
+test('rewrite revises only the latest reply, preserving manual corrections and the original read',async()=>{
+    const e=setup({narrate:[{text:'The bell sounds.'},{text:'A bell rings.'},{text:'The bell chimes.'}],extract:NOTHING,review:{text:'{"claims":[]}'}});
+    try {
+        await e.turn('I listen.'); await e.work();
+        const line=last(e), base=e.view().branch.id;
+        e.run(op('money.account',{name:'Wallet',owner:'Sam Reed',cents:5000}),
+            op('money.pay',{account:'Wallet',cents:-225,memo:'Coffee'}),op('clock.advance',{minutes:7}),
+            op('item.give',{item:'blue mug',to:'Sam Reed'}),op('person.profile',{who:'Robin Vale',text:'Speaks softly.'}));
+        const world=e.state().world, reads=e.models.count('extract');
+        const request=()=>({...e.cmd(),text:''});
+        const send=(q:ReturnType<typeof request>,target=line.id)=>sendTurn(e.ctx(),e.p,e.story,q,target);
+        assert.equal(send(request(),e.view().messages[0]!.id).kind,'refused');
+        for(const text of ['A bell rings.','The bell chimes.']){
+            const q=request(), r=send(q);
+            assert.ok(r.kind==='accepted');
+            assert.equal(await runAttempt(e.p,e.writer,e.story,r.attemptId,'',e.publish(),new AbortController().signal,line.id),'committed');
+            const again=send(q);
+            assert.ok(again.kind==='accepted' && again.duplicate);
+            await e.work();
+            assert.equal(last(e).id,line.id);
+            assert.equal(last(e).text,text);
+            assert.equal(e.view().branch.id,base);
+            assert.equal(e.view().messages.length,2);
+            assert.deepEqual(e.state().world,world);
+            assert.equal(e.models.count('extract'),reads);
+            assert.equal(e.unread(),0);
+        }
+        assert.equal(last(e).revisions,3);
+        const exported=exportStory(e.ctx(),e.p,e.story);
+        assert.ok(exported.kind==='ok');
+        const restored=importStory(e.ctx(),e.p,StoryFile.parse(JSON.parse(JSON.stringify(exported.file))),id());
+        assert.ok(restored.kind==='ok');
+        const copy=viewStory(e.ctx(),e.p,restored.receipt.story.id)!;
+        assert.equal(copy.messages.at(-1)?.text,'The bell chimes.');
+        assert.equal(copy.messages.at(-1)?.revisions,3);
+        assert.equal(copy.scene?.at,e.now());
+        assert.equal(undoEvent(e.ctx(),e.p,e.story,{...e.cmd(),seq:e.view().undo!.seq},e.publish).kind,'committed');
+        await e.work();
+        assert.equal(last(e).text,'A bell rings.');
+        assert.deepEqual(e.state().world,world);
+        assert.equal(e.unread(),0);
+        assert.match(JSON.stringify(e.models.calls.filter(c=>c.purpose==='narrate').at(-1)),/Speaks softly/);
+    } finally {e.store.close();}
+});
+
+test('cancelled rewrite leaves history alone and an unread edit blocks a new rewrite',async()=>{
+    const e=setup({narrate:{text:'The curtain falls.'},extract:NOTHING});
+    try {
+        await e.turn('I watch.'); await e.work();
+        const tryRewrite=async(signal:AbortSignal)=>{
+            const before=e.view(), line=last(e);
+            const r=sendTurn(e.ctx(),e.p,e.story,{...e.cmd(),text:''},line.id);
+            assert.ok(r.kind==='accepted');
+            assert.equal(await runAttempt(e.p,e.writer,e.story,r.attemptId,'',e.publish(),signal,line.id),'discarded');
+            assert.equal(e.view().head,before.head);
+            assert.deepEqual(e.view().messages,before.messages);
+        };
+        await tryRewrite(AbortSignal.abort());
+        e.edit(last(e).id,'The curtain drops.');
+        const count=e.models.count('narrate');
+        await tryRewrite(new AbortController().signal);
+        assert.equal(e.models.count('narrate'),count);
+    } finally {e.store.close();}
+});
 /** As the server does it: room for the reply, then the same words as a turn. */
 async function again(e: E, line: string, c = { ...e.cmd() }, signal = new AbortController().signal) {
     const r = anotherReply(e.ctx(), e.p, e.story, line, c, e.publish);

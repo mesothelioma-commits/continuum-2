@@ -238,9 +238,9 @@ export function buildApp(deps: AppDeps): FastifyInstance {
     const hub = deps.hub ?? createHub(), publish = hub.publish;
     const running = new Map<string, { storyId: string; ac: AbortController; done: Promise<unknown> }>();
     const afterCommit = deps.onCommitted ?? (() => {});
-    const start = (storyId: string, attemptId: string, playerText: string, provider: Provider | Director) => {
+    const start = (storyId: string, attemptId: string, playerText: string, provider: Provider | Director, rewrite?:string) => {
         const ac = new AbortController();
-        const done = runAttempt(p, provider, storyId, attemptId, playerText, publish(storyId), ac.signal).then(r => { if (r === 'committed') afterCommit(); return r; })
+        const done = runAttempt(p, provider, storyId, attemptId, playerText, publish(storyId), ac.signal, rewrite).then(r => { if (r === 'committed') afterCommit(); return r; })
             .catch(err => app.log.error({ attemptId, err: { message: (err as Error).message } }, 'attempt could not be settled'))
             .finally(() => running.delete(attemptId));
         running.set(attemptId, { storyId, ac, done });
@@ -351,8 +351,8 @@ export function buildApp(deps: AppDeps): FastifyInstance {
         return thing ?? fail(reply, 'not-found', NOT_FOUND);
     });
     /** Send a turn, start writing its reply, and say so. */
-    const takeTurn = (req: FastifyRequest, reply: FastifyReply, ctx: Context, storyId: string, turn: { commandId: string; expectedHead: string; text: string }, provider: Provider | Director) => {
-        const r = sendTurn(ctx, p, storyId, turn);
+    const takeTurn = (req: FastifyRequest, reply: FastifyReply, ctx: Context, storyId: string, turn: { commandId: string; expectedHead: string; text: string }, provider: Provider | Director, rewrite?:string) => {
+        const r = sendTurn(ctx, p, storyId, turn, rewrite);
         switch (r.kind) {
             case 'not-found': return fail(reply, 'not-found', NOT_FOUND);
             case 'refused': return fail(reply, 'refused', r.reason);
@@ -360,7 +360,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
             case 'stale': return reply.code(412).send({ ...errorBody('stale', 'The story changed since this page was drawn.', String(req.id)), head: headText(r.head, r.branchId) });
             case 'conflict': return fail(reply, 'conflict', 'That command id was already used for a different request.');
             case 'accepted': {
-                if (r.event) { publish(storyId)(r.event); start(storyId, r.attemptId, turn.text, provider); }
+                if (r.event) { publish(storyId)(r.event); start(storyId, r.attemptId, turn.text, provider, rewrite); }
                 const receipt: TurnReceipt = { attemptId: r.attemptId, duplicate: r.duplicate, status: r.status, reason: r.reason };
                 return reply.code(202).send(receipt);
             }
@@ -376,6 +376,16 @@ export function buildApp(deps: AppDeps): FastifyInstance {
         const provider = writer(req.params.id);
         if (!provider) return fail(reply, 'unavailable', 'No AI connection is set up yet.', true);
         return takeTurn(req, reply, ctx, req.params.id, body.data, provider);
+    });
+    app.post<{ Params:{id:string;occ:string} }>('/api/v2/stories/:id/lines/:occ/rewrite',async(req,reply)=>{
+        const ctx=contextFor(req,reply);
+        if(!ctx)return reply;
+        const {id,occ}=req.params, body=AnotherReply.safeParse(req.body);
+        if(!Id.safeParse(id).success || !Id.safeParse(occ).success)return fail(reply,'not-found',NOT_FOUND);
+        if(!body.success)return fail(reply,'malformed','The request was not understood.');
+        const provider=writer(id);
+        if(!provider)return fail(reply,'unavailable','No AI connection is set up yet.',true);
+        return takeTurn(req,reply,ctx,id,{...body.data,text:''},provider,occ);
     });
     // Another reply to the same turn (P10.2-1): on a branch of its own; the first one keeps all that followed it.
     app.post<{ Params: { id: string; occ: string } }>('/api/v2/stories/:id/lines/:occ/again', async (req, reply) => {

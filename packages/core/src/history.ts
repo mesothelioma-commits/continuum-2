@@ -30,7 +30,7 @@ export type EventBody =
         ops?: Operation[]; events?: ModuleEvent[]; speechCarry?: number;
         /** The reply was saved, but what it changed has not been read yet. */
         tracked?: false }
-    | { type: 'revision.added'; occurrence: string; revision: string }
+    | { type: 'revision.added'; occurrence: string; revision: string; rewriteFrom?: string }
     | { type: 'occurrence.deleted'; occurrence: string }
     /** `work`: the engine takes back what it had done (a publication that was withdrawn), not a person. */
     | { type: 'event.undone'; seq: number; work?: string }

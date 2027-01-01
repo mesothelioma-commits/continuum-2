@@ -141,4 +141,4 @@ Continuity coverage now includes inventory.transfer, space.queries, memory.recor
 
 The tracked travel path now uses a completed player trip's recorded duration when timing is otherwise absent. Projected campaign steps preserve their own clock boundary. Direct forms of address and explicit container placements have synthetic coverage in [turn boundaries](../apps/server/test/turn-boundaries.test.ts). The travel and clock module contracts remain unchanged.
 
-U03 covers generated campaign replies as well as free play. Fixed script lines remain protected. See [campaign alternatives](START-CAMPAIGN.md#another-reply).
+U03 offers Alternate timeline for generated campaign replies as well as free play. Rewrite reply adds an undoable text revision of the latest generated reply while preserving the simulation. Fixed script lines remain protected. See [campaign alternatives](START-CAMPAIGN.md#rewriting-or-replaying-a-reply).

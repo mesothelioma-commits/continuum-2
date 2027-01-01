@@ -41,7 +41,7 @@ for (const [name, width, height] of [['desk', 1440, 900], ['open fold', 824, 618
         await options(page, 1); await fits(page); expect(await axe(page)).toEqual([]); await shot(page, `line-${name}`);
         await page.getByRole('textbox', { name: 'The reply' }).fill('Robin waits too.'); await page.getByRole('button', { name: 'Save', exact: true }).click();
         await expect(page.getByTestId('version')).toHaveCount(2); await page.keyboard.press('Escape'); await expect(line(page, 1).getByRole('button')).toBeFocused();
-        await page.getByRole('button', { name: 'Another reply' }).click();
+        await page.getByRole('button', { name: 'Alternate timeline' }).click();
         await expect(page.getByRole('group', { name: 'Reply 2 of 2' })).toBeVisible({ timeout: 15_000 });
         await expect(line(page, 1)).toContainText('Robin sets the mug down'); await expect(page.getByRole('button', { name: 'The reply after' })).toBeDisabled();
         await fits(page); expect(await axe(page)).toEqual([]); await shot(page, `replies-${name}`);
@@ -99,7 +99,7 @@ test('Early-T06, INT-07: a reply is stopped; what was written is offered as it i
     await expect(page.locator('.receipt')).toContainText('unfinished reply were saved as written');
     await page.keyboard.press('Escape');
     // Another reply that is stopped: the story is as it was.
-    await page.getByRole('button', { name: 'Another reply' }).click(); await expect(page.getByTestId('pending')).toBeVisible(); await page.getByRole('button', { name: 'Stop' }).click();
+    await page.getByRole('button', { name: 'Alternate timeline' }).click(); await expect(page.getByTestId('pending')).toBeVisible(); await page.getByRole('button', { name: 'Stop' }).click();
     await expect(page.getByRole('alert')).toContainText('The story is as it was.'); await expect(page.getByTestId('message')).toHaveCount(2); await expect(box(page)).toHaveValue('And then I leave.'); await expect(page.getByRole('group', { name: /^Reply \d/ })).toHaveCount(0);
 });
 

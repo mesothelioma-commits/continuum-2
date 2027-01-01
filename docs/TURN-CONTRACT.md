@@ -132,3 +132,11 @@ The worker checks the branch, occurrence, paired player and reply revisions, pri
 For a tracked response with a running clock, a single successful travel.go for the player can supply the missing interval from travel.went. Explicit time changes, disputed timing, active journeys and ambiguous trip sequences suppress that fallback. Use the recorded route minutes only within the turn allowance. Conversation can overlap the trip. A trip without a duration supplies no estimate. Direct world commands and authored campaign steps keep their own time semantics.
 
 A completed checkout with retail evidence can support a short interval. A single current display can constrain it, including a dashboard in 12-hour notation. The activity must independently support the interval. A clock reading alone never authorizes an advance. Payment amount and destination require separate evidence.
+
+## Wording-only rewrites
+
+POST /api/v2/stories/{id}/lines/{occ}/rewrite accepts the command ID and expected head. The current writer must have turn access. Only the last generated reply with its paired player message is eligible. Fixed campaign lines and practice scripts are excluded. Wait for tracking to settle first. The normal attempt lock, stop, receipt, budget, privacy and stale-write checks apply.
+
+The director receives the original player message, the quoted reply, the current world including corrections, and the original start time. It writes replacement prose with review enabled according to the story settings. No campaign action is planned, no tracker is called and no simulation operations are committed. Success records a generated revision with the prior revision as parent, refreshes the text note and publishes a changed event. The previous reply remains visible until the transaction commits. A stopped or conflicting draft leaves history untouched.
+
+The optional rewriteFrom field on revision.added identifies the prior revision. The read queue follows wording-only ancestry for the same player message. A normal edit still needs its own read. Undo restores the earlier text. Use Alternate timeline for a different outcome or an earlier turn. That forks before the turn, leaving later corrections on the original branch.

@@ -300,7 +300,7 @@ export function director(d: DirectorDeps): Director {
             manifest = c.manifest;
             if (!c.ok) return stop('too-long', `This scene needs about ${c.need} tokens and the model holds ${c.have}. Nothing was left out and nothing was sent: use a model that holds more, or shorten the message or the story's standing rules.`);
             packAvoid = c.avoid;
-            const a = await d.models.ask({ purpose: 'narrate', lane: 'core', messages: c.messages, maxOutput: c.maxOutput, ...meta, singleAttempt: !!pass }, AbortSignal.any([signal, AbortSignal.timeout(NARRATE_MS)]), pass || c.secrets.length || characters.length || scene.campaignGuidance ? undefined : preview);
+            const a = await d.models.ask({ purpose: 'narrate', lane: 'core', messages: c.messages, maxOutput: c.maxOutput, ...meta, singleAttempt: !!pass }, AbortSignal.any([signal, AbortSignal.timeout(NARRATE_MS)]), pass || c.secrets.length || characters.length || scene.campaignGuidance || scene.rewriteText ? undefined : preview);
             const r = a.receipt;
             const size=(system:boolean)=>c.messages.reduce((n,m)=>n+(!system||m.role==='system'?estimateTokens(m.content)+4:0),0);
             steps.push({ answerPresent:!!a.text,request:{messages:c.messages.length,before:size(false),final:size(false),system:size(true),output:c.maxOutput,attempt:'ordinary'},role: 'narrate', ok: isComplete(a), why: isComplete(a) ? null : r.error?.message ?? r.finish, dropped: [], receipt: { id: r.id, model: r.model, finish: r.finish, totalMs: r.totalMs,

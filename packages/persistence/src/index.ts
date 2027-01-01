@@ -514,7 +514,12 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
             const replyText = x.text ?? String(a['text']);
             if (x.draft !== undefined) run('UPDATE attempts SET text = ? WHERE id = ?', x.draft, attemptId);
             const authorId = String(one('SELECT owner_id FROM stories WHERE id = ?', storyId)?.['owner_id'] ?? '') || null;
-            const r = commitIn({
+            const r = x.rewrite ? commitIn({
+                branchId:String(a['branch_id']),expectedHead:Number(a['base_seq']),eventId:ids.event,actorId:null,
+                command:null,now,jobs,announce:true,...(x.trace?{trace:x.trace}:{}),
+                body:{type:'revision.added',occurrence:x.rewrite.occurrence,revision:ids.replyRevision,rewriteFrom:x.rewrite.parent},
+                revisions:[{id:ids.replyRevision,occurrence:x.rewrite.occurrence,text:replyText,source:'generated',parentId:x.rewrite.parent}],
+            }) : commitIn({
                 branchId: String(a['branch_id']), expectedHead: Number(a['base_seq']), eventId: ids.event, actorId: null, now, command: null, jobs,
                 body: { type: 'turn.committed', attemptId, ...(x.speechCarry !== undefined ? { speechCarry:x.speechCarry } : {}), player: { occurrence: ids.player, revision: ids.playerRevision }, reply: { occurrence: ids.reply, revision: ids.replyRevision }, ...(x.events ? { ops: [...(x.ops ?? [])], events: [...x.events] } : {}), ...(x.tracked === false ? { tracked: false as const } : {}) },
                 ...(x.reviews ? { reviews: x.reviews } : {}), ...(x.trace ? { trace: x.trace } : {}),
@@ -528,6 +533,7 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
             if (r.kind !== 'committed') return discardIn(storyId, attemptId, 'stale')!; // still running here, so always announced
             run("UPDATE attempts SET status = 'committed' WHERE id = ?", attemptId);
             run("DELETE FROM story_events WHERE story_id = ? AND attempt_id = ? AND type = 'token'", storyId, attemptId);
+            if(r.delivery)return r.delivery;
             const messages: Message[] = [
                 { id: ids.player, role: 'player', text: String(a['player_text']), seq: r.seq },
                 { id: ids.reply, role: 'reply', text: replyText, seq: r.seq },

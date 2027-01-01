@@ -44,6 +44,8 @@ export type Scene = Readonly<{
     campaignGuidance?:string;
     /** On a resolved campaign step the frame already contains its final state. */
     campaignStart?:string;
+    /** Quoted text for a wording-only revision, never a new player action. */
+    rewriteText?:string;
     references?:readonly string[];
     inheritedLore?:ReturnType<typeof import('@cn2/modules').activePacks>;
     resolvedCampaign?:boolean;

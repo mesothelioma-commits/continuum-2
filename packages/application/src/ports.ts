@@ -210,7 +210,7 @@ export type TurnState = Readonly<{ attemptId: string; status: AttemptStatus; rea
     text: string; message: string | null; branchId: string; baseHead: number }>;
 export type { DiscardReason } from '@cn2/contracts';
 /** What a turn's commit carries besides its lines. `text`: the reply as corrected (the streamed draft unless given). */
-export type TurnExtras = Readonly<{ campaignStep?: { namespace:string; target:number; prior?:readonly number[] }; speechCarry?: number; text?: string; /** The draft before corrections, kept with the attempt. */ draft?: string; ops?: readonly Operation[]; events?: readonly ModuleEvent[]; tracked?: false; reviews?: readonly ReviewRecord[]; trace?: TraceRecord }>;
+export type TurnExtras = Readonly<{ rewrite?:{ occurrence:string; parent:string }; campaignStep?: { namespace:string; target:number; prior?:readonly number[] }; speechCarry?: number; text?: string; /** The draft before corrections, kept with the attempt. */ draft?: string; ops?: readonly Operation[]; events?: readonly ModuleEvent[]; tracked?: false; reviews?: readonly ReviewRecord[]; trace?: TraceRecord }>;
 
 export interface Turns {
     running(storyId: string): AttemptRecord | null;

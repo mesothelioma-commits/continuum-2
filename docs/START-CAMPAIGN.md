@@ -70,6 +70,8 @@ Campaign choices with operations are planned once. The writer gets the start tim
 
 Write nicknames directionally in the public character profile. For example, use ‘Sam calls Robin "Roo" affectionately.’ Keep the speaker and the person named explicit. Install a new edition to change the default for future stories. Existing stories retain their own profiles.
 
-## Another reply
+## Rewriting or replaying a reply
 
-The opening and verbatim scripted choice results stay fixed. A generated reply to a campaign action offers **Another reply**, including after reload. With unchanged input, the alternate uses the recorded path and revalidates the choices from the pre-turn state. Ambiguous or unavailable choices stop the attempt. The original branch keeps its own reply, effects and any later corrections. Use the reply arrows to return to it. **Undo the last change** reverses a manual change on the current branch.
+The opening and verbatim scripted choice results stay fixed. For the latest generated reply, choose **Rewrite reply** to replace only the narration. The app keeps the earlier wording in version history. The current clock, items, money, character details, scene progression and subsequent manual changes stay in place. A reply still awaiting tracking must finish first. Practice stories use scripted replies.
+
+Choose **Alternate timeline** to play the turn again on a separate branch. With unchanged input, the alternate uses the recorded path and revalidates the choices from the pre-turn state. Ambiguous or unavailable choices stop the attempt. The original branch keeps its own reply, effects and any later corrections. Use the reply arrows to return to it. **Undo the last change** reverses a manual change on the current branch.

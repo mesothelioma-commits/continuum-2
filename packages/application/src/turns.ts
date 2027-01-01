@@ -35,11 +35,44 @@ export function plainWriter(provider: Provider): Director {
     };
 }
 
+async function rewriteAttempt(p:Ports,director:Director,base:Scene,attemptId:string,rewrite:string,signal:AbortSignal) {
+    const {storyId,branchId}=base, now=()=>p.clock.now().toISOString();
+    // Only refresh the text note. Never plan campaign actions or extract effects here.
+    const last=base.lines.at(-1), previous=base.lines.at(-2);
+    const turn=last && p.history.eventAt(branchId,last.seq)?.body;
+    const stop=(message:string)=>{
+        return p.turns.discard(storyId,attemptId,'failed',{message});
+    };
+    if(!last || last.occurrence!==rewrite || last.role!=='reply' || !previous ||
+        turn?.type!=='turn.committed' || turn.reply.occurrence!==rewrite ||
+        turn.player.occurrence!==previous.occurrence || p.history.revision(turn.reply.revision)?.source!=='generated')
+        return stop('Only the latest generated reply can be rewritten.');
+    const read=readTurns(base.events,base.state).find(x=>x.seq===last.seq);
+    if((read && read.now!==read.from) || p.jobs.pending(branchId,'track',rewrite))
+        return stop('Finish tracking the original reply before rewriting it.');
+    const start=sceneAt(p,{storyId,branchId,seq:last.seq-1,player:previous.text,attemptId});
+    const writing:Scene={...base,player:previous.text,lines:base.lines.slice(0,-2),resolvedCampaign:true,
+        rewriteText:last.text,campaignStart:start.frame.now,settings:{...base.settings,track:false,background:false}};
+    const draft=await director.turn(writing,signal,()=>{});
+    const trace=director.open?undefined:{key:attemptId,storyId,createdAt:now(),trace:draft.trace};
+    if(signal.aborted || draft.kind==='stopped'){
+        return p.turns.discard(storyId,attemptId,signal.aborted?'interrupted':draft.kind==='stopped'?draft.reason:'failed',
+            {message:draft.kind==='stopped'?draft.message:'Rewrite stopped.',...(trace?{trace}:{})});
+    }
+    if(!draft.text.trim() || draft.findings.some(f=>f.kind==='conflict'))
+        return stop('The rewrite did not fit the saved scene. The original reply is unchanged.');
+    const revision=p.ids.next();
+    const job={workKey:'turn-note:'+turn.attemptId+':'+revision,kind:'turn-note',payload:{attemptId:turn.attemptId}};
+    return p.turns.commit(storyId,attemptId,{event:p.ids.next(),player:previous.occurrence,playerRevision:previous.revision,
+        reply:rewrite,replyRevision:revision},now(),[job],{text:draft.text,draft:draft.draft,
+        rewrite:{occurrence:rewrite,parent:last.revision},...(trace?{trace}:{})});
+}
+
 /**
  * Run an accepted turn to its one outcome. Only the Director and the commit decide it: once the commit is stored, a
  * failure to deliver or checkpoint never discards it (A03); open pages catch up from the stored event.
  */
-export async function runAttempt(p: Ports, writer: Provider | Director, storyId: string, attemptId: string, playerText: string, publish: (e: StoredEvent) => void, signal: AbortSignal): Promise<'committed' | 'discarded'> {
+export async function runAttempt(p: Ports, writer: Provider | Director, storyId: string, attemptId: string, playerText: string, publish: (e: StoredEvent) => void, signal: AbortSignal, rewrite?:string): Promise<'committed' | 'discarded'> {
     const director = 'stream' in writer ? plainWriter(writer) : writer;
     const deliver = (e: StoredEvent | null) => { if (e) try { publish(e); } catch { /* a page that misses it reads it from the stream */ } };
     const now = () => p.clock.now().toISOString();
@@ -48,6 +81,13 @@ export async function runAttempt(p: Ports, writer: Provider | Director, storyId:
         const a = p.turns.attempt(attemptId);
         if (!a) throw new Error('unknown attempt');
         const base = sceneAt(p, { storyId, branchId: a.branchId, seq: a.baseHead, player: playerText, attemptId });
+        if(rewrite){
+            const result=await rewriteAttempt(p,director,base,attemptId,rewrite,signal);
+            deliver(result);
+            if(result?.type!=='changed')return 'discarded';
+            try { maybeCheckpoint(p,a.branchId,a.baseHead+1); } catch { /* saved already */ }
+            return 'committed';
+        }
         // An untouched, already tracked transcript cannot have a stale read.
         const pending = !director.open && base.settings.track && base.events.some(({ body }) =>
             body.type === 'revision.added' || body.type === 'event.corrected' ||
@@ -94,7 +134,6 @@ export async function runAttempt(p: Ports, writer: Provider | Director, storyId:
             const { jobs, extras } = director.open ? { jobs: [], extras: { text: draft.text } } : settle(p, director, scene, draft, ids, now());
             done = p.turns.commit(storyId, attemptId, ids, now(), [...turnJobs(attemptId), ...jobs], { ...extras, draft: draft.draft });
         }
-
     } catch {
         deliver(p.turns.discard(storyId, attemptId, signal.aborted ? 'interrupted' : 'failed'));
         return 'discarded';

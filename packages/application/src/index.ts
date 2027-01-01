@@ -478,14 +478,23 @@ export type SendResult =
  * Accept a player's turn (TURN-CONTRACT steps 1-2). The caller then runs the attempt; see runAttempt. A retry of a
  * known command starts nothing and says what became of it (A04): running, committed, or discarded with its reason.
  */
-export function sendTurn(ctx: Context, p: Ports, storyId: string, input: { commandId: string; expectedHead: string; text: string }): SendResult {
+export function sendTurn(ctx: Context, p: Ports, storyId: string, input: { commandId: string; expectedHead: string; text: string }, rewrite?:string): SendResult {
     const role = p.stories.role(storyId, ctx.accountId);
     if (!role) return { kind: 'not-found' };
     if (role === 'viewer') return { kind: 'refused', reason: 'Viewers cannot send turns.' };
     const h = afterWork(p, storyId, parseHead(input.expectedHead));
+    if(rewrite){
+        const b=p.history.currentBranch(storyId);
+        if(p.direction.settings(storyId)?.practice)return {kind:'refused',reason:'Practice replies are scripted.'};
+        if(h?.branchId===b.id && h.seq===b.head){
+            const last=stateAt(p,b.id).lines.at(-1);
+            if(!last || last.role!=='reply' || last.occurrence!==rewrite || fixedCampaignReply(p,storyId,b.id,p.library.instance(storyId),last.seq,rewrite))
+                return {kind:'refused',reason:'Only the latest generated reply can be rewritten.'};
+        }
+    }
     const r = p.turns.begin(storyId, {
         attemptId: p.ids.next(), expectedHead: h?.seq ?? -1, expectedBranch: h ? h.branchId : null, playerText: input.text, now: ctx.now.toISOString(),
-        command: { principal: ctx.accountId, key: input.commandId, digest: canonical({ turn: input.text }) },
+        command: { principal: ctx.accountId, key: input.commandId, digest: canonical(rewrite?{rewrite}:{ turn: input.text }) },
     });
     switch (r.kind) {
         case 'started': return { kind: 'accepted', attemptId: r.attemptId, duplicate: false, event: r.event, status: 'running', reason: null };

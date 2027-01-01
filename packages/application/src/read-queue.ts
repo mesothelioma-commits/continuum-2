@@ -18,6 +18,14 @@ export type ReadTurn = Readonly<{
 /** Every turn on the branch whose changes are read from its text, with both its lines still there, oldest first. */
 export function readTurns(events: readonly HistoryEvent[], state: Pick<State, 'lines'>): ReadTurn[] {
     const { undone, corrected } = effective(events), active = new Map(state.lines.map(l => [l.occurrence, l.revision])), out: ReadTurn[] = [];
+    // Only a wording revision of the already tracked reply inherits its read.
+    // Edits to either side and explicit later reads still invalidate the link.
+    const roots=new Map<string,string>();
+    for(const e of events){
+        const b=e.body;
+        if(b.type==='revision.added' && b.rewriteFrom && !undone.has(e.seq))
+            roots.set(b.revision,roots.get(b.rewriteFrom)??b.rewriteFrom);
+    }
     for (const e of events) {
         const b = e.body;
         if (b.type !== 'turn.committed' || undone.has(e.seq) || !(b.events || b.tracked === false)) continue;
@@ -25,7 +33,8 @@ export function readTurns(events: readonly HistoryEvent[], state: Pick<State, 'l
         if (!player || !reply) continue;
         const own = b.events && b.tracked !== false ? readKey(b.player.revision, b.reply.revision) : null, fix = corrected.get(e.seq);
         // A correction by hand is a person's word on the text as it was then: it counts as read from it.
-        out.push({ seq: e.seq, body: b, player, reply, now: readKey(player, reply), from: fix ? fix.revision ?? own ?? readKey(b.player.revision, b.reply.revision) : own });
+        const now=readKey(player,reply), from=fix ? fix.revision ?? own ?? readKey(b.player.revision,b.reply.revision) : own;
+        out.push({seq:e.seq,body:b,player,reply,now,from:from===readKey(player,roots.get(reply)??reply)?now:from});
     }
     return out;
 }

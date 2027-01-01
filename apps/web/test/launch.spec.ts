@@ -79,7 +79,7 @@ test('Studio builds, approves and begins an open-ended edition without a scene g
     await button('Start Campaign').first().click();
     await page.getByRole('dialog').getByRole('button',{name:'Start Campaign'}).click();
     await expect(page.getByText('A foghorn sounds.',{exact:true})).toHaveCount(1);
-    await expect(button('Another reply')).toHaveCount(0);
+    await expect(button('Alternate timeline')).toHaveCount(0);
 });
 
 test('phone regenerates a narrated campaign choice while keeping the opening fixed',async({page})=>{
@@ -107,11 +107,17 @@ test('phone regenerates a narrated campaign choice while keeping the opening fix
     await page.getByRole('region',{name:'Campaigns'}).getByRole('button',{name:'Start Campaign',exact:true}).first().click();
     await page.getByRole('dialog').getByRole('button',{name:'Start Campaign'}).click();
     await expect(page.getByLabel('Your turn')).toBeVisible();
-    await expect(button('Another reply')).toHaveCount(0);
+    await expect(button('Alternate timeline')).toHaveCount(0);
     await page.getByLabel('Your turn').fill('Wind the clock');
     await button('Send').click();
-    await expect(button('Another reply')).toBeVisible({timeout:15000});
+    await expect(button('Alternate timeline')).toBeVisible({timeout:15000});
     await page.reload();
-    await button('Another reply').click();
+    await button('Rewrite reply').click();
+    await expect(page.getByTestId('pending')).toBeVisible();
+    await expect(button('Undo the edit')).toBeVisible({timeout:15000});
+    await expect(page.getByTestId('message')).toHaveCount(3);
+    await page.reload();
+    await expect(button('Rewrite reply')).toBeVisible();
+    await button('Alternate timeline').click();
     await expect(page.getByRole('group',{name:'Reply 2 of 2'})).toBeVisible({timeout:15000});
 });

@@ -138,7 +138,9 @@ export function Transcript({ s, client, options, covered }: { covered: boolean; 
                     {newest && !s.pending && !s.sent && mayWrite && (
                         <div className="row end">
                             <Replies m={newest} blocked={blocked} go={go} />
-                            {newest.role === 'reply' && !newest.campaignLine && <button type="button" className="quiet" disabled={blocked} onClick={() => void client.again(newest.id)}>Another reply</button>}
+                            {newest.role === 'reply' && !newest.campaignLine && !s.practice &&
+                                <button type="button" className="quiet" disabled={blocked} title="Change wording and keep the current world" onClick={() => void client.rewrite(newest.id)}>Rewrite reply</button>}
+                            {newest.role === 'reply' && !newest.campaignLine && <button type="button" className="quiet" disabled={blocked} onClick={() => void client.again(newest.id)}>Alternate timeline</button>}
                             {s.undo && <button type="button" className="quiet" disabled={blocked} onClick={() => void client.undo()}>{UNDO[s.undo.what][s.undo.redo ? 1 : 0]}</button>}
                         </div>
                     )}
@@ -161,9 +163,9 @@ export function Transcript({ s, client, options, covered }: { covered: boolean; 
                     )}
                     {s.pending && !s.later && (
                         <div aria-busy="true" data-testid="pending">
-                            <div className="line player"><span className="who">You</span><Passage text={s.pending.playerText} /></div>
+                            {s.pending.playerText && <div className="line player"><span className="who">You</span><Passage text={s.pending.playerText} /></div>}
                             <div className="line reply"><span className="who">Narrator</span><Passage text={s.pending.text} /></div>
-                            <p className="muted small">Writing… not saved yet</p>
+                            <p className="muted small">{s.pending.playerText ? 'Writing… not saved yet' : 'Rewriting… your current reply stays until the new version is saved.'}</p>
                         </div>
                     )}
                     {s.sent && !s.pending && !s.later && (

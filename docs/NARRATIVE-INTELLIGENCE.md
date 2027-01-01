@@ -153,3 +153,7 @@ The gateway tracks bounded, process-local input ratios by connection, model, pur
 In a two-person scene, review can correct a direct second-person address using the other speaker's own first name or an explicit directional nickname from that speaker's public profile. Corrections use the player's first name, retain the draft and citation, and follow the usual recheck and protected-span rules. The check skips shared names, extra speakers and indications of imitation, reporting or remote speech. It is a narrow English-language check. It does not change existing messages.
 
 A literal placement can support an item move when the unique item and actual container are both named. A statement about fit or an unnamed compartment alone is insufficient. Keep uncertain transfers in Review.
+
+## Rewrite reply
+
+The rewrite prompt includes the active reply as required quoted material and removes the last exchange from the conversational history. The original player message appears in its normal position. Current state overrides old wording. The request uses the existing narrator and review settings. Output stays buffered while the old text remains active. The engine preserves the simulation by saving text alone. Prose can still contain mistakes and can be undone.

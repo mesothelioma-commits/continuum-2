@@ -337,6 +337,7 @@ export function createStoryClient(storyId: string, accountId: string) {
             const what: string | undefined = stopping === d.attemptId ? 'Stopped. Nothing was saved.' : d.message;
             if (state.pending?.attemptId === d.attemptId) set({ pending: null });
             if (sent?.commandId === d.commandId) { giveBack(sent!, what ?? INTERRUPTED, false, d.reason); if (d.reason !== 'withheld') void lookAt(d.commandId); }
+            if (!d.playerText && !d.head) { set({ notice: what ?? 'The original reply is unchanged.' }); return; }
             if (!d.head) return;
             // Another reply that did not come: the story is back on the branch it was asked from.
             const mine = other === d.commandId;
@@ -553,6 +554,7 @@ export function createStoryClient(storyId: string, accountId: string) {
         packDraft(text:string) { this.setDraft([state.draft,text].filter(Boolean).join(' ')); },
         modules(action: 'install' | 'update' | 'disable' | 'rollback', modules: Array<{ id: string; version?: string }> = []) { return change('/modules', { action, modules }); },
         /** Another reply to the turn this reply answers, on a branch of its own. The first one keeps all that followed it. */
+        async rewrite(reply:string) { await change('/lines/'+reply+'/rewrite',{}); },
         async again(reply: string) { const id = crypto.randomUUID(); other = id; if (await change(`/lines/${reply}/again`, {}, { commandId: id }) === null && other === id) other = null; },
         /** Stop the reply being written. What there is of it is then offered. */
         async stop() {
