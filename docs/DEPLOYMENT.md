@@ -41,7 +41,7 @@ A normal install needs no media or transport service. [Optional integration sett
 
 ## Android web app
 
-Serve the production build at the root of the configured HTTPS origin. Keep the manifest, icons and service worker accessible before sign-in. Forward /manifest.webmanifest, /continuum-192.png, /continuum-512.png, /continuum-maskable.png and /sw.js to the application without rewriting them to the sign-in page. Allow same-origin manifests and workers if the proxy adds a content security policy. Avoid pinning the worker or HTML in a proxy cache.
+Serve the production build at the root of the configured HTTPS origin. Keep the manifest, icons and service worker accessible before sign-in. Forward /manifest.webmanifest, /continuum-192.png, /continuum-512.png, /continuum-maskable.png and /sw.js to the application without rewriting them to the sign-in page. Allow same-origin manifests and workers if the proxy adds a content security policy. Avoid pinning the worker or HTML in a proxy cache. Forward /favicon.ico, /favicon.svg, /favicon-32.png, /apple-touch-icon.png and all /continuum*.svg variants as public files. Keep unversioned artwork revalidatable and clear any old icon entries from proxy caches when replacing the artwork. The web build generates Brotli and gzip variants next to the SVGs. Deploy the entire dist directory. An installed shortcut may retain the old image until the launcher refreshes or the shortcut is reinstalled.
 
 The worker requests pages from the network and only supplies a static reconnect page on network failure. API and health traffic bypass it. It writes nothing to Cache Storage. Normal server responses, session checks and existing device-local draft storage remain in effect.
 

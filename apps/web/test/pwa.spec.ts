@@ -51,3 +51,38 @@ test('Home offers the browser prompt once and hides installation after acceptanc
     await expect(page.locator('body')).toHaveAttribute('data-prompted','yes');
     await expect(page.getByText('Install Continuum',{exact:true})).toHaveCount(0);
 });
+
+test('Brand artwork fits the sign-in, Home and both rail widths',async({page},info)=>{
+    const art=(selector:string)=>page.locator(selector).evaluate(el=>getComputedStyle(el,'::before').backgroundImage);
+    await page.emulateMedia({colorScheme:'light'});
+    await page.setViewportSize({width:320,height:568});
+    await page.goto('/');
+    await expect.poll(()=>art('.welcome')).toContain('/continuum-horizontal-light.svg');
+    await expect(page.locator('link[rel=apple-touch-icon]')).toHaveAttribute('href','/apple-touch-icon.png');
+    await expect(page.locator('link[rel=icon]')).toHaveCount(2);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
+    await page.screenshot({path:info.outputPath('cover.png')});
+    await page.setViewportSize({width:1360,height:900});
+    await page.emulateMedia({colorScheme:'dark'});
+    await expect.poll(()=>art('.welcome')).toContain('/continuum-stacked.svg');
+    await page.locator('.welcome').screenshot({path:info.outputPath('welcome.png')});
+    await kitchen(page,'Identity',[],'BrandReader');
+    const home=page.getByRole('button',{name:'Continuum',exact:true});
+    await expect(home).toBeVisible();
+    await expect.poll(()=>art('.rail .logo')).toContain('/continuum-horizontal.svg');
+    expect((await home.boundingBox())?.height).toBe(52);
+    await home.screenshot({path:info.outputPath('wide.png')});
+    await page.getByRole('button',{name:'Narrow menu'}).click();
+    await expect.poll(()=>art('.rail .logo')).toContain('/continuum.svg');
+    await home.screenshot({path:info.outputPath('mini.png')});
+    await home.click();
+    await expect(page.getByRole('link',{name:'Continuum',exact:true})).toBeVisible();
+    await expect.poll(()=>art('.home-link')).toContain('/continuum-horizontal.svg');
+    for(const src of ['/favicon.svg','/favicon.ico','/favicon-32.png','/apple-touch-icon.png']){
+        const res=await page.request.get(src);
+        expect(res.headers()['content-type']).toContain('image/');
+    }
+    const compressed=await page.request.get('/continuum-horizontal.svg',{headers:{'Accept-Encoding':'gzip'}});
+    expect(compressed.headers()['content-encoding']).toBe('gzip');
+    expect(await compressed.text()).toContain('<svg');
+});

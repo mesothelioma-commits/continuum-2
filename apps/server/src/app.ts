@@ -587,7 +587,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
     });
 
     if (deps.webRoot && existsSync(deps.webRoot)) {
-        void app.register(fastifyStatic, { root: deps.webRoot, prefix: '/', wildcard: false, index: ['index.html'] });
+        void app.register(fastifyStatic, { root: deps.webRoot, prefix: '/', wildcard: false, preCompressed: true, index: ['index.html'] });
     }
     app.setNotFoundHandler((req, reply) => {
         // Routes of the web app fall back to its page; unknown API and health paths get the error body.

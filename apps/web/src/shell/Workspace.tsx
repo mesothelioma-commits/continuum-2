@@ -263,7 +263,7 @@ export function Workspace({ client, account, name, onGo, onSignOut }: { client: 
     return (
         <div className={['app', prefs.mini && 'mini', prefs.left && 'left', typing && 'typing', prefs.hideNav && 'hide-nav'].filter(Boolean).join(' ')}>
             <nav className="rail" aria-label="Story and tools" inert={over}>
-                <button type="button" className="go logo" onClick={onHome}><Icon name="logo" /><span>Continuum</span></button>
+                <button type="button" className="go logo" onClick={onHome}><span className="sr-only">Continuum</span></button>
                 {find}
                 <button type="button" className="go" onClick={onHome}><Icon name="home" /><span>Home</span></button>
                 <button type="button" className="go" aria-current="page" onClick={story}><Icon name="story" /><span>Story</span></button>

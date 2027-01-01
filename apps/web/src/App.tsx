@@ -115,7 +115,7 @@ export function App() {
 function Look({ account }: { account: string }) { usePrefs(account); return null; }
 const Bar = ({ me: { name, admin }, onGo, onSignOut }: { me: Me; onGo: (path: string) => void; onSignOut: () => void }) => (
     <header className="bar">
-        <a className="home-link" href="/" onClick={e => { e.preventDefault(); onGo('/'); }}>Continuum</a>
+        <a className="home-link" href="/" onClick={e => { e.preventDefault(); onGo('/'); }}><span className="sr-only">Continuum</span></a>
         <a href="/parties" onClick={e => { e.preventDefault(); onGo('/parties'); }}>Parties</a>
         <a href="/library" onClick={e => { e.preventDefault(); onGo('/library'); }}>Library</a>
         {admin && <a href="/admin" onClick={e => { e.preventDefault(); onGo('/admin'); }}>Administration</a>}
@@ -148,7 +148,7 @@ function SignIn({ onIn, why }: { onIn: (m: Me) => void; why: string | null }) {
     }
     return (
         <main className="page">
-            <h1>Sign in to Continuum</h1>
+            <h1 className="welcome">Sign in<span className="sr-only"> to Continuum</span></h1>
             {why && <p>{why}</p>}
             <form onSubmit={submit} className="stack">
                 <label htmlFor="name">Name</label>
