@@ -94,3 +94,7 @@ Campaign guidance emphasizes holder and location continuity, elapsed activity, p
 Use effective scene history for prompt freshness, preserve the timing of interruptions, and isolate disputed memory evidence. See [continuity recovery](../handoffs/2026-12-31-continuity-recovery.md).
 
 A held duration alone no longer suppresses confirmed dialogue carry. If the turn already recorded time, inspect a held estimate as a routine entry and preview any independent adjustment separately. Paused clocks and disputed actual movements remain protected.
+
+### Dialogue quality
+
+The existing reviewer may return an optional wording array alongside claims. Each entry uses a short exact quote and an issue code (selection, imagery, voice, payoff or meaning). Invalid advice is ignored. These signals and the local repetition and spacing checks cover speech and narration. They produce up to three non-actionable diagnostics per reviewed reply. They never authorize an edit or trigger a model call. The narrator receives general guidance and, when space allows, feedback on recurring spoken endings. See [verification and limitations](../handoffs/2026-12-31-wording.md).

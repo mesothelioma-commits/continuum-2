@@ -7,7 +7,7 @@ import type { ChatMessage, ContextEntry, Manifest, PromptSection, Scene } from '
 import { estimateTokens } from '../gateway/signals.ts';
 import { contextPatterns } from './patterns.ts';
 import { coveredHistory } from './history.ts';
-import { rhythm } from './prose.ts';
+import { repeatedCadence, rhythm } from './prose.ts';
 import { timeClaim } from './timing.ts';
 import { recall } from '../memory/recall.ts';
 import type { RecordStore } from '../memory/records.ts';
@@ -159,7 +159,13 @@ export function composeNarration(scene: Scene, store: RecordStore, reading: Read
         const voice = scene.state.world['voice'] as {voices?:Record<string,{phrases?:string[];ticsOk?:string[]}>} | undefined;
         const protectedText = [...shown.filter(l=>l.role==='player').slice(-2).map(l=>l.text),
             ...Object.values(scene.frame.names), ...Object.values(voice?.voices ?? {}).flatMap(v=>[...v.phrases ?? [],...v.ticsOk ?? []])];
-        const hint = contextPatterns(shown.filter(l=>l.role==='reply').map(l=>l.text),scene.player,protectedText);
+        const history=shown.filter(l=>l.role==='reply').map(l=>l.text);
+        if(repeatedCadence(history,scene.player)){
+            const cue='\nSpoken endings keep the same shape. Vary the comic setup and payoff or let the answer stand without a punchline. Preserve signature speech.';
+            const size=estimateTokens(cue);
+            if(used+size<=prompt){rules+=cue;used+=size;}
+        }
+        const hint = contextPatterns(history,scene.player,protectedText);
         const cost = estimateTokens(hint);
         if (hint && used+cost<=prompt) { rules+=hint; used+=cost; }
     }

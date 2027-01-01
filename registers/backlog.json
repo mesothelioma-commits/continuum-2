@@ -773,6 +773,7 @@
           "accept": "active instructions and newest player action survive trimming",
           "status": "verified-offline",
           "evidence": [
+            "handoffs/2026-12-31-wording.md",
             "handoffs/2026-12-31-continuity-recovery.md",
               "evidence/audit-2026-12-30/qualification.md",
             "evidence/audit-2026-12-30/follow-up.md",
@@ -790,6 +791,7 @@
           "accept": "interrupted or stale proposals cannot replace accepted actions",
           "status": "verified-offline",
           "evidence": [
+            "handoffs/2026-12-31-wording.md",
             "handoffs/2026-12-31-continuity-recovery.md",
               "evidence/audit-2026-12-30/qualification.md",
             "evidence/audit-2026-12-30/follow-up.md",

@@ -309,3 +309,12 @@ test('P15.2 LLM-307 a preset or a dialogue example with the same ending cannot r
     assert.equal(newestStands(c.messages.slice(0,-1),player),false);
     assert.equal(newestStands([{ role:'user',content:tail }],player),false);
 });
+
+test('recurring spoken endings inform the next narrator without copying a catchphrase into its rules',()=>{
+    const lines=['"I call it a garden of regret."','"I call it a temple of bread."','"I call it a palace of doubt."'];
+    const scene=sceneOf(household(),'I wait.',{lines:lines.map(t=>['reply',t] as const)});
+    const c=compose({...scene,settings:{...scene.settings,edit:true}});
+    assert.ok(c.ok);
+    assert.match(c.messages[0]!.content,/Spoken endings keep the same shape/);
+    assert.doesNotMatch(c.messages[0]!.content,/palace of doubt/);
+});

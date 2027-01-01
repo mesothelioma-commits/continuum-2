@@ -10,14 +10,14 @@ import { buildRecords, type RecordStore } from '../memory/records.ts';
 import { dueWork, runBackground } from './background.ts';
 import { actorView, composeNarration } from './context.ts';
 import { CHARACTER, EDIT, EXTRACT, EXTRACT_CAP, INTENT, REVIEW, applyEdits, type CharacterNote, type Extracted, type Reviewed } from './core.ts';
-import { copyWarnings, periodMismatch } from './prose.ts';
+import { copyWarnings, echoes, periodMismatch } from './prose.ts';
 import { identity, notShown, heldFinding, evidenceOf, secretsTold, timeEdits } from './evidence.ts';
 import { expandAct, trackerPacks } from './packs.ts';
 import { operationGuide } from './guide.ts';
 import { mustAsk, needsModel, readMessage, type Known } from './intent.ts';
 import { activityTime } from './activities.ts';
 import { countdowns, elapsedAction, timeClaim } from './timing.ts';
-import { outsideSpeech, placesOf } from './text.ts';
+import { placesOf } from './text.ts';
 import { isolatedWord, ticsIn } from './prose.ts';
 import { runRole, type DirectorDeps, type Meta, type Outcome } from './run.ts';
 
@@ -450,8 +450,23 @@ export function director(d: DirectorDeps): Director {
         // Check speech and narration together. Never rewrite a suspected language switch.
         const stray = scene.settings.review && isolatedWord(text, scene);
         if (stray) findings.push({ kind: 'suggestion', quote: stray, why: 'Possible language switch. Check whether this word belongs in the surrounding sentence.', ops: [], cites: [] });
-        if (scene.settings.review) for (const quote of copyWarnings(outsideSpeech(text)))
-            findings.push({kind:'suggestion',quote,why:'Possible spacing or agreement error in narration.',ops:[],cites:[]});
+        if(scene.settings.review){
+            const protectedText=[scene.player, ...Object.values(scene.frame.names),
+                ...Object.values(voice?.voices??{}).flatMap(v=>[...v.phrases??[],...v.ticsOk??[]])];
+            const local=(quote:string,why:string):Finding=>({kind:'suggestion',quote,why,ops:[],cites:[]});
+            const checks=[
+                ...echoes(text).map(q=>local(q,'Possible accidental repetition or broken compound.')),
+                ...(seen?.value.wording??[]),
+                ...copyWarnings(text).map(q=>local(q,'Possible spacing or agreement error.')),
+            ];
+            let count=0;
+            for(const f of checks){
+                if(!text.includes(f.quote)||protectedText.some(t=>t.includes(f.quote)))continue;
+                if(findings.some(x=>x.quote && (x.quote.includes(f.quote)||f.quote.includes(x.quote))))continue;
+                findings.push(f);
+                if(++count===3)break;
+            }
+        }
         const period = scene.settings.review && !scene.deferTracking && !read?.value.candidates.some(c=>c.op.kind.startsWith('clock.')) && periodMismatch(text,scene.frame.now);
         if (period) findings.push({kind:'suggestion',quote:period,why:'Time of day may conflict with the current clock.',ops:[],cites:[]});
         // What rests on words in dispute waits with them.

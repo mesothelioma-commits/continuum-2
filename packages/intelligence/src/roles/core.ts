@@ -20,7 +20,7 @@ const JSON_ONLY = 'Answer with one JSON object and nothing else.';
 const Str = (n: number) => z.string().max(n);
 
 // ---- Narrative Director ----
-const CLEAR_PROSE = 'Before returning prose, picture the action. Check that each modifier makes sense for what it describes. If a coined compound or metaphor obscures the action, state it plainly. Leave out unrelated callbacks to nearby objects. Keep deliberate wordplay and character voice.';
+const CLEAR_PROSE = 'Read speech aloud in character before answering. Fix doubled words, broken compounds and contextually meaningless lines. Check that each verb fits its object and each modifier makes sense. If a coined compound or metaphor obscures the action, state it plainly. Drop strained jokes and recycled punchlines even with different wording. Keep deliberate wordplay and character voice.';
 export const clockInstruction = (now:string) => `Story clock at the start of this turn: ${now.slice(0,16).replace('T',' ')}. Current clock, watch and phone readings must agree with it plus elapsed time. For a scheduled event subtract the current story time from its start, including in dialogue. Never invent a countdown. When a completed activity takes whole minutes, show that passage in the narration at the point it ends, for example "Three minutes later, the doors open." Keep estimates and deadlines distinct. Do not add time for brief gestures or each line of dialogue.`;
 export function narratorRules(s: AiSettings, player: string | null, now?: string): string {
     return [
@@ -208,13 +208,37 @@ export const EXTRACT: Role<ExtractInput, z.infer<typeof ExtractAnswer>, Extracte
 
 // ---- Continuity Reviewer ----
 export type ReviewInput = Readonly<{ reply: string; player: string; evidence: readonly Evidence[]; frame: SceneFrame; room: number }>;
+// A separate, bounded advisory channel. Do not let malformed style advice
+// invalidate factual claims, create edits, or expose the model's explanations.
+const reasons = {
+    selection: 'Check whether the verb fits what it acts on.',
+    imagery: 'Check whether the comparison makes sense in this scene.',
+    voice: 'Check whether this sounds natural for the speaker.',
+    payoff: 'Check whether the joke repeats a familiar setup or feels forced.',
+    meaning: 'Check whether the wording conveys the intended meaning.',
+} as const;
+const Advice=z.object({quote:z.string().trim().min(3).max(140),issue:z.enum(['selection','imagery','voice','payoff','meaning'])});
+function advice(raw:unknown, reply:string):Finding[] {
+    const findings:Finding[]=[];
+    if(!Array.isArray(raw))return findings;
+    for(const entry of raw.slice(0,3)){
+        const parsed=Advice.safeParse(entry);
+        if(!parsed.success)continue;
+        const {quote,issue}=parsed.data;
+        if(!reply.includes(quote)||placesOf(reply,quote).length!==1||findings.some(f=>f.quote===quote))continue;
+        findings.push({kind:'suggestion',quote,why:reasons[issue],ops:[],cites:[]});
+    }
+    return findings;
+}
+const wordingInstruction='\nAfter factual claims, check spoken lines and narration in context. Only for clear slips, add optional "wording":[{"quote":"short exact unique span","issue":"selection"}] (max 3). Use selection for an implausible verb and object, imagery for a strained metaphor, voice for unnatural speech, payoff for forced or formulaic humor, meaning for grammatical nonsense. Respect intentional humor, dialect and figurative speech. Never treat style as a contradiction or supply a rewrite.';
 const ReviewAnswer = z.object({
+    wording: z.unknown().optional(),
     claims: z.array(z.object({
         quote: Str(2000), verdict: z.enum(['consistent', 'unknown', 'contradicted']), cite: Str(300).nullish(), why: Str(500).default(''), replace: Str(2000).nullish(),
         serious: z.boolean().default(false),
     })).max(60),
 });
-export type Reviewed = Readonly<{ protectedSpans?: readonly {start:number;end:number}[]; edits: readonly Edit[]; findings: readonly Finding[] }>;
+export type Reviewed = Readonly<{ wording?: readonly Finding[]; protectedSpans?: readonly {start:number;end:number}[]; edits: readonly Edit[]; findings: readonly Finding[] }>;
 /** Most edits one pass may make: past this the reply is not flawed, it is another reply. */
 export const MAX_EDITS = 4;
 export const REVIEW: Role<ReviewInput, z.infer<typeof ReviewAnswer>, Reviewed> = {
@@ -230,7 +254,8 @@ export const REVIEW: Role<ReviewInput, z.infer<typeof ReviewAnswer>, Reviewed> =
             role: 'system', content: `Check a story reply against what is true. ${RULE}\n${JSON_ONLY}\n`
                 + '{"claims":[{"quote":"exact words of the reply","verdict":"consistent|unknown|contradicted","cite":"id of the fact","why":"...","replace":"the same words made right","serious":false}]}\n'
                 + 'Check the entire reply in one pass and list all distinct contradictions together. Omit consistent or unknown claims. The facts are as they were when the reply began: what the reply itself changes, in order (time passing, a door opened, a thing handed over), is not a contradiction. A character may lie, guess, joke, remember an earlier time or be wrong in speech; that is not one either. What the facts do not mention is unknown, not wrong. A wearing list identifies garments, not every fold, sleeve or fastening. Do not rewrite a compatible description to repeat outfit details. Never add a layer or change a fastening without explicit evidence. Check piercing locations separately. A bare waist cannot expose a piercing covered by underwear. Never move a piercing or its jewelry to another site.\n'
-                + 'contradicted needs the id of the one fact that shows it. replace: as few words as possible, with nothing the fact does not say; never delete a line. serious: true if it breaks a limit, an answer to a proposal, who knows a secret, or something that cannot be undone.',
+                + 'contradicted needs the id of the one fact that shows it. replace: as few words as possible, with nothing the fact does not say; never delete a line. serious: true if it breaks a limit, an answer to a proposal, who knows a secret, or something that cannot be undone.'
+                + (left >= estimateTokens(wordingInstruction) ? wordingInstruction : ''),
         }, { role: 'user', content: `${material('facts', facts.map(e => `[${e.id}] ${e.text}`).join('\n'))}\n${material('message', tail(i.player, 1500))}\n${material('reply', reply)}` }];
     },
     answer: ReviewAnswer,
@@ -254,7 +279,7 @@ export const REVIEW: Role<ReviewInput, z.infer<typeof ReviewAnswer>, Reviewed> =
             edits.push({ start: at[0]!.start, end: at[0]!.end, before: i.reply.slice(at[0]!.start, at[0]!.end), after: c.replace!, cite: e.id });
         }
         const protectedSpans = a.claims.filter(c => c.verdict !== 'contradicted').flatMap(c => placesOf(i.reply,c.quote));
-        return { value: { edits, findings, protectedSpans }, dropped };
+        return { value: { edits, findings, protectedSpans, wording:advice(a.wording,i.reply) }, dropped };
     },
     fallback: () => ({ edits: [], findings: [] }),
 };

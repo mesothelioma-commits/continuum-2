@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {rhythm,reportedOnly,copyWarnings,periodMismatch} from '../src/roles/prose.ts';
+import {echoes,repeatedCadence,rhythm,reportedOnly,copyWarnings,periodMismatch} from '../src/roles/prose.ts';
 
 test('rolling rhythm detects repeated forms without reproducing private prose',()=>{
     const lines=['Mira laughs like a bell.','Mira grins like the moon.','Mira snorts like an otter.'];
@@ -53,4 +53,19 @@ test('varied nouns in the same frame and procedural jokes are measured across re
     assert.doesNotMatch(guidance,/lemon|kettle/);
     assert.ok(reportedOnly('two bikes','"We bought two bikes yesterday."'));
     assert.ok(!reportedOnly('two bikes','"We bought two bikes yesterday." They wheel two bikes outside.'));
+});
+
+test('detects repeated groups and compounds in dialogue without joining speaker boundaries',()=>{
+    assert.deepEqual(echoes('"A river rivers-wide path."'),['river rivers-wide']);
+    assert.deepEqual(echoes('A silver silver bell.'),['silver silver']);
+    assert.deepEqual(echoes('He moved through the arch through the arch.'),['through the arch through the arch']);
+    assert.deepEqual(echoes('"Wait, wait!" "Look!"\n"Look!" Ha ha. A sun-lit garden.'),[]);
+});
+
+test('speech cadence counts replies rather than multiplying examples from one reply',()=>{
+    const lines=['"I call it a garden of regret."','"I call it a temple of bread."','"I call it a palace of doubt."'];
+    assert.equal(repeatedCadence(lines,''),true);
+    assert.equal(repeatedCadence([lines.join(' ')],''),false);
+    assert.equal(repeatedCadence(lines,lines[0]!),false);
+    assert.doesNotMatch(rhythm(lines,''),/palace|temple|garden/);
 });

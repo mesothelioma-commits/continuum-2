@@ -173,6 +173,61 @@ export function reportedOnly(quote:string, source:string): boolean {
     });
 }
 
+// Surface errors are advisory. Match within an utterance, never across
+// punctuation, a speaker boundary, or a line break. Preserve original offsets.
+export function echoes(text:string):string[] {
+    const words=[...text.matchAll(/\p{L}[\p{L}\p{M}]*(?:['\u2019-][\p{L}\p{M}]+)*/gu)];
+    const hits:string[]=[];
+    const norm=(s:string)=>plain(s).toLowerCase();
+    const adjacent=(i:number)=>/^[ \t]+$/.test(text.slice(words[i-1]!.index+words[i-1]![0].length,words[i]!.index));
+    for(let i=1;i<words.length && hits.length<3;i++){
+        if(!adjacent(i))continue;
+        const left=norm(words[i-1]![0]), right=norm(words[i]![0]);
+        const stem=right.split('-')[0]!;
+        const compound=stem!==right && left.length>=3 && (left===stem || left+'s'===stem || stem+'s'===left);
+        // A doubled short word can be a hesitation. Longer exact repeats
+        // and repeated groups are worth a look, never automatic deletion.
+        let width=compound || (left===right && left.length>=3 && /\p{Ll}/u.test(words[i]![0])) ? 1 : 0;
+        for(let n=2;n<=4 && n<=i && i+n<=words.length;n++){
+            const a=words[i-n]!.index, b=words[i]!.index;
+            const end=words[i+n-1]!;
+            if(!/^[\p{L}\p{M}'\u2019 \t-]+$/u.test(text.slice(a,end.index+end[0].length)))continue;
+            if(norm(text.slice(a,b).trim())===norm(text.slice(b,end.index+end[0].length)))width=n;
+        }
+        if(width){
+            const end=words[i+width-1]!, quote=text.slice(words[i-width]!.index,end.index+end[0].length);
+            if(quote.length<=140 && !hits.includes(quote))hits.push(quote);
+            i+=width-1;
+        }
+    }
+    return hits;
+}
+
+// Compare the shape of spoken endings, including a comma or dash introducing
+// a punchline. Mask content words. Never turn dialogue into instructions.
+export function repeatedCadence(history:readonly string[],player:string) {
+    function forms(text:string){
+        const found=new Set<string>();
+        for(const m of plain(text).matchAll(/"([^"\n]+)"/g)){
+            const ending=m[1]!.trim().split(/[.!?]+/).filter(x=>x.trim()).at(-1);
+            if(!ending)continue;
+            const tokens=ending.toLowerCase().match(/\p{L}+(?:'\p{L}+)?|[,;:\-]/gu)?.slice(-10)??[];
+            if(tokens.length<5)continue;
+            const frame=tokens.map(w=>contentWords(w).length?'_':w);
+            if(frame.filter(w=>w==='_').length>=2 && frame.filter(w=>w!=='_').length>=3)
+                found.add(frame.join(' '));
+        }
+        return found;
+    }
+    const counts=new Map<string,number>(),requested=forms('"'+player.replace(/"/g,'')+'"');
+    for(const text of history.slice(-8))for(const key of forms(text)){
+        const n=(counts.get(key)??0)+1;
+        if(n>=3&&!requested.has(key))return true;
+        counts.set(key,n);
+    }
+    return false;
+}
+
 export function copyWarnings(text:string) {
     const hits = text.match(/\b[a-z]{3,}[*_]+,[A-Za-z]+|\b[a-z]{3,},[a-z]{2,}\b|\b[A-Za-z]{3,}[.!?][A-Z][a-z]+\b|\b[A-Za-z]+,[A-Z][a-z]+|\b[a-z]+[.!?] (?:she|he|they|it|that|we|you)\b|\byou (?:wanders|says|goes|thinks|walks)\b|\b(?:a|the)(?:fraction|instant|moment|second|minute)\b/gu) ?? [];
     return [...new Set(hits)].slice(0,3);
