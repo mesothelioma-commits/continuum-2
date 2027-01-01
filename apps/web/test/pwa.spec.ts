@@ -1,4 +1,5 @@
 import { test, expect, devices } from '@playwright/test';
+import { createHash } from 'node:crypto';
 import { kitchen } from './play.ts';
 
 test.use({ ...devices['Pixel 7'] });
@@ -12,8 +13,23 @@ test('Android sees a standalone app with real icons, and offline launch exposes 
     expect(response.headers()['content-type']).toContain('manifest+json');
     const manifest=await response.json();
     expect(manifest).toMatchObject({name:'Continuum',id:'/',start_url:'/',scope:'/',display:'standalone'});
-    expect(manifest.icons.map((i:{purpose:string})=>i.purpose)).toContain('maskable');
+    // New installs must bypass the old URLs, which can still be in the phone's cache.
+    // An older manifest should keep working until the browser picks up the update.
+    for (const [name, sizes, purpose] of [
+        ['continuum-192','192x192','any'],
+        ['continuum-512','512x512','any'],
+        ['continuum-maskable','512x512','maskable'],
+    ] as const) {
+        const original=await page.request.get('/'+name+'.png');
+        expect(original.headers()['content-type']).toContain('image/png');
+        const bytes=await original.body();
+        const digest=createHash('sha256').update(bytes).digest('hex').slice(0,12);
+        const src=`/${name}.${digest}.png`;
+        expect(manifest.icons).toContainEqual({src,sizes,purpose,type:'image/png'});
+        expect(await (await page.request.get(src)).body()).toEqual(bytes);
+    }
     for (const icon of manifest.icons) {
+        expect(icon.src).toMatch(/^\/[\w-]+\.[0-9a-f]{12}\.png$/);
         const size=await page.evaluate(async (src:string)=>{
             const image=new Image(); image.src=src; await image.decode();
             return image.naturalWidth+'x'+image.naturalHeight;
@@ -23,6 +39,8 @@ test('Android sees a standalone app with real icons, and offline launch exposes 
     await page.evaluate(async()=>{await navigator.serviceWorker.ready;});
     await expect.poll(()=>page.evaluate(()=>!!navigator.serviceWorker.controller)).toBe(true);
     const session=await context.newCDPSession(page);
+    const installed=await session.send('Page.getAppManifest');
+    expect(JSON.parse(installed.data ?? '{}')).toEqual(manifest);
     const {installabilityErrors}=await session.send('Page.getInstallabilityErrors');
     expect(installabilityErrors).toEqual([]);
     await context.setOffline(true);
