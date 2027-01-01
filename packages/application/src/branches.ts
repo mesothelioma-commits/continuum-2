@@ -14,6 +14,16 @@ import { stateAt } from './state.ts';
 
 type Turn = Extract<EventBody, { type: 'turn.committed' }>;
 const turnOf = (e: HistoryEvent | null): (HistoryEvent & { body: Turn }) | null => (e?.body.type === 'turn.committed' ? e as HistoryEvent & { body: Turn } : null);
+/** A mapped choice may have been narrated in chat or inserted verbatim.
+ * Inspect the original revision even after the displayed text was edited. */
+export function fixedCampaignReply(p:Ports,story:string,branch:string,run:ReturnType<Ports['library']['instance']>,seq:number,id:string) {
+    if(!run)return false;
+    if(seq<=run.boundary)return true;
+    if(!run.script.narrative.length || !p.history.mapped(story, 'cn2.campaign.choice',id))return false;
+    const turn=turnOf(p.history.eventAt(branch,seq));
+    return !turn || turn.body.reply.occurrence!==id || p.history.revision(turn.body.reply.revision)?.source!=='generated';
+}
+
 /** Made for a reply that never came: nothing is on it and nobody is shown it. */
 const isEmpty = (b: BranchRecord) => b.again && b.head === b.forkSeq;
 const cut = (s: string) => { const t = s.replace(/\s+/g, ' ').trim(); return t.length > 140 ? `${t.slice(0, 139)}…` : t; };
@@ -130,6 +140,8 @@ export function anotherReply(ctx: Context, p: Ports, storyId: string, occurrence
         if (!fresh) return staleOf(current);
     }
     const turn = p.history.events(from.id).map(turnOf).find(t => t?.body.reply.occurrence === occurrence);
+    if(turn && fixedCampaignReply(p,storyId,from.id,p.library.instance(storyId),turn.seq,occurrence))
+        return {kind:'refused',reason:'This line was supplied by the campaign.'};
     const said = turn && stateAt(p, from.id).lines.find(l => l.occurrence === turn.body.player.occurrence);
     if (!turn || !said) return known ? { kind: 'refused', reason: 'That turn is not in the story any more.' } : { kind: 'not-found' };
     const r = p.history.forkCommand({ storyId, sourceId: from.id, expectedHead: seq, atSeq: turn.seq - 1, newId: p.ids.next(), now: ctx.now.toISOString(), command, makeCurrent: true, again: true });

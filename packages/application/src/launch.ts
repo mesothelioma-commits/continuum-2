@@ -427,6 +427,15 @@ export async function campaignChat(p:Ports,scene:Scene,director:Director,signal:
         return b.id===branchId && b.head===head;
     };
     if(!allowed() || /^(?:ooc\b|\/|\(\()/iu.test(player.trim())) return null;
+    // Another reply starts immediately before the original turn. Reuse its
+    // resolved path for unchanged input, never its events or later changes.
+    const branch=p.history.branch(branchId);
+    const source=branch?.again && branch.parentId && branch.forkSeq===head
+        ? p.history.eventAt(branch.parentId,head+1)?.body : null;
+    const prior=source?.type==='turn.committed' && p.history.revision(source.player.revision)?.text===player
+        ? p.history.mapped(storyId,STEP,source.reply.occurrence) : null;
+    const [,last,...earlier]=prior?.split('/')??[];
+    const replayPath=last ? [...earlier,last].map(Number) : [];
     // A thought is not a command. Preserve the decision point even if intent extraction
     // selects a verb from inside the hypothetical. A later explicit action still gets read.
     const utterance=actionText(player).replaceAll('’',"'");
@@ -439,15 +448,19 @@ export async function campaignChat(p:Ports,scene:Scene,director:Director,signal:
     }
     const targets:number[]=[], outcomes:string[]=[], operations:unknown[]=[];
     let rest=player, projected=scene, changes:TurnExtras={}, clarify=false;
-    while(rest.trim()) {
+    while(rest.trim() || targets.length<replayPath.length) {
         if(!current() || !allowed() || signal.aborted) return 'blocked';
         const menu=chapter(p,storyId,branchId,projected.state,targets);
         if(!menu?.choices?.length) break;
         const labels=menu.choices.map(c=>c.label), normalized=labels.map(actionText);
         const text=actionText(rest);
-        if(!text) break;
+        if(!text && !replayPath.length) break;
         let index=normalized.indexOf(text), suffix='';
-        if(index<0) {
+        if(replayPath.length){
+            const matches=menu.choices.filter(c=>raceDestination(c)===replayPath[targets.length]);
+            if(matches.length!==1)return 'blocked';
+            index=menu.choices.indexOf(matches[0]!);
+        } else if(index<0) {
             const proposed=await director.campaignIntent?.({...projected,player:rest},labels,signal);
             if(proposed==='limit') return 'limit';
             if(!proposed) break;
@@ -479,6 +492,7 @@ export async function campaignChat(p:Ports,scene:Scene,director:Director,signal:
             {state:{...scene.state,world:plan.world},talk:scene.lines,events:scene.events});
         rest=suffix;
     }
+    if(replayPath.length && targets.length!==replayPath.length)return 'blocked';
     if(!outcomes.length && !clarify) return null;
     if(!current() || !allowed() || signal.aborted) return 'blocked';
     const guidance=[

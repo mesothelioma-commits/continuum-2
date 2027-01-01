@@ -17,7 +17,7 @@ export type * from './ports.ts';
 export { branchRevisions, headOf, headText, parseHead, type ChangeResult, type Publish, type WireProblem } from './change.ts';
 import { afterWork, bind, branchRevisions, commitChange, fixed, headOf, headText, parseHead, planAtHead, refusedBy, staleOf, type ChangeResult, type Publish, type WireProblem } from './change.ts';
 export * from './branches.ts';
-import { alternates, lastChange } from './branches.ts';
+import { alternates, lastChange, fixedCampaignReply } from './branches.ts';
 export { readPerson, readThing, readThings } from './things.ts';
 import { actOnThing } from './things.ts';
 export { PRACTICE, isPractice, practiceWriter } from './practice.ts';
@@ -136,7 +136,7 @@ function shown(p: Ports, b: BranchRecord, lines: State['lines'], start: number, 
     const branchId = b.id, others = alternates(p, b.storyId, b), counts = branchRevisions(p.history.events(branchId));
     const part = dialogue(p, start === 0 && end === lines.length ? lines : lines.slice(start, end));
     const run=p.library.instance(b.storyId);
-    return part.map(l => ({ ...(run && l.role==='reply' && (l.seq<=run.boundary || (run.script.narrative.length && p.history.mapped(b.storyId,'cn2.campaign.choice',l.occurrence))) ? {campaignLine:true} : {}), id: l.occurrence, role: l.role, text: l.text, seq: l.seq, revision: l.revision, revisions: counts.get(l.occurrence)?.length ?? 1, ...(others.has(l.occurrence) ? { alternates: others.get(l.occurrence)! } : {}) }));
+    return part.map(l => ({ ...(l.role==='reply' && fixedCampaignReply(p,b.storyId,b.id,run,l.seq,l.occurrence) ? {campaignLine:true} : {}), id: l.occurrence, role: l.role, text: l.text, seq: l.seq, revision: l.revision, revisions: counts.get(l.occurrence)?.length ?? 1, ...(others.has(l.occurrence) ? { alternates: others.get(l.occurrence)! } : {}) }));
 }
 export type LineWindow = Readonly<{ lines?: number | undefined; from?: string | undefined; around?: string | undefined }>;
 /** Where a window starts and ends. A line that is not on the branch (taken out, or another branch's) gives the newest. */

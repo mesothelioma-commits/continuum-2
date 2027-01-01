@@ -69,3 +69,7 @@ An edition with an interview offers **Play Preset**, **Customize** and **My Setu
 Campaign choices with operations are planned once. The writer gets the start time and the already projected final world, including any remaining travel. The reviewer checks the endpoint. A clear early arrival or out-of-range device reading can trigger one fresh draft. An unresolved contradiction with the active route stops the step before commit. A successful trace includes actual committed minutes. These actions never run a second extraction over the planned operations.
 
 Write nicknames directionally in the public character profile. For example, use ‘Sam calls Robin "Roo" affectionately.’ Keep the speaker and the person named explicit. Install a new edition to change the default for future stories. Existing stories retain their own profiles.
+
+## Another reply
+
+The opening and verbatim scripted choice results stay fixed. A generated reply to a campaign action offers **Another reply**, including after reload. With unchanged input, the alternate uses the recorded path and revalidates the choices from the pre-turn state. Ambiguous or unavailable choices stop the attempt. The original branch keeps its own reply, effects and any later corrections. Use the reply arrows to return to it. **Undo the last change** reverses a manual change on the current branch.

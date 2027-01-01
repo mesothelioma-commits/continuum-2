@@ -1,3 +1,5 @@
+import {createHash} from 'node:crypto';
+import {readFileSync} from 'node:fs';
 import { test,expect } from '@playwright/test';
 import { join } from 'node:path';
 test('Start Campaign through Studio, Home and Library with independent instances',async({page})=>{
@@ -78,4 +80,38 @@ test('Studio builds, approves and begins an open-ended edition without a scene g
     await page.getByRole('dialog').getByRole('button',{name:'Start Campaign'}).click();
     await expect(page.getByText('A foghorn sounds.',{exact:true})).toHaveCount(1);
     await expect(button('Another reply')).toHaveCount(0);
+});
+
+test('phone regenerates a narrated campaign choice while keeping the opening fixed',async({page})=>{
+    await page.setViewportSize({width:390,height:844});
+    await page.goto('/');
+    await page.getByLabel('Name').fill('AlternateTester');
+    await page.getByLabel('Password').fill('AlternateTester long password');
+    const button=(name:string)=>page.getByRole('button',{name,exact:true});
+    await button('Sign in').click();
+    await page.getByRole('link',{name:'Library',exact:true}).click();
+    await page.getByRole('link',{name:'Campaign Studio'}).click();
+    await button('Install campaign').click();
+    const {payload}=JSON.parse(readFileSync(join(import.meta.dirname,'../../../fixtures/clock-shop.campaign.json'),'utf8'));
+    payload.narrative=[
+        {title:'Shop',text:'The workshop.',choices:[{label:'Wind the clock',target:1,operations:[{kind:'clock.advance',payload:{minutes:3}}]}]},
+        {title:'Ready',text:'The gears engage.',choices:[]},
+    ];
+    const ordered=JSON.stringify(payload,(_,v)=>v && typeof v==='object' && !Array.isArray(v)
+        ? Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])) : v);
+    const checksum=createHash('sha256').update(ordered).digest('hex');
+    await page.getByLabel('Campaign file',{exact:true}).setInputFiles({name:'trial.json',mimeType:'application/json',
+        buffer:Buffer.from(JSON.stringify({payload,checksum}))});
+    await button('Validate campaign').click();
+    await button('Approve and install').click();
+    await page.getByRole('region',{name:'Campaigns'}).getByRole('button',{name:'Start Campaign',exact:true}).first().click();
+    await page.getByRole('dialog').getByRole('button',{name:'Start Campaign'}).click();
+    await expect(page.getByLabel('Your turn')).toBeVisible();
+    await expect(button('Another reply')).toHaveCount(0);
+    await page.getByLabel('Your turn').fill('Wind the clock');
+    await button('Send').click();
+    await expect(button('Another reply')).toBeVisible({timeout:15000});
+    await page.reload();
+    await button('Another reply').click();
+    await expect(page.getByRole('group',{name:'Reply 2 of 2'})).toBeVisible({timeout:15000});
 });

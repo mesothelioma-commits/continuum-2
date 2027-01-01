@@ -1,4 +1,5 @@
 import {test} from 'node:test';
+import {anotherReply} from '@cn2/application';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { openStore,portsOf } from '@cn2/persistence';
@@ -250,6 +251,9 @@ test('campaign choices commit with their effects, count distinct sources and sel
         assert.equal(move(bad).kind,'refused');
         assert.equal(move(good).kind,'committed');
         assert.equal(move(good).kind,'committed');
+        const scripted=view().messages.at(-1)!;
+        assert.equal(scripted.campaignLine,true);
+        assert.equal(anotherReply(e.ctx(),e.p,s,scripted.id,{commandId:id(),expectedHead:view().head},e.publish).kind,'refused');
         assert.equal((e.state(s).world['clock'] as {minute:number}).minute,7);
         assert.deepEqual(campaignMenu(e.p,s).choices,['Compare']);
         assert.ok(!JSON.stringify(view()).includes('Deferred conclusion'));
@@ -364,6 +368,20 @@ test('a compound message rechecks availability and retains both grants on one ge
         assert.match(prose,/drawer closes/);
         assert.doesNotMatch(prose,/Not reached yet|clock.advance/);
         assert.equal(view().messages.at(-1)?.text,'A clock strikes.');
+        const original=view().messages.at(-1)!, branch=view().branch.id;
+        assert.ok(!original.campaignLine);
+        const calls=e.models.count('intent'), commandId=id();
+        const fork=anotherReply(e.ctx(),e.p,story,original.id,{commandId,expectedHead:view().head},e.publish);
+        assert.ok(fork.kind==='ready');
+        const sent=sendTurn(e.ctx(),e.p,story,{commandId,expectedHead:fork.expectedHead,text:fork.text});
+        assert.ok(sent.kind==='accepted');
+        assert.equal(await runAttempt(e.p,e.writer,story,sent.attemptId,fork.text,e.publish(),new AbortController().signal),'committed');
+        assert.notEqual(view().branch.id,branch);
+        assert.equal(e.models.count('intent'),calls);
+        assert.equal(minute(),start+7);
+        assert.equal((stateAt(e.p,branch).world['clock'] as {minute:number}).minute,start+7);
+        assert.deepEqual(campaignMenu(e.p,story).choices,['Compare']);
+        assert.ok(view().messages.at(-1)?.alternates);
         assert.equal(e.models.count('extract'),0);
     } finally {e.store.close();}
 });
