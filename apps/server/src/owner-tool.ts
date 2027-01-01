@@ -14,12 +14,13 @@ const clock = z.string().regex(/^\d{4}-\d\d-\d\dT\d\d:\d\d$/);
 // authoring controls outside this surface. Normal operation schemas still apply.
 const repairOp=z.strictObject({
     kind:z.enum(['clock.advance','place.move','scene.set','touch.end','posture.set',
-        'item.move','item.create','item.update','media.platformsOn','media.outletUpdate',
+        'item.move','item.create','item.update','item.remove','media.platformsOn','media.outletUpdate',
         'media.add','story.thread','memory.update','memory.add','substance.define','fluid.set']),
     schema:z.number().int().positive(),payload:z.record(z.string(),z.unknown())
 }).refine(o=>{
     const d=o.payload;
     if(o.kind==='clock.advance')return typeof d['minutes']==='number'&&d['minutes']>0&&d['minutes']<=60;
+    if(o.kind==='item.remove')return Id.safeParse(d['item']).success;
     if(o.kind==='media.add')return d['purpose']==='private';
     if(o.kind==='media.outletUpdate')return d['registered']===false && Object.keys(d).every(k=>['outlet','handle','registered'].includes(k));
     return true;

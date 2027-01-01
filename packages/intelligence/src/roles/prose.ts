@@ -12,6 +12,11 @@ export function isolatedWord(text: string, scene: Scene): string | null {
     // A token containing both scripts is still suspect inside dialogue, in either order.
     const fused = other.find(w => /\p{Script=Latin}\p{M}*\p{Script=Latin}/u.test(w));
     const word = fused ?? other[0]!;
+    // A standalone sign, label or quoted glyph is intentional until shown otherwise.
+    if(!fused && /^\p{Script=Han}$/u.test(word)){
+        const [before='',after='']=text.split(word);
+        if(!/^\s+[a-z]/.test(after)||/\b(?:reads?|says?|written|symbol|character|glyph|label)\s*$/i.test(before))return null;
+    }
     if (!fused && (other.length !== 1 || words.length < 3 || (!/^\p{Script=Han}$/u.test(word) && !/^[\p{Ll}\p{Lo}]\p{M}*\p{L}/u.test(word)))) return null;
     if (['"' + word + '"', '“' + word + '”', '‘' + word + '’', "'" + word + "'"].some(q => text.includes(q))) return null;
     const scripts = [
