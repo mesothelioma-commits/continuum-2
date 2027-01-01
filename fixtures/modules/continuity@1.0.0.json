@@ -1,0 +1,708 @@
+{
+  "module": "continuity",
+  "version": "1.0.0",
+  "bundle": [
+    {
+      "id": "actor",
+      "version": "1.0.0"
+    },
+    {
+      "id": "clock",
+      "version": "2.0.0"
+    },
+    {
+      "id": "continuity",
+      "version": "1.0.0"
+    },
+    {
+      "id": "item",
+      "version": "2.0.0"
+    },
+    {
+      "id": "meter",
+      "version": "1.0.0"
+    },
+    {
+      "id": "money",
+      "version": "1.0.0"
+    },
+    {
+      "id": "order",
+      "version": "1.1.0"
+    },
+    {
+      "id": "phone",
+      "version": "1.0.0"
+    },
+    {
+      "id": "place",
+      "version": "1.2.0"
+    },
+    {
+      "id": "travel",
+      "version": "1.1.0"
+    }
+  ],
+  "examples": [
+    {
+      "name": "an agreed call",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "clock.begin",
+          "schema": 1,
+          "payload": {
+            "at": "2026-01-01T09:00"
+          }
+        },
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        },
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Lee"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "continuity.call",
+          "schema": 1,
+          "payload": {
+            "from": "Lee",
+            "to": "Sam",
+            "stay": [
+              "Sam"
+            ],
+            "minutes": 10
+          }
+        },
+        {
+          "kind": "continuity.wait",
+          "schema": 1,
+          "payload": {}
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "continuity.call_set",
+            "data": {
+              "from": "continuity-2",
+              "to": "continuity-1",
+              "stay": [
+                "continuity-1"
+              ],
+              "at": "2026-01-01T09:10:00"
+            }
+          },
+          {
+            "type": "clock.advanced",
+            "data": {
+              "minutes": 10
+            }
+          },
+          {
+            "type": "meter.passed",
+            "data": {
+              "values": {},
+              "exact": {},
+              "offscreen": null
+            }
+          },
+          {
+            "type": "continuity.rang",
+            "data": {
+              "from": "continuity-2",
+              "to": "continuity-1",
+              "stay": [
+                "continuity-1"
+              ],
+              "at": "2026-01-01T09:10:00"
+            }
+          },
+          {
+            "type": "phone.call_set",
+            "data": {
+              "id": "continuity-3",
+              "from": {
+                "actor": "continuity-2"
+              },
+              "to": {
+                "actor": "continuity-1"
+              },
+              "at": "2026-01-01T09:10:00",
+              "status": "ringing",
+              "reached": true
+            }
+          }
+        ],
+        "affected": [
+          "continuity-1",
+          "continuity-2"
+        ],
+        "world": {
+          "actor": {
+            "actors": {
+              "continuity-1": {
+                "id": "continuity-1",
+                "name": "Sam"
+              },
+              "continuity-2": {
+                "id": "continuity-2",
+                "name": "Lee"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 10,
+            "paused": false
+          },
+          "continuity": {
+            "lastCall": {
+              "from": "continuity-2",
+              "to": "continuity-1",
+              "stay": [
+                "continuity-1"
+              ],
+              "at": "2026-01-01T09:10:00"
+            },
+            "call": null,
+            "plans": [],
+            "grants": [],
+            "deliveries": [],
+            "stock": [],
+            "recovery": null
+          },
+          "item": {
+            "items": {}
+          },
+          "meter": {
+            "defs": {},
+            "values": {},
+            "exact": {},
+            "upkeep": null,
+            "offscreen": null
+          },
+          "money": {
+            "accounts": {},
+            "debts": {},
+            "bills": {},
+            "splits": {},
+            "ledger": []
+          },
+          "order": {
+            "orders": {}
+          },
+          "phone": {
+            "calls": [
+              {
+                "id": "continuity-3",
+                "from": {
+                  "actor": "continuity-2"
+                },
+                "to": {
+                  "actor": "continuity-1"
+                },
+                "at": "2026-01-01T09:10:00",
+                "status": "ringing",
+                "reached": true
+              }
+            ],
+            "dark": [],
+            "off": []
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          },
+          "travel": {
+            "map": {
+              "coords": {}
+            },
+            "trips": [],
+            "lines": {},
+            "way": null
+          }
+        }
+      }
+    },
+    {
+      "name": "no agreed call",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "continuity.wait",
+          "schema": 1,
+          "payload": {}
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload"
+          }
+        ]
+      }
+    },
+    {
+      "name": "no manual trigger",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "continuity.ring",
+          "schema": 1,
+          "payload": {}
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "a later shift",
+      "role": "owner",
+      "setup": [
+        {
+          "kind": "clock.begin",
+          "schema": 1,
+          "payload": {
+            "at": "2026-01-01T09:00"
+          }
+        },
+        {
+          "kind": "actor.create",
+          "schema": 1,
+          "payload": {
+            "name": "Sam"
+          }
+        }
+      ],
+      "ops": [
+        {
+          "kind": "continuity.plan",
+          "schema": 1,
+          "payload": {
+            "who": "Sam",
+            "title": "Lunch",
+            "at": "2026-01-01T12:00:00"
+          }
+        },
+        {
+          "kind": "continuity.shift",
+          "schema": 1,
+          "payload": {
+            "who": "Sam",
+            "start": "2026-01-01T11:00:00",
+            "end": "2026-01-01T13:00:00"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "continuity.planned",
+            "data": {
+              "who": "continuity-1",
+              "title": "Lunch",
+              "at": "2026-01-01T12:00:00",
+              "review": false
+            }
+          },
+          {
+            "type": "continuity.planned",
+            "data": {
+              "who": "continuity-1",
+              "title": "Lunch",
+              "at": "2026-01-01T12:00:00",
+              "review": true
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {
+              "continuity-1": {
+                "id": "continuity-1",
+                "name": "Sam"
+              }
+            }
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "continuity": {
+            "lastCall": null,
+            "call": null,
+            "plans": [
+              {
+                "who": "continuity-1",
+                "title": "Lunch",
+                "at": "2026-01-01T12:00:00",
+                "review": true
+              }
+            ],
+            "grants": [],
+            "deliveries": [],
+            "stock": [],
+            "recovery": null
+          },
+          "item": {
+            "items": {}
+          },
+          "meter": {
+            "defs": {},
+            "values": {},
+            "exact": {},
+            "upkeep": null,
+            "offscreen": null
+          },
+          "money": {
+            "accounts": {},
+            "debts": {},
+            "bills": {},
+            "splits": {},
+            "ledger": []
+          },
+          "order": {
+            "orders": {}
+          },
+          "phone": {
+            "calls": [],
+            "dark": [],
+            "off": []
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          },
+          "travel": {
+            "map": {
+              "coords": {}
+            },
+            "trips": [],
+            "lines": {},
+            "way": null
+          }
+        }
+      }
+    },
+    {
+      "name": "one finite lot",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "continuity.stock",
+          "schema": 1,
+          "payload": {
+            "supplier": "Market",
+            "item": "Cable",
+            "units": 1,
+            "cents": 100,
+            "account": "Cash"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "continuity.stocked",
+            "data": {
+              "supplier": "Market",
+              "item": "Cable",
+              "units": 1,
+              "cents": 100,
+              "account": "Cash"
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "continuity": {
+            "lastCall": null,
+            "call": null,
+            "plans": [],
+            "grants": [],
+            "deliveries": [],
+            "stock": [
+              {
+                "supplier": "Market",
+                "item": "Cable",
+                "units": 1,
+                "cents": 100,
+                "account": "Cash"
+              }
+            ],
+            "recovery": null
+          },
+          "item": {
+            "items": {}
+          },
+          "meter": {
+            "defs": {},
+            "values": {},
+            "exact": {},
+            "upkeep": null,
+            "offscreen": null
+          },
+          "money": {
+            "accounts": {},
+            "debts": {},
+            "bills": {},
+            "splits": {},
+            "ledger": []
+          },
+          "order": {
+            "orders": {}
+          },
+          "phone": {
+            "calls": [],
+            "dark": [],
+            "off": []
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          },
+          "travel": {
+            "map": {
+              "coords": {}
+            },
+            "trips": [],
+            "lines": {},
+            "way": null
+          }
+        }
+      }
+    },
+    {
+      "name": "specific permission",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "continuity.allow",
+          "schema": 1,
+          "payload": {
+            "document": "Report",
+            "recipient": "Editor"
+          }
+        },
+        {
+          "kind": "continuity.release",
+          "schema": 1,
+          "payload": {
+            "document": "Report",
+            "recipient": "Editor"
+          }
+        }
+      ],
+      "expect": "ok",
+      "result": {
+        "ok": true,
+        "events": [
+          {
+            "type": "continuity.allowed",
+            "data": {
+              "document": "Report",
+              "recipient": "Editor"
+            }
+          },
+          {
+            "type": "continuity.released",
+            "data": {
+              "document": "Report",
+              "recipient": "Editor"
+            }
+          }
+        ],
+        "affected": [],
+        "world": {
+          "actor": {
+            "actors": {}
+          },
+          "clock": {
+            "start": "2026-01-01T09:00:00",
+            "minute": 0,
+            "paused": false
+          },
+          "continuity": {
+            "lastCall": null,
+            "call": null,
+            "plans": [],
+            "grants": [
+              {
+                "document": "Report",
+                "recipient": "Editor"
+              }
+            ],
+            "deliveries": [
+              {
+                "document": "Report",
+                "recipient": "Editor"
+              }
+            ],
+            "stock": [],
+            "recovery": null
+          },
+          "item": {
+            "items": {}
+          },
+          "meter": {
+            "defs": {},
+            "values": {},
+            "exact": {},
+            "upkeep": null,
+            "offscreen": null
+          },
+          "money": {
+            "accounts": {},
+            "debts": {},
+            "bills": {},
+            "splits": {},
+            "ledger": []
+          },
+          "order": {
+            "orders": {}
+          },
+          "phone": {
+            "calls": [],
+            "dark": [],
+            "off": []
+          },
+          "place": {
+            "places": {},
+            "at": {},
+            "doors": {},
+            "map": null
+          },
+          "travel": {
+            "map": {
+              "coords": {}
+            },
+            "trips": [],
+            "lines": {},
+            "way": null
+          }
+        }
+      }
+    },
+    {
+      "name": "no permission",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "continuity.release",
+          "schema": 1,
+          "payload": {
+            "document": "Report",
+            "recipient": "Editor"
+          }
+        }
+      ],
+      "expect": "refused",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "refused",
+            "index": 0,
+            "field": "payload.document"
+          }
+        ]
+      }
+    },
+    {
+      "name": "unknown recovery rule",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "continuity.limit",
+          "schema": 1,
+          "payload": {
+            "meter": "Missing"
+          }
+        }
+      ],
+      "expect": "not_found",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "not_found",
+            "index": 0,
+            "field": "payload.meter"
+          }
+        ]
+      }
+    },
+    {
+      "name": "internal guard",
+      "role": "owner",
+      "setup": [],
+      "ops": [
+        {
+          "kind": "continuity.block",
+          "schema": 1,
+          "payload": {}
+        }
+      ],
+      "expect": "forbidden",
+      "result": {
+        "ok": false,
+        "errors": [
+          {
+            "code": "forbidden",
+            "index": 0
+          }
+        ]
+      }
+    }
+  ]
+}

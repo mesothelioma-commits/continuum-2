@@ -43,6 +43,12 @@ type State = z.infer<typeof State>;
 type Ctx = PlanCtx<State>;
 const nowOf = (r: Reader) => r.select<string>('clock', 'at');
 const HAND = ['owner', 'player', 'system'] as const;
+
+const Dated = State.extend({ births: z.record(z.string(), z.iso.date()).optional() });
+type Dated = z.infer<typeof Dated>;
+function ageAt(date: string, at: string) {
+    return Number(at.slice(0,4)) - Number(date.slice(0,4)) - Number(at.slice(5,10) < date.slice(5));
+}
 const Switch = z.strictObject({ on: z.boolean().optional(), auto: z.boolean().optional() });
 const Who = z.strictObject({ who: Ref });
 const Words = z.union([z.string(), z.array(z.string())]);
@@ -236,4 +242,59 @@ export const profile: ModuleDef<State> = {
             { name: 'the player accepts it', setup: [...robin, op('profile.personaConfig', { on: true }), persona, op('profile.suggest', { who: 'Robin', change: 'trusts Sam now' })], ops: [op('profile.answer', { suggestion: 'ps1', answer: 'accept' })], expect: 'ok' as const },
         ];
     })(),
+};
+
+/** Known birthdays use the world's wall date. Undated ages retain manual behavior. */
+export const profile110: ModuleDef<Dated> = {
+    ...profile, version: '1.1.0', state: Dated,
+    commands: {
+        ...profile.commands,
+        'profile.birthday': {
+            summary: 'Set an adult birthday and derive age on the story clock. Null stops automatic aging.',
+            schema: 1, permissions: ['owner'], payload: z.strictObject({who: Ref, date: z.iso.date().nullable()}),
+            plan: (c: PlanCtx<Dated>, p: {who:string;date:string|null}) => {
+                const w=findPerson(c.read,p.who,'payload.who');
+                if ('refuse' in w) return w;
+                const age=p.date ? ageAt(p.date,nowOf(c.read)) : null;
+                if (age!==null && (age<18 || age>120)) return no('payload.date','Age must be between 18 and 120.');
+                return {events:[{type:'profile.birthSet',data:{who:w.id,date:p.date}}],
+                    proposals:age===null?[]:[op('profile.person',{who:w.id,age})]};
+            },
+        },
+    },
+    events: {
+        ...profile.events,
+        'profile.birthSet': {
+            summary:'An actor has a known birthday or returns to manual aging.',
+            data:z.strictObject({who:z.string(),date:z.iso.date().nullable()}),
+            reduce:(s,d:{who:string;date:string|null})=>{
+                const births={...s.births};
+                if (d.date) births[d.who]=d.date; else delete births[d.who];
+                return {...s,births};
+            }, affected:(d:{who:string})=>[d.who],
+        },
+    },
+    hooks:['clock.advanced','clock.set','clock.began'].map(on=>({
+        on, summary:'Reconcile ages with the local story date.',
+        react:({read}:{read:Reader})=>{
+            const s=read.select<Dated>('profile','state'), now=nowOf(read);
+            return Object.entries(s.births??{}).flatMap(([who,date])=>{
+                const age=ageAt(date,now);
+                return s.persons[who]?.age===age ? [] : [op('profile.person',{who,age})];
+            });
+        },
+    })),
+    migration:{
+        summary:'Existing ages stay manual. Clear known birthdays before downgrading.',
+        up:(prev:unknown)=>structuredClone(prev),
+        down:(current:unknown)=>{
+            const {births,...rest}=structuredClone(current as Dated);
+            if(Object.keys(births??{}).length) throw Error('Clear birthdays first.');
+            return rest;
+        },
+    },
+    examples:[...profile.examples,
+        {name:'midnight birthday',setup:[op('clock.begin',{at:'2026-04-04T23:59'}),op('actor.create',{name:'Robin'}),op('profile.birthday',{who:'Robin',date:'1990-04-05'})],ops:[op('clock.advance',{minutes:1})],expect:'ok'},
+        {name:'future birthday refused',setup:[op('actor.create',{name:'Robin'})],ops:[op('profile.birthday',{who:'Robin',date:'2999-04-05'})],expect:'refused'},
+    ],
 };

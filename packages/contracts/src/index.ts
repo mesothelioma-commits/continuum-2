@@ -508,7 +508,7 @@ export const PreviewReceipt = z.object({ words: ChangeWords, token: Id, head: He
 export type PreviewReceipt = z.infer<typeof PreviewReceipt>;
 export const ChangeModules = z.object({ ...change, action: z.enum(['install', 'update', 'disable', 'rollback']), modules: z.array(z.object({ id: z.string().min(1).max(40), version: z.string().max(20).optional() })).max(20).default([]) });
 export type ChangeModules = z.infer<typeof ChangeModules>;
-export const ChangePacks = z.strictObject({ ...change, lore:LoreLimits.optional(), packs: z.array(PackChoice).max(25) });
+export const ChangePacks = z.strictObject({ ...change, lore:LoreLimits.optional(), packs: z.array(PackChoice).max(34) });
 export const PackAction = z.strictObject({ ...change, action: z.string().max(80) });
 export const ModuleCatalog = z.object({
     packs: z.array(z.object({
@@ -832,6 +832,7 @@ const customField=z.strictObject({
     initial:answer,min:z.number().optional(),max:z.number().optional(),choices:z.array(campaignLabel).max(50).optional(),
 });
 const campaignRole = z.strictObject({
+    worldKey:Id.optional(),
     id:campaignKey, label:campaignLabel, playable:z.boolean(), editable:z.array(CastField).max(6).default([]),
     persona:z.boolean().default(false), portrait:campaignImage.optional(),
     playerOps:additions,otherOps:additions,fields:z.array(customField).max(250).optional(),
@@ -906,8 +907,23 @@ export const CampaignBody = z.strictObject({
     guidance:z.string().max(12000).default(''), preset:PresetValues.default({}),
     overrides:z.array(z.enum(['style','words','track','review','edit','background','maxAdvanceMinutes'])).max(7).default([]),
     actions:z.array(z.strictObject({label:campaignLabel,id:campaignKey,params:z.record(campaignKey,z.union([z.string().max(200),z.number()]))})).max(100).optional(),
+    lore:z.array(z.strictObject({terms:z.array(campaignLabel).min(1).max(30),text:z.string().min(1).max(1500)})).max(200).optional(),
+    substitutes:z.record(campaignKey,campaignLabel).optional(),
     narrative:z.array(z.strictObject({title:campaignLabel,text:z.string().min(1).max(5000),
-        choices:z.array(z.strictObject({label:campaignLabel,target:z.int().nonnegative()})).max(20)})).max(200).default([]),
+        grants:z.array(campaignKey).max(30).optional(),
+        choices:z.array(z.strictObject({label:campaignLabel,target:z.int().nonnegative(),
+            operations:z.array(campaignOp).max(50).optional(),
+            pendingOrder:campaignLabel.optional(),
+            callState:z.enum(['waiting','ringing','ended']).optional(),
+            race:z.strictObject({
+                vehicle:campaignLabel,driver:campaignLabel,course:campaignLabel,surface:campaignLabel,
+                tires:campaignLabel,condition:campaignLabel,opponent:campaignLabel,seed:z.int().nonnegative(),
+                decisions:z.array(campaignLabel).min(1).max(20),chance:z.int().min(0).max(100),
+                loss:z.int().nonnegative(),
+            }).optional(),
+            unless:z.array(campaignKey).max(50).optional(),
+            requires:z.array(z.strictObject({of:z.array(campaignKey).min(1).max(50),count:z.int().positive().max(50)})).max(20).optional(),
+        })).max(50)})).max(200).default([]),
 });
 export type CampaignBody=z.infer<typeof CampaignBody>;
 export const CampaignFile=z.strictObject({payload:CampaignBody,checksum:z.string().regex(/^[a-f0-9]{64}$/)});
@@ -934,7 +950,7 @@ export type CampaignResponse={error?:string;approval?:string;story?:string;summa
 export type CampaignInstance={id:string; version:number;legacy:boolean;test:boolean;authoring:boolean;timezone:string};
 
 export const CampaignMove=z.strictObject({...change,mode:z.enum(['choice','action']),index:z.int().min(0).max(100)});
-export type CampaignScript=Pick<CampaignBody,'actions'|'narrative'>;
+export type CampaignScript=Pick<CampaignBody,'actions'|'narrative'|'lore'> & {identities?:Record<string,string>; controlled?:string};
 
 export * from './diagnostics.ts';
 

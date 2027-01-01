@@ -2,15 +2,15 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { openStore,portsOf } from '@cn2/persistence';
-import { createStory,campaignMove,campaignShelf,campaignRequest,stateAt,viewStory,sendTurn,runAttempt,saveItem,exportStory,runCommand } from '@cn2/application';
+import { setCampaignLore,moduleCatalog,changePacks,createStory,campaignMenu,campaignMove,campaignShelf,campaignRequest,sceneAt,stateAt,viewStory,sendTurn,runAttempt,saveItem,exportStory,runCommand } from '@cn2/application';
 import { CampaignFile, PersonaBody } from '@cn2/contracts';
 import { ownerCommand } from '../src/owner-tool.ts';
 import { ALEX,setup,id,NOTHING,BLAIR,op } from './play.ts';
 
 const file=CampaignFile.parse(JSON.parse(readFileSync(new URL('../../../fixtures/clock-shop.campaign.json',import.meta.url),'utf8')));
 const b=file.payload;
-function fixture(){
-    const e=setup({narrate:{text:'A clock strikes.'},extract:NOTHING,review:{text:'{"claims":[]}'}});
+function fixture(intent?:{text:string|((req:{messages:readonly unknown[]})=>string)}){
+    const e=setup({...(intent?{intent}:{}),narrate:{text:'A clock strikes.'},extract:NOTHING,review:{text:'{"claims":[]}'}});
     const req=(x:unknown)=>campaignRequest(e.ctx(),e.p,x);
     const install={action:'install',file}, r=req(install);
     assert.ok(r.approval,r.error);
@@ -218,4 +218,200 @@ test('configured platform creates one unregistered outlet and respects disabled 
         const m=state.world['media'] as {outlets:Record<string,{name:string;registered:boolean}>};
         assert.deepEqual(Object.values(m.outlets).map(o=>[o.name,o.registered]),[['Gallery',false]]);
     } finally{e.store.close();}
+});
+
+test('campaign choices commit with their effects, count distinct sources and select only matching public lore',()=>{
+    const e=fixture();
+    try {
+        const requires=[{of:['a','a','b'],count:2}];
+        const update={action:'author',payload:{...b,version:2,lore:[
+            {terms:['rim'],text:'Rim reference'},{terms:['axle'],text:'Axle reference'},
+        ],narrative:[
+            {title:'Start',text:'Start',choices:[
+                {label:'Bad move',target:2,operations:[{kind:'clock.advance',payload:{minutes:0}}]},
+                {label:'Read',target:1,operations:[{kind:'clock.advance',payload:{minutes:7}}]},
+            ]},
+            {title:'First',text:'First record',grants:['a'],choices:[
+                {label:'Reveal',target:3,requires},{label:'Compare',target:2,unless:['b']},
+            ]},
+            {title:'Second',text:'Other record',grants:['b'],choices:[{label:'Reveal',target:3,requires}]},
+            {title:'Last',text:'Deferred conclusion',choices:[]},
+        ]}};
+        const pre=e.req(update);
+        assert.ok(pre.approval,pre.error);
+        assert.ok(e.req({...update,approve:pre.approval}).campaign);
+        const s=e.launch({version:2}), view=()=>viewStory(e.ctx(),e.p,s)!;
+        const command=(index:number)=>({mode:'choice' as const,index,commandId:id(),expectedHead:view().head});
+        const move=(c:ReturnType<typeof command>)=>campaignMove(e.ctx(),e.p,s,c,e.publish);
+        const bad=command(0), good=command(1);
+        assert.equal(move(bad).kind,'refused');
+        assert.equal(move(good).kind,'committed');
+        assert.equal(move(good).kind,'committed');
+        assert.equal((e.state(s).world['clock'] as {minute:number}).minute,7);
+        assert.deepEqual(campaignMenu(e.p,s).choices,['Compare']);
+        assert.ok(!JSON.stringify(view()).includes('Deferred conclusion'));
+        const branch=e.p.history.currentBranch(s);
+        const guidance=sceneAt(e.p,{storyId:s,branchId:branch.id,seq:branch.head,player:'Check the axle, then trim.',attemptId:null}).campaignGuidance!;
+        assert.match(guidance,/Axle reference/);
+        assert.doesNotMatch(guidance,/Rim reference|Deferred conclusion/);
+        assert.equal(move(command(0)).kind,'committed');
+        assert.deepEqual(campaignMenu(e.p,s).choices,['Reveal']);
+    } finally {e.store.close();}
+});
+
+test('owner chat advances an eligible campaign action once without leaking destinations or tracking it twice',async()=>{
+    const phrase='I leaf through the ledger.';
+    const e=fixture({text:JSON.stringify({action:1,certainty:'clear',quote:'leaf through the ledger'})});
+    try {
+        const update={action:'author',payload:{...b,version:2,narrative:[
+            {title:'Start',text:'Start',choices:[
+                {label:'I skip a minute.',target:1,operations:[{kind:'clock.advance',payload:{minutes:0}}]},
+                {label:'I read the book.',target:1,operations:[{kind:'clock.advance',payload:{minutes:7}}]},
+                {label:'Hidden choice',target:1,requires:[{of:['missing'],count:1}]},
+            ]},
+            {title:'Other',text:'Unseen receipt',choices:[{label:'I close it.',target:2}]},
+            {title:'Last',text:'Closed.',choices:[]},
+        ]}};
+        const pre=e.req(update);
+        assert.ok(pre.approval,pre.error);
+        assert.ok(e.req({...update,approve:pre.approval}).campaign);
+        const s=e.launch({version:2}), view=()=>viewStory(e.ctx(),e.p,s)!;
+        const input=(text:string)=>({text,expectedHead:view().head,commandId:id()});
+        const chat=async(q:ReturnType<typeof input>,writer=e.writer,signal=new AbortController().signal)=>{
+            const t=sendTurn(e.ctx(),e.p,s,q);
+            assert.equal(t.kind,'accepted');
+            if(t.kind!=='accepted')throw Error('turn rejected');
+            return runAttempt(e.p,writer,s,t.attemptId,q.text,e.publish(),signal);
+        };
+        const minute=()=>(e.state(s).world['clock'] as {minute:number}).minute;
+        const start=minute();
+        assert.equal(await chat(input('I skip a minute.')),'committed');
+        assert.match(JSON.stringify(e.models.calls.filter(c=>c.purpose==='narrate')),/natural in-scene question/);
+        const ac=new AbortController();ac.abort();
+        assert.equal(await chat(input(phrase),e.writer,ac.signal),'discarded');
+        const beforeThought=e.models.count('extract');
+        assert.equal(await chat(input("I wonder if I should leaf through the ledger. I haven’t decided yet.")),'committed');
+        assert.match(JSON.stringify(e.models.calls.filter(c=>c.purpose==='narrate').at(-1)),/private deliberation only/);
+        assert.equal(e.models.count('extract'),beforeThought);
+        assert.equal(minute(),start);
+        for(const line of ['Maybe I should leaf through the ledger.',"I don't leaf through the ledger.",'Could I leaf through the ledger?','I watch the window.']) {
+            await chat(input(line));
+            assert.equal(minute(),start);
+            assert.equal(campaignMenu(e.p,s).choices.length,2);
+        }
+        const q=input(phrase), narration=e.models.count('narrate');
+        assert.equal(await chat(q),'committed');
+        assert.equal(minute(),start+7);
+        assert.equal(e.models.count('narrate'),narration+1);
+        assert.match(JSON.stringify(view()),/I leaf through the ledger/);
+        assert.doesNotMatch(JSON.stringify(view()),/Unseen receipt/);
+        assert.equal(view().messages.at(-1)?.text,'A clock strikes.');
+        assert.match(JSON.stringify(e.models.calls.filter(c=>c.purpose==='narrate')),/Unseen receipt/);
+        assert.deepEqual(campaignMenu(e.p,s).choices,['I close it.']);
+        const duplicate=sendTurn(e.ctx(),e.p,s,q);
+        assert.ok(duplicate.kind==='accepted'&&duplicate.duplicate);
+        assert.equal(minute(),start+7);
+        const calls=e.models.calls.filter(c=>c.purpose==='intent');
+        assert.ok(calls.length);
+        assert.doesNotMatch(JSON.stringify(calls),/Hidden choice|Unseen receipt|clock.advance/);
+        assert.equal(await chat(input('*I close it.*')),'committed');
+        assert.deepEqual(campaignMenu(e.p,s).choices,[]);
+        assert.equal(minute(),start+7);
+    } finally {e.store.close();}
+});
+
+test('a compound message rechecks availability and retains both grants on one generated reply',async()=>{
+    const phrase='I wonder about the time, but I wind it, then I put it away.';
+    const e=fixture({text:req=>{
+        const first=JSON.stringify(req.messages).includes('Wind the clock');
+        return JSON.stringify({action:0,quote:first?'I wind it':'I put it away',more:first,certainty:'clear',mode:'does'});
+    }});
+    try {
+        const op=(minutes:number)=>({kind:'clock.advance',payload:{minutes}});
+        const update={action:'author',payload:{...b,version:2,narrative:[
+            {title:'Start',text:'Start',choices:[{label:'Wind the clock',target:1,operations:[op(3)]}]},
+            {title:'First',text:'The first spring catches.',grants:['spring'],choices:[{label:'Put it away',target:2,operations:[op(4)]}]},
+            {title:'Second',text:'The drawer closes.',grants:['drawer'],choices:[{label:'Compare',target:3,requires:[{of:['spring','drawer'],count:2}]}]},
+            {title:'Last',text:'Not reached yet.',choices:[]},
+        ]}};
+        const pre=e.req(update);
+        assert.ok(pre.approval,pre.error);
+        assert.ok(e.req({...update,approve:pre.approval}).campaign);
+        const story=e.launch({version:2}),view=()=>viewStory(e.ctx(),e.p,story)!;
+        const minute=()=>(e.state(story).world['clock'] as {minute:number}).minute;
+        const start=minute();
+        const chat=async(text:string,writer=e.writer)=>{
+            const t=sendTurn(e.ctx(),e.p,story,{text,expectedHead:view().head,commandId:id()});
+            if(t.kind!=='accepted')throw Error('not accepted');
+            return runAttempt(e.p,writer,story,t.attemptId,text,e.publish(),new AbortController().signal);
+        };
+        const blocked={...e.writer,turn:async()=>{throw Error('offline')}};
+        assert.equal(await chat(phrase,blocked),'discarded');
+        assert.equal(minute(),start);
+        assert.deepEqual(campaignMenu(e.p,story).choices,['Wind the clock']);
+        const count=view().messages.length;
+        assert.equal(await chat(phrase),'committed');
+        assert.equal(view().messages.length,count+2);
+        assert.equal(minute(),start+7);
+        assert.deepEqual(campaignMenu(e.p,story).choices,['Compare']);
+        const prose=JSON.stringify(e.models.calls.filter(c=>c.purpose==='narrate'));
+        assert.match(prose,/first spring catches/);
+        assert.match(prose,/drawer closes/);
+        assert.doesNotMatch(prose,/Not reached yet|clock.advance/);
+        assert.equal(view().messages.at(-1)?.text,'A clock strikes.');
+        assert.equal(e.models.count('extract'),0);
+    } finally {e.store.close();}
+});
+
+test('campaign intent retries a malformed answer once and keeps the original text span',async()=>{
+    let calls=0;
+    const e=fixture({text:()=>++calls===1?'{}':JSON.stringify({action:0,quote:"I'LL wind it.",certainty:'clear',mode:'does',more:false})});
+    try{
+        const s=e.launch(),b=e.p.history.currentBranch(s);
+        const scene=sceneAt(e.p,{storyId:s,branchId:b.id,seq:b.head,attemptId:null,player:'I’ll wind it.'});
+        assert.deepEqual(await e.writer.campaignIntent!(scene,['Wind the clock'],new AbortController().signal),
+            {index:0,quote:'I’ll wind it',more:false});
+        assert.equal(calls,2);
+    }finally{e.store.close();}
+});
+
+test('edition reference defaults merge with branch switches, respect owner scope and never change the save',async()=>{
+    const e=fixture();
+    try {
+        const s=e.launch(), view=()=>viewStory(e.ctx(),e.p,s)!;
+        const pins=moduleCatalog().packs.filter(x=>x.id.startsWith('lore-')&&!x.adult&&x.kind==='narration'&&x.version==='1.0.0')
+            .filter(x=>['vehicles','powertrain','aftermarket','workshop','dynamics','electronics','imaging','car-culture','weapons'].includes(x.id.slice(5)))
+            .map(({id,version})=>({id,version}));
+        assert.equal(pins.length,9);
+        const start=view().head, world=e.state(s).world;
+        const owner=e.ctx();
+        const enable=()=>setCampaignLore(owner,e.p,b.id,1,pins);
+        assert.throws(()=>setCampaignLore(e.ctx(BLAIR),e.p,b.id,1,pins));
+        assert.throws(()=>setCampaignLore(owner,e.p,b.id,1,[...pins,pins[0]!]));
+        assert.throws(()=>setCampaignLore(owner,e.p,b.id,1,[{id:'vices',version:'1.0.0'}]));
+        assert.throws(()=>setCampaignLore(owner,e.p,b.id,1,[{id:pins[0]!.id,version:'99.0.0'}]));
+        const rev=enable();
+        assert.equal(enable(),rev);
+        assert.equal(view().head,start);
+        assert.deepEqual(e.state(s).world,world);
+        assert.equal(view().modules.packs?.filter(c=>pins.some(x=>x.id===c.id)&&c.on).length,9);
+        const next=e.launch({key:id()});
+        assert.equal(viewStory(owner,e.p,next)!.modules.packs?.filter(c=>pins.some(x=>x.id===c.id)&&c.on).length,9);
+        assert.ok(!viewStory(owner,e.p,e.story)!.modules.packs?.some(c=>pins.some(x=>x.id===c.id)));
+        const phrase='I check the clutch and torque converter.';
+        const t=sendTurn(owner,e.p,s,{text:phrase,commandId:id(),expectedHead:view().head});
+        if(t.kind!=='accepted')throw Error('turn refused');
+        assert.equal(await runAttempt(e.p,e.writer,s,t.attemptId,phrase,e.publish(),new AbortController().signal),'committed');
+        const prose=JSON.stringify(e.models.calls.filter(x=>x.purpose==='narrate'));
+        assert.match(prose,/A fluid coupling with a stator/);
+        assert.doesNotMatch(prose,/protective inserts/);
+        const change=changePacks(owner,e.p,s,{commandId:id(),expectedHead:view().head,
+            packs:view().modules.packs!.map(x=>({...x,on:x.on&&x.id!=='lore-powertrain'}))},e.publish);
+        assert.equal(change.kind,'committed');
+        assert.equal(view().modules.packs!.find(x=>x.id==='lore-powertrain')?.on,false);
+        const branch=e.p.history.currentBranch(s);
+        const read=sceneAt(e.p,{storyId:s,branchId:branch.id,seq:branch.head,player:phrase,attemptId:null});
+        assert.equal(read.inheritedLore?.length,0);
+        assert.equal(viewStory(owner,e.p,next)!.modules.packs?.find(c=>c.id==='lore-powertrain')?.on,true);
+    } finally {e.store.close();}
 });

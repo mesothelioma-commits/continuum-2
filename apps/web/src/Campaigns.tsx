@@ -200,15 +200,25 @@ export function Campaigns({studio=false,saved}:{studio?:boolean;saved?:string}) 
 }
 
 export function InstanceTools({id,client,head}:{id:string;client:import('./protocol/story.ts').StoryClient;head:string}) {
-    const [menu,update]=useState<{choices:string[];actions:string[]}>({choices:[],actions:[]});
+    const [loaded,setLoaded]=useState('');
+    const [recall,showRecall]=useState(false);
+    const [notes,setNotes]=useState<{at:string;text:string}[]>([]);
+    useEffect(()=>{
+        let active=true;
+        setNotes([]);
+        if(recall)void call<{at:string;text:string}[]>('GET','/stories/'+id+'/private-recall',null)
+            .then(rows=>{if(active)setNotes(rows);},()=>{if(active)fail('Private recall unavailable.');});
+        return ()=>{active=false;};
+    },[id,head,recall]);
+    const [menu,update]=useState<{choices:string[];actions:string[];updates?:string[]}>({choices:[],actions:[]});
     const [run,set]=useState<CampaignInstance|null>(null),[issue,fail]=useState(''),[inspect,show]=useState(''),[b,select]=useState<Edition>();
     useEffect(()=>{
         let active=true;
-        void call<{run:CampaignInstance|null;choices:string[];actions:string[]}>('GET','/stories/'+id+'/campaign',null)
-            .then(r=>{if(active){set(r.run);if(r.run) update(r);}},()=>fail('Campaign status unavailable.'));
+        void call<{run:CampaignInstance|null;choices:string[];actions:string[];updates?:string[]}>('GET','/stories/'+id+'/campaign',null)
+            .then(r=>{if(active){set(r.run);if(r.run) update(r);setLoaded(id+head);}},()=>fail('Campaign status unavailable.'));
         return ()=>{active=false;};
     },[id,head]);
-    if(!run) return issue?<p>{issue}</p>:null;
+    if(!run || loaded!==id+head) return issue?<p>{issue}</p>:null;
     async function act(action:string) {
         try {
             if(action==='restart'){
@@ -227,8 +237,11 @@ export function InstanceTools({id,client,head}:{id:string;client:import('./proto
     return <section className="stack">
         <h3>{run.test?'Simulation playtest':'Campaign'} · v{run.version}</h3>
         <p>{run.timezone}</p>
-        {menu.choices.map((label,i)=><button key={'c'+i} onClick={()=>void client.campaignMove('choice',i)}>{label}</button>)}
-        {menu.actions.map((label,i)=><button key={'a'+i} onClick={()=>void client.campaignMove('action',i)}>{label}</button>)}
+        {menu.updates?.map((line,i)=><p key={i}>{line}</p>)}
+        <button onClick={()=>showRecall(!recall)}>{recall?'Close private recall':'Private world recall'}</button>
+        {recall && (notes.length?notes.map((n,i)=><p key={i}>{n.at} · {n.text}</p>):<p>No eligible records.</p>)}
+        {menu.choices.map((label,i)=><button key={'c'+i} onClick={()=>void client.campaignMove('choice',i,head)}>{label}</button>)}
+        {menu.actions.map((label,i)=><button key={'a'+i} onClick={()=>void client.campaignMove('action',i,head)}>{label}</button>)}
         <button onClick={()=>void act('restart')}>{run.test?'Restart playtest':'Start Again'}</button>
         {run.test && <>
             {run.authoring && <button onClick={()=>inspect?show(''):void act('inspect')}>{inspect?'Close inspection':'Inspect simulation'}</button>}

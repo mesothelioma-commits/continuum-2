@@ -1,0 +1,300 @@
+{
+  "id": "lore-electronics",
+  "title": "Lore: Computer hardware and electronics",
+  "kind": "narration",
+  "version": "1.0.0",
+  "describe": "PC and server components, storage, networks, embedded electronics, power and test equipment.",
+  "loreLimit": 3,
+  "loreNote": "Use only relevant details. Established campaign facts, modifications and individual knowledge take precedence. Never infer ownership, permission, exact specifications or successful work from a reference.",
+  "lore": [
+    {
+      "id": "electronics-1",
+      "title": "Processor fit",
+      "keys": [
+        "CPU socket",
+        "motherboard chipset",
+        "BIOS support"
+      ],
+      "text": "Socket, chipset, firmware and power delivery all affect compatibility. A physically fitting processor may require newer firmware before the board can initialize it."
+    },
+    {
+      "id": "electronics-2",
+      "title": "Compute",
+      "keys": [
+        "CPU core",
+        "thread count",
+        "cache latency",
+        "clock speed"
+      ],
+      "text": "A hardware thread shares some core resources. Clock frequency alone cannot compare architectures. Workload, cache behavior, power limits and sustained cooling affect throughput."
+    },
+    {
+      "id": "electronics-3",
+      "title": "Memory modules",
+      "keys": [
+        "DIMM",
+        "SO-DIMM",
+        "DDR4",
+        "DDR5",
+        "memory channel",
+        "computer RAM",
+        "RAM kit"
+      ],
+      "text": "Generation, form factor, controller support and slot population matter. Advertised transfers per second are not the same number as physical clock cycles."
+    },
+    {
+      "id": "electronics-4",
+      "title": "Memory profiles",
+      "keys": [
+        "XMP",
+        "EXPO profile",
+        "JEDEC",
+        "memory timing"
+      ],
+      "text": "Stored profiles specify a rate, voltage and timings. Stability depends on the CPU memory controller, board and module combination. Latency in cycles depends on clock period."
+    },
+    {
+      "id": "electronics-5",
+      "title": "Error correction",
+      "keys": [
+        "ECC memory",
+        "registered DIMM",
+        "RDIMM"
+      ],
+      "text": "Error correction and register buffering serve different purposes. Platform support matters end to end. On-die correction alone is distinct from system-visible ECC."
+    },
+    {
+      "id": "electronics-6",
+      "title": "Graphics",
+      "keys": [
+        "graphics card",
+        "GPU",
+        "VRAM",
+        "frame time"
+      ],
+      "text": "Video memory holds active graphics resources. Compute throughput, memory bandwidth, CPU work and transfers can each limit a frame. Frame-time spikes can disappear in an average."
+    },
+    {
+      "id": "electronics-7",
+      "title": "Expansion bus",
+      "keys": [
+        "PCIe",
+        "PCI Express",
+        "lane sharing",
+        "bifurcation"
+      ],
+      "text": "Slot length and electrical lane count can differ. Link speed negotiates between devices. Some boards share lanes between expansion slots and storage connectors."
+    },
+    {
+      "id": "electronics-8",
+      "title": "Solid-state storage",
+      "keys": [
+        "M.2",
+        "NVMe",
+        "SATA SSD",
+        "U.2",
+        "SSD"
+      ],
+      "text": "M.2 is a physical form factor. Modules may use SATA or PCIe. NVMe is a storage protocol. Keying, drive length and motherboard wiring all matter."
+    },
+    {
+      "id": "electronics-9",
+      "title": "Storage performance",
+      "keys": [
+        "SSD cache",
+        "NAND flash",
+        "write endurance",
+        "TBW"
+      ],
+      "text": "Short writes can fit a fast cache while sustained transfers slow after it fills. Endurance ratings describe cumulative writes under specified conditions."
+    },
+    {
+      "id": "electronics-10",
+      "title": "Disk health",
+      "keys": [
+        "SMART data",
+        "bad sector",
+        "disk health",
+        "drive failure"
+      ],
+      "text": "Media errors, interface errors and temperature history point to different issues. A passing summary does not guarantee future reliability. Track trends and backup status."
+    },
+    {
+      "id": "electronics-11",
+      "title": "Storage arrays",
+      "keys": [
+        "RAID",
+        "parity array",
+        "disk mirror",
+        "RAIDZ"
+      ],
+      "text": "Mirrors duplicate blocks and parity layouts reconstruct missing data within their tolerance. A rebuild stresses surviving devices. Redundancy cannot recover every deletion or corruption."
+    },
+    {
+      "id": "electronics-12",
+      "title": "Storage pools",
+      "keys": [
+        "ZFS",
+        "vdev",
+        "scrub task",
+        "resilver"
+      ],
+      "text": "A pool depends on its component virtual devices. A scrub checks stored data against checksums. Resilvering restores redundancy after device changes."
+    },
+    {
+      "id": "electronics-13",
+      "title": "Backup semantics",
+      "keys": [
+        "NAS",
+        "backup rotation",
+        "snapshot retention",
+        "restore test"
+      ],
+      "text": "Network storage is a location. A snapshot shares a failure domain with its source unless replicated elsewhere. An independent restore test establishes that a backup is usable."
+    },
+    {
+      "id": "electronics-14",
+      "title": "Power delivery",
+      "keys": [
+        "PSU",
+        "power supply wattage",
+        "modular cable",
+        "ATX power"
+      ],
+      "text": "Rated capacity, transient response and connector compatibility are distinct. Modular cables can differ at the supply end even when plugs fit. Use the correct manufacturer-approved cables."
+    },
+    {
+      "id": "electronics-15",
+      "title": "Backup power",
+      "keys": [
+        "UPS",
+        "uninterruptible power supply",
+        "battery runtime"
+      ],
+      "text": "VA and watt limits describe different loads. Runtime depends on battery condition and actual draw. A shutdown signal and remaining battery time are separate facts."
+    },
+    {
+      "id": "electronics-16",
+      "title": "Thermal management",
+      "keys": [
+        "thermal throttling",
+        "heat sink",
+        "AIO cooler",
+        "fan curve"
+      ],
+      "text": "A heatsink moves heat into airflow. Liquid loops add pump and radiator dependencies. Compare sustained temperature, fan speed and clock under the same load."
+    },
+    {
+      "id": "electronics-17",
+      "title": "Boot diagnostics",
+      "keys": [
+        "POST code",
+        "UEFI",
+        "boot loop",
+        "no display"
+      ],
+      "text": "Separate failure before hardware initialization from failure to find a boot device or load an operating system. Indicator codes are board-specific."
+    },
+    {
+      "id": "electronics-18",
+      "title": "External connections",
+      "keys": [
+        "USB-C",
+        "Thunderbolt",
+        "USB PD",
+        "DisplayPort Alt Mode",
+        "USB C"
+      ],
+      "text": "A connector shape does not guarantee video output, speed or charging capability. Port, cable and connected device must support the same feature."
+    },
+    {
+      "id": "electronics-19",
+      "title": "Network equipment",
+      "keys": [
+        "Ethernet switch",
+        "network router",
+        "access point",
+        "PoE switch"
+      ],
+      "text": "A switch forwards local frames, a router moves traffic between networks and an access point bridges wireless clients. One enclosure may provide all three."
+    },
+    {
+      "id": "electronics-20",
+      "title": "Network performance",
+      "keys": [
+        "link speed",
+        "throughput",
+        "latency",
+        "jitter",
+        "packet loss"
+      ],
+      "text": "Bandwidth is capacity, latency is delay and jitter is delay variation. Retries, protocol overhead and storage speed affect measured transfer rates."
+    },
+    {
+      "id": "electronics-21",
+      "title": "Displays",
+      "keys": [
+        "refresh rate",
+        "variable refresh",
+        "HDR monitor",
+        "color gamut"
+      ],
+      "text": "Refresh rate, pixel response time and input latency measure different stages. A wide gamut requires a managed color workflow to reproduce intended colors."
+    },
+    {
+      "id": "electronics-22",
+      "title": "Embedded control",
+      "keys": [
+        "microcontroller",
+        "single board computer",
+        "GPIO",
+        "development board"
+      ],
+      "text": "A microcontroller runs firmware close to peripherals. A single-board computer often runs an operating system. Pin function, input tolerance and available current are board-specific."
+    },
+    {
+      "id": "electronics-23",
+      "title": "Sensor interfaces",
+      "keys": [
+        "ADC",
+        "DAC",
+        "analog sensor",
+        "PWM signal"
+      ],
+      "text": "An ADC samples analog voltage into numbers. A DAC produces an analog output. Pulse-width modulation varies the fraction of time a digital signal stays active."
+    },
+    {
+      "id": "electronics-24",
+      "title": "Serial interfaces",
+      "keys": [
+        "I2C",
+        "SPI bus",
+        "UART",
+        "logic analyzer"
+      ],
+      "text": "I²C shares clock and addressed data lines. SPI commonly uses dedicated select lines. UART frames asynchronous data. A logic analyzer shows digital transitions rather than analog quality."
+    },
+    {
+      "id": "electronics-25",
+      "title": "Board components",
+      "keys": [
+        "MOSFET",
+        "capacitor",
+        "resistor",
+        "voltage regulator"
+      ],
+      "text": "A resistor limits current or sets a ratio. Capacitors store charge. A MOSFET can switch a load. A regulator maintains an output within rated input and load conditions."
+    },
+    {
+      "id": "electronics-26",
+      "title": "Bench inspection",
+      "keys": [
+        "solder joint",
+        "PCB trace",
+        "flux residue",
+        "ESD mat"
+      ],
+      "text": "A cracked joint can create an intermittent open. A bridge can join neighboring conductors. Residue alone does not establish a short. Preserve connector orientation and revision details."
+    }
+  ]
+}

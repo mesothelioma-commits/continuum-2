@@ -1,5 +1,14 @@
 import { z } from 'zod';
 import { canonical, InvalidEvent, MAX_OPS, plan, resolve, satisfies, type Bundle, type Catalog, type ModuleDef, type World } from '@cn2/core';
+import lore0 from './lore-aftermarket.json' with { type: 'json' };
+import lore1 from './lore-car-culture.json' with { type: 'json' };
+import lore2 from './lore-dynamics.json' with { type: 'json' };
+import lore3 from './lore-electronics.json' with { type: 'json' };
+import lore4 from './lore-imaging.json' with { type: 'json' };
+import lore5 from './lore-powertrain.json' with { type: 'json' };
+import lore6 from './lore-vehicles.json' with { type: 'json' };
+import lore7 from './lore-weapons.json' with { type: 'json' };
+import lore8 from './lore-workshop.json' with { type: 'json' };
 import original from './original.json' with { type: 'json' };
 import names from './names.json' with { type: 'json' };
 
@@ -16,7 +25,8 @@ export type Pack = {
     acts?:Guidance[]; positions?:Guidance[]; mods?:Guidance[];
     rules?:{id:string; when:Record<string,unknown>; note?:string; place?:string; words?:number; replaceIntimate?:boolean; avoid?:string[]; enabled?:boolean}[];
 };
-export const editions = original as unknown as Pack[];
+export const technicalEditions:Pack[] = [lore0,lore1,lore2,lore3,lore4,lore5,lore6,lore7,lore8];
+export const editions:Pack[] = [...original as unknown as Pack[], ...technicalEditions];
 const shelf = new Map(editions.map(p=>[p.id,p]));
 export type Choice = {id:string; version:string; on:boolean; options:Values};
 export const defaults = (p:Pack):Values => Object.fromEntries([

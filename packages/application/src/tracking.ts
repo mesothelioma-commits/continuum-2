@@ -11,7 +11,8 @@ import type { CommandKey, Commit, JobRecord, Ports } from './ports.ts';
 import { aiSettings, readKey, sceneAt } from './scene.ts';
 import { afterTurn, priorSpeech, stageTurn } from './stage.ts';
 import { stateAt } from './state.ts';
-import { TRIES, reviewsOf, sceneAfter, trackJob, workJobs, type TrackPayload } from './turns.ts';
+import { TRIES, trackJob, type TrackPayload } from './read-queue.ts';
+import { reviewsOf, sceneAfter, workJobs } from './turn-support.ts';
 import type { Handler } from './worker.ts';
 
 import { firstUnread, lineage, readTurns, toRead, type ReadTurn } from './read-queue.ts';

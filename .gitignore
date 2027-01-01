@@ -3,8 +3,17 @@ node_modules/
 *.sqlite
 *.sqlite-*
 scratch/
+private-campaigns/
 guard.local.json
 __pycache__/
 dist/
 test-results/
 playwright-report/
+
+# Keep local authoring, private exports and attachments outside the public tree.
+.codex-attachments/
+campaigns/
+*.private.json
+*.campaign.json
+*.story.json
+*.bundle.json

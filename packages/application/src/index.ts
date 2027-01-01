@@ -7,7 +7,9 @@ import {
     REDUCER_VERSION, type State, before as beforeEvent, canonical, effective, plan, replay, resolve, validate, InvalidEvent,
     type BundleAction, type BundleEntry, type Context, type EventBody, type HistoryEvent, type Operation, type Problem, type Role,
 } from '@cn2/core';
-import { sceneFrame, packSettings, activePacks, packAllows, packChoices, packBundle, packDefaults, editions, type PackChoice, CATALOG, MUG_TEMPLATE, memberView, worldView, type ThingAct } from '@cn2/modules';
+import { storyPackChoices } from './lore-defaults.ts';
+export { setCampaignLore } from './lore-defaults.ts';
+import { sceneFrame, packSettings, activePacks, packAllows, packBundle, packDefaults, editions, type PackChoice, CATALOG, MUG_TEMPLATE, memberView, worldView, type ThingAct } from '@cn2/modules';
 import type { CreateStory, LinesPage, Message, StorySummary, StoryView } from '@cn2/contracts';
 import type { AttemptStatus, BranchRecord, CommandKey, Commit, Derivation, InitialEvent, JobSpec, Ports, RevisionRecord, StoredEvent, TurnState } from './ports.ts';
 
@@ -188,7 +190,7 @@ export function viewStory(ctx: Context, p: Ports, storyId: string, w: LineWindow
         modules: {
             installed: state.bundle.map(e => ({ id: e.id, version: e.version })),
             dormant: Object.entries(state.dormant).map(([id, d]) => ({ id, version: d.version })).sort((x, y) => x.id.localeCompare(y.id)),
-            ...(story.role === 'owner' ? { packs: packChoices(state.bundle), lore:{loreTotal:packSettings(state.bundle).loreTotal,loreChars:packSettings(state.bundle).loreChars} } : {}),
+            ...(story.role === 'owner' ? { packs: storyPackChoices(p,storyId,state.bundle), lore:{loreTotal:packSettings(state.bundle).loreTotal,loreChars:packSettings(state.bundle).loreChars} } : {}),
             canRollBack: previousBundle(p, b.id) !== null,
         },
         practice: practiceOf(p, storyId, state.world, p.history.events(b.id)),
@@ -566,7 +568,7 @@ export function packAction(ctx: Context, p: Ports, storyId: string, c: {commandI
 
 export { activePacks, packAllows, packSettings, trackerNote } from '@cn2/modules';
 
-export { setupRequest, campaignMenu, campaignMove, campaignRequest, campaignShelf } from './launch.ts';
+export { privateRecall, setupRequest, campaignMenu, campaignMove, campaignRequest, campaignShelf } from './launch.ts';
 
 export { diagnostics } from './diagnostics.ts';
 

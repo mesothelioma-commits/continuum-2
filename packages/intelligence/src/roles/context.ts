@@ -115,9 +115,14 @@ export function composeNarration(scene: Scene, store: RecordStore, reading: Read
     for (const n of scene.notes) { if (n.kind !== 'summary' && n.kind !== 'campaign') continue; const g = groupFor(n.for, `note-${n.kind}`, here); const id = `note/${n.kind}/${n.ofSeq}`; if (g === null) entries.push({ id, section: 'notes', tokens: 0, status: 'withheld', why: 'nobody here knows it' }); else add(g, n.kind === 'summary' ? 'Earlier in the story (historical, including old countdowns and agreements. Use current state for what still applies)' : n.kind === 'campaign' ? 'Possible turns the story could take, if the moment suits; never forced' : 'Notes', id, n.text, n.kind === 'summary' ? 0.9 : 2.2, false); }
 
     // 5. What must be there.
-    const fixed = narratorRules({...scene.settings,words}, frame.player ? name(frame.player) : null);
+    // Keep the owner's full generation budget. Do not ask the writer to pad a pause
+    // to the usual scene minimum when the player is explicitly withholding a choice.
+    const fixed = narratorRules({...scene.settings,words:scene.deliberating ? [1,words[1]] : words}, frame.player ? name(frame.player) : null);
     let rules = clockInstruction(frame.now) +
         (scene.deferTracking ? ' Recent tracking is pending. Do not repeat recent actions or treat prior positions as settled.' : '') + (scene.settings.edit ? rhythm(scene.lines.filter(l=>l.role==='reply').slice(-16).map(l=>l.text),scene.player) : '');
+    if(scene.campaignGuidance || scene.resolvedCampaign) rules+='\nStay inside the scene. Respond to what just changed with concrete details the player can perceive, without repeating the previous description. Never describe a decision point, label a choice, address the reader as a player, announce a decision is pending, or end with a menu or a question from the narrator.';
+    if(scene.deliberating) rules+='\nThis turn is private deliberation only. Keep the present moment open. The contemplated act has NOT occurred. Do not choose either path, pass the opportunity, move the player, supply thoughts or dialogue, or let others hear the thought. Give just one short paragraph of sensory detail from the current position. No new actions, arrivals, departures, time jumps, or changes to the scene. End on something perceptible rather than an explanation of the hesitation. This overrides pacing and length preferences.';
+    else if(scene.resolvedCampaign || scene.campaignGuidance) rules+='\nRespect the exact endpoint of the newest player input. Describe immediate consequences and others’ reactions only. Leave all further voluntary player actions, movement, speech and internal reactions unwritten. A request to look or listen changes only what is noticed.';
     const head = (g: string) => estimateTokens(`## ${titles.get(g)}\n`) + 2;
     let used = estimateTokens(fixed+'\n'+rules) + estimateTokens(scene.player) + 40;
     const taken = new Set<Item>(), open = new Set<string>();

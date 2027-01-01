@@ -2,7 +2,7 @@
 // decided in the use cases; what belongs to another account is not there.
 import type { FastifyInstance, FastifyReply } from 'fastify';
 import { ChangeItem, Id, PreviewCard, SaveItem, UseCard } from '@cn2/contracts';
-import { setupRequest, campaignMenu, campaignRequest, campaignShelf, studioIndex, stageScenario, readEdition, packageEdition, listTemplates, readTemplate, saveTemplate, changeItem, deleteItem, previewCard, readCast, readLibrary, readVersions, saveItem, useCard, type ChangeResult, type ItemResult, type Publish, type WireProblem } from '@cn2/application';
+import { privateRecall, setupRequest, campaignMenu, campaignRequest, campaignShelf, studioIndex, stageScenario, readEdition, packageEdition, listTemplates, readTemplate, saveTemplate, changeItem, deleteItem, previewCard, readCast, readLibrary, readVersions, saveItem, useCard, type ChangeResult, type ItemResult, type Publish, type WireProblem } from '@cn2/application';
 import type { RouteKit } from './model-routes.ts';
 
 type Kit = Omit<RouteKit, 'admin'> & Readonly<{ models: import('@cn2/application').Models|undefined; publish: Publish; answer: (reply: FastifyReply, r: ChangeResult) => FastifyReply; refuse: (reply: FastifyReply, reason: string, problems?: WireProblem[]) => FastifyReply }>;
@@ -33,6 +33,12 @@ export function libraryRoutes(app: FastifyInstance, k: Kit): void {
     app.post('/api/v2/campaigns',{bodyLimit:16*1024*1024},async(req,reply)=>{
         const ctx=contextFor(req,reply);
         return ctx ? campaignRequest(ctx,p,req.body) : reply;
+    });
+    app.get<P>('/api/v2/stories/:id/private-recall',async(req,reply)=>{
+        const ctx=contextFor(req,reply);
+        if(!ctx)return reply;
+        reply.header('Cache-Control','private, no-store');
+        return privateRecall(p,ctx.accountId,req.params.id);
     });
     app.get<P>('/api/v2/stories/:id/campaign',async(req,reply)=>{
         const ctx=contextFor(req,reply);

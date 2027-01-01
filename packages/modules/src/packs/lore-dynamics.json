@@ -1,0 +1,247 @@
+{
+  "id": "lore-dynamics",
+  "title": "Lore: Driving technique and vehicle dynamics",
+  "kind": "narration",
+  "version": "1.0.0",
+  "describe": "Handling, tire behavior, driver feedback, road conditions and closed-course terminology.",
+  "loreLimit": 3,
+  "loreNote": "Use only relevant details. Established campaign facts, modifications and individual knowledge take precedence. Never infer ownership, permission, exact specifications or successful work from a reference.",
+  "lore": [
+    {
+      "id": "dynamics-1",
+      "title": "Grip budget",
+      "keys": [
+        "friction circle",
+        "traction circle",
+        "combined grip"
+      ],
+      "text": "A tire shares capacity between longitudinal and lateral force. Braking and cornering demands interact. The limit changes with load, temperature and surface."
+    },
+    {
+      "id": "dynamics-2",
+      "title": "Load transfer",
+      "keys": [
+        "weight transfer",
+        "load transfer",
+        "pitch and roll"
+      ],
+      "text": "Acceleration redistributes normal load across the tires. Body roll is visible motion related to that transfer. A flat-looking car still transfers load."
+    },
+    {
+      "id": "dynamics-3",
+      "title": "Slip angle",
+      "keys": [
+        "slip angle",
+        "tire slip",
+        "tyre slip"
+      ],
+      "text": "A loaded tire can travel in a direction slightly different from where it points. Lateral force builds with slip angle, reaches a peak and then falls or plateaus."
+    },
+    {
+      "id": "dynamics-4",
+      "title": "Longitudinal slip",
+      "keys": [
+        "slip ratio",
+        "wheelspin",
+        "wheel lock"
+      ],
+      "text": "Rolling speed and ground speed can differ under braking or acceleration. A spinning driven wheel and a locked braking wheel represent opposite extremes."
+    },
+    {
+      "id": "dynamics-5",
+      "title": "Front grip",
+      "keys": [
+        "understeer",
+        "pushes wide",
+        "front end wash"
+      ],
+      "text": "The car turns less than the driver requests. The front tires have less remaining lateral capacity relative to the rear. More steering angle may produce little extra response."
+    },
+    {
+      "id": "dynamics-6",
+      "title": "Rear grip",
+      "keys": [
+        "oversteer",
+        "rear steps out",
+        "rear end rotates"
+      ],
+      "text": "The car rotates more than requested as rear grip becomes limiting. Yaw rate, available space and surface conditions determine how severe it feels."
+    },
+    {
+      "id": "dynamics-7",
+      "title": "Transitions",
+      "keys": [
+        "lift-off oversteer",
+        "transient balance",
+        "pendulum effect"
+      ],
+      "text": "Abrupt changes of demand can shift load before the chassis settles. Balance during entry can differ sharply from steady cornering or exit."
+    },
+    {
+      "id": "dynamics-8",
+      "title": "Yaw response",
+      "keys": [
+        "yaw rate",
+        "body roll",
+        "pitch angle"
+      ],
+      "text": "Yaw is rotation around the vertical axis, roll around the longitudinal axis and pitch around the lateral axis. They can occur together without indicating the same loss of grip."
+    },
+    {
+      "id": "dynamics-9",
+      "title": "Corner phases",
+      "keys": [
+        "turn-in",
+        "apex",
+        "corner exit",
+        "racing line"
+      ],
+      "text": "Turn-in begins the steering phase. The apex is the closest approach to the inside edge. A connected sequence can change which part of a corner matters most."
+    },
+    {
+      "id": "dynamics-10",
+      "title": "Brake release",
+      "keys": [
+        "trail braking",
+        "threshold braking",
+        "brake modulation"
+      ],
+      "text": "Threshold describes operation near the braking grip limit. Trail braking describes overlapping declining brake pressure and corner entry. They describe different parts of a closed-course maneuver."
+    },
+    {
+      "id": "dynamics-11",
+      "title": "Shift coordination",
+      "keys": [
+        "heel and toe",
+        "heel-toe",
+        "rev matching",
+        "double clutching"
+      ],
+      "text": "Rev matching reduces engine-speed mismatch on a shift. Heel-and-toe combines throttle coordination with braking. Double clutching adds a separate neutral engagement."
+    },
+    {
+      "id": "dynamics-12",
+      "title": "Steering feel",
+      "keys": [
+        "steering feedback",
+        "self aligning torque",
+        "steering effort"
+      ],
+      "text": "Effort, feedback and steering ratio are separate qualities. Assistance can change wheel weight without adding front grip."
+    },
+    {
+      "id": "dynamics-13",
+      "title": "ABS",
+      "keys": [
+        "anti-lock brakes",
+        "ABS intervention",
+        "ABS pulsing"
+      ],
+      "text": "Anti-lock control modulates wheel braking during impending lock. Pulsation can be normal intervention. It cannot create tire adhesion on a slippery surface."
+    },
+    {
+      "id": "dynamics-14",
+      "title": "Electronic stability",
+      "keys": [
+        "stability control",
+        "traction control",
+        "ESC intervention"
+      ],
+      "text": "Traction control limits driven-wheel slip. Stability control compares intended direction with vehicle motion and may intervene at individual wheels."
+    },
+    {
+      "id": "dynamics-15",
+      "title": "Wet conditions",
+      "keys": [
+        "hydroplaning",
+        "aquaplaning",
+        "standing water"
+      ],
+      "text": "Water can separate tread from the surface and reduce steering and braking response. Tread depth, speed, drainage and water depth all affect onset."
+    },
+    {
+      "id": "dynamics-16",
+      "title": "Loose surfaces",
+      "keys": [
+        "gravel stage",
+        "loose gravel",
+        "washboard road"
+      ],
+      "text": "Loose material moves beneath the tire. A polished line, ruts and changing depth affect available grip between passes. Dust also changes sight distance."
+    },
+    {
+      "id": "dynamics-17",
+      "title": "Cold conditions",
+      "keys": [
+        "black ice",
+        "winter tires",
+        "summer tires",
+        "snow tires"
+      ],
+      "text": "Compound behavior changes with temperature. A winter tread and compound serve different conditions from a warm-weather performance tire. All-wheel drive cannot remove braking limits."
+    },
+    {
+      "id": "dynamics-18",
+      "title": "Temperature window",
+      "keys": [
+        "tire temperature",
+        "hot pressures",
+        "heat cycle",
+        "flat spot"
+      ],
+      "text": "Pressure rises as the tire warms. Tread surface and internal temperatures can diverge. Heat history and localized abrasion can change grip between sessions."
+    },
+    {
+      "id": "dynamics-19",
+      "title": "Unsprung mass",
+      "keys": [
+        "unsprung weight",
+        "unsprung mass",
+        "rotating mass"
+      ],
+      "text": "Wheels, tires and portions of suspension move with road irregularities. Rotational inertia also depends on where mass sits relative to the axis."
+    },
+    {
+      "id": "dynamics-20",
+      "title": "Aerodynamic balance",
+      "keys": [
+        "aero balance",
+        "dirty air",
+        "slipstream"
+      ],
+      "text": "Aerodynamic forces vary strongly with speed. A wake can reduce drag and also disturb cooling or front downforce. Mechanical grip dominates at lower speed."
+    },
+    {
+      "id": "dynamics-21",
+      "title": "Towing dynamics",
+      "keys": [
+        "trailer sway",
+        "tongue weight",
+        "tow rating",
+        "payload rating"
+      ],
+      "text": "Trailer mass, hitch load, vehicle payload, axle limits and braking capacity are distinct constraints. The applicable ratings belong to the actual vehicle and trailer."
+    },
+    {
+      "id": "dynamics-22",
+      "title": "Driver feedback",
+      "keys": [
+        "brake marker",
+        "lap delta",
+        "sector time",
+        "telemetry overlay"
+      ],
+      "text": "A lap delta compares elapsed time against a reference. Distinguish an isolated personal best from repeatable pace and compare similar traffic and conditions."
+    },
+    {
+      "id": "dynamics-23",
+      "title": "Road awareness",
+      "keys": [
+        "sight distance",
+        "stopping distance",
+        "reaction distance"
+      ],
+      "text": "Stopping distance includes recognition, response and braking. Visibility and road condition can matter more than engine performance. Competition terminology does not imply a public road is controlled."
+    }
+  ]
+}

@@ -548,7 +548,7 @@ export function createStoryClient(storyId: string, accountId: string) {
         cast(x: { card: string; version: number; who: string | null; parts: string[]; here: boolean }) { return change('/cast', x); },
         /** Install, update, disable or roll back modules (owners only); the whole new set is checked by the server. */
         packs(packs: NonNullable<Modules['packs']>, lore?:Modules['lore']) { return change('/packs', {packs,lore}); },
-        campaignMove(mode:'choice'|'action',index:number) {return change('/campaign-move',{mode,index});},
+        campaignMove(mode:'choice'|'action',index:number,head=state.head) {return change('/campaign-move',{mode,index},{head});},
         packAction(action:string) { return change('/pack-action', {action}); },
         packDraft(text:string) { this.setDraft([state.draft,text].filter(Boolean).join(' ')); },
         modules(action: 'install' | 'update' | 'disable' | 'rollback', modules: Array<{ id: string; version?: string }> = []) { return change('/modules', { action, modules }); },

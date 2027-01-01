@@ -1,0 +1,293 @@
+{
+  "id": "lore-imaging",
+  "title": "Lore: Photography and video equipment",
+  "kind": "narration",
+  "version": "1.0.0",
+  "describe": "Camera systems, lenses, exposure, stabilization, lighting, sound, recording and postproduction.",
+  "loreLimit": 3,
+  "loreNote": "Use only relevant details. Established campaign facts, modifications and individual knowledge take precedence. Never infer ownership, permission, exact specifications or successful work from a reference.",
+  "lore": [
+    {
+      "id": "imaging-1",
+      "title": "System fit",
+      "keys": [
+        "lens mount",
+        "flange distance",
+        "mount adapter"
+      ],
+      "text": "Mechanical fit, image circle, flange distance and electronic communication determine compatibility. An adapter can preserve focus distance while losing autofocus or iris control."
+    },
+    {
+      "id": "imaging-2",
+      "title": "Sensor formats",
+      "keys": [
+        "full frame",
+        "APS-C",
+        "Micro Four Thirds",
+        "crop factor"
+      ],
+      "text": "Focal length belongs to the lens. A smaller sensor records a narrower field of view from the same position. Perspective changes with camera position."
+    },
+    {
+      "id": "imaging-3",
+      "title": "Lens families",
+      "keys": [
+        "prime lens",
+        "zoom lens",
+        "telephoto",
+        "wide-angle lens"
+      ],
+      "text": "A prime has a fixed focal length. A zoom covers a range. Wide and telephoto describe angle of view relative to the recording format."
+    },
+    {
+      "id": "imaging-4",
+      "title": "Exposure",
+      "keys": [
+        "aperture",
+        "f-stop",
+        "depth of field"
+      ],
+      "text": "A smaller f-number means a wider relative aperture. Subject distance, focal length, framing and format affect apparent focus depth. Background distance influences blur."
+    },
+    {
+      "id": "imaging-5",
+      "title": "Light transmission",
+      "keys": [
+        "T-stop",
+        "cine lens",
+        "focus breathing"
+      ],
+      "text": "T-stops describe measured transmission. Focus breathing changes framing as focus shifts. A geared cinema lens can support repeatable focus marks."
+    },
+    {
+      "id": "imaging-6",
+      "title": "Motion rendering",
+      "keys": [
+        "shutter speed",
+        "shutter angle",
+        "motion blur"
+      ],
+      "text": "At 24 frames per second a 180-degree shutter corresponds to roughly 1/48 second. Shorter exposure reduces motion blur and can make motion look more abrupt."
+    },
+    {
+      "id": "imaging-7",
+      "title": "Sensitivity",
+      "keys": [
+        "ISO setting",
+        "dual native ISO",
+        "exposure index"
+      ],
+      "text": "Gain and processing affect displayed brightness and noise. Raising ISO alone does not put more light on the sensor. Highlight latitude depends on the recording mode."
+    },
+    {
+      "id": "imaging-8",
+      "title": "Focus tools",
+      "keys": [
+        "focus peaking",
+        "manual focus",
+        "focus magnification"
+      ],
+      "text": "Peaking highlights high-contrast edges. Magnified viewing is better for checking a precise plane. A bright outline does not guarantee critical eye focus."
+    },
+    {
+      "id": "imaging-9",
+      "title": "Autofocus",
+      "keys": [
+        "continuous AF",
+        "eye AF",
+        "autofocus tracking",
+        "rack focus",
+        "autofocus"
+      ],
+      "text": "Single focus holds an acquired distance. Continuous focus updates it. Tracking can switch subjects after an obstruction. A deliberate rack focus redirects attention."
+    },
+    {
+      "id": "imaging-10",
+      "title": "Metering",
+      "keys": [
+        "histogram",
+        "zebra stripes",
+        "waveform monitor",
+        "false color"
+      ],
+      "text": "Histograms show brightness distribution. Waveforms retain horizontal position. Zebras and false color flag configured ranges. Thresholds depend on the picture profile."
+    },
+    {
+      "id": "imaging-11",
+      "title": "White balance",
+      "keys": [
+        "white balance",
+        "color temperature",
+        "tint correction"
+      ],
+      "text": "Kelvin describes the blue-to-amber balance and tint adjusts green-to-magenta bias. Mixed light sources can leave different casts in the same frame."
+    },
+    {
+      "id": "imaging-12",
+      "title": "Optical filters",
+      "keys": [
+        "ND filter",
+        "neutral density",
+        "polarizer",
+        "variable ND"
+      ],
+      "text": "Neutral density reduces transmitted light. A polarizer can change reflections. Variable ND filters can introduce uneven density, especially at extreme settings."
+    },
+    {
+      "id": "imaging-13",
+      "title": "Stabilization",
+      "keys": [
+        "IBIS",
+        "optical stabilization",
+        "gimbal",
+        "steadicam"
+      ],
+      "text": "Sensor or lens stabilization reduces camera shake. A balanced gimbal controls orientation. Neither freezes subject motion or automatically removes vertical footsteps."
+    },
+    {
+      "id": "imaging-14",
+      "title": "Readout",
+      "keys": [
+        "rolling shutter",
+        "global shutter",
+        "banding flicker"
+      ],
+      "text": "Sequential row readout can skew moving subjects or reveal pulsed lighting as bands. A global shutter exposes the frame simultaneously."
+    },
+    {
+      "id": "imaging-15",
+      "title": "Frame rates",
+      "keys": [
+        "frame rate",
+        "slow motion",
+        "drop frame timecode",
+        "23.976"
+      ],
+      "text": "Capture rate and playback rate can differ. Drop-frame timecode skips selected timecode numbers to align with elapsed time. It does not discard picture frames."
+    },
+    {
+      "id": "imaging-16",
+      "title": "Recording formats",
+      "keys": [
+        "RAW photo",
+        "camera RAW",
+        "JPEG",
+        "RAW video"
+      ],
+      "text": "RAW retains sensor-derived data for later interpretation. JPEG commits many rendering decisions in camera. RAW video support depends on model, output and recorder."
+    },
+    {
+      "id": "imaging-17",
+      "title": "Color encoding",
+      "keys": [
+        "bit depth",
+        "10-bit",
+        "4:2:2",
+        "chroma subsampling",
+        "10 bit video"
+      ],
+      "text": "Bit depth sets tonal precision. Chroma sampling sets relative color resolution. Neither specifies compression quality, exposure or dynamic range."
+    },
+    {
+      "id": "imaging-18",
+      "title": "Video files",
+      "keys": [
+        "video codec",
+        "ProRes",
+        "H.264",
+        "HEVC",
+        "video bitrate"
+      ],
+      "text": "A codec encodes pictures. MOV and MP4 are containers. Bitrate determines approximate storage per second. Long-GOP and intraframe encoding impose different editing loads."
+    },
+    {
+      "id": "imaging-19",
+      "title": "Recording media",
+      "keys": [
+        "CFexpress",
+        "SDXC",
+        "V60",
+        "V90",
+        "card slot"
+      ],
+      "text": "Card form factor, interface and sustained write rating matter independently. Peak read speed alone does not establish support for a demanding recording mode."
+    },
+    {
+      "id": "imaging-20",
+      "title": "Light modifiers",
+      "keys": [
+        "softbox",
+        "diffusion panel",
+        "bounce card",
+        "negative fill"
+      ],
+      "text": "Apparent source size affects shadow softness. Bounce redirects light. Negative fill removes reflected light to deepen shadows."
+    },
+    {
+      "id": "imaging-21",
+      "title": "Flash terminology",
+      "keys": [
+        "flash sync",
+        "speedlight",
+        "TTL flash",
+        "high speed sync"
+      ],
+      "text": "Sync speed relates to shutter coverage. High-speed sync uses a different flash pattern with reduced effective reach. TTL metering can respond to changes in framing."
+    },
+    {
+      "id": "imaging-22",
+      "title": "Location sound",
+      "keys": [
+        "shotgun mic",
+        "lavalier",
+        "boom mic",
+        "wind muff"
+      ],
+      "text": "Microphone placement sets the balance of voice and environment. A shotgun has directional sensitivity. A lavalier can pick up clothing noise. Wind protection reduces turbulence."
+    },
+    {
+      "id": "imaging-23",
+      "title": "Audio levels",
+      "keys": [
+        "audio clipping",
+        "gain staging",
+        "room tone",
+        "phantom power"
+      ],
+      "text": "Overload at a microphone or preamp can survive a lower recorder setting. Room tone helps bridge edits. Microphone power requirements vary by design."
+    },
+    {
+      "id": "imaging-24",
+      "title": "Synchronization",
+      "keys": [
+        "timecode",
+        "genlock",
+        "clapperboard",
+        "sync drift"
+      ],
+      "text": "Timecode labels moments while genlock aligns video timing. A slate supplies a visible and audible reference. Independent clocks can drift on long takes."
+    },
+    {
+      "id": "imaging-25",
+      "title": "Postproduction",
+      "keys": [
+        "proxy media",
+        "LUT",
+        "log footage",
+        "color grading"
+      ],
+      "text": "Proxies simplify editing and must relink to originals. Log footage uses a transfer curve. A viewing LUT previews a transform without necessarily baking it into the source."
+    },
+    {
+      "id": "imaging-26",
+      "title": "Media handling",
+      "keys": [
+        "media offload",
+        "camera original",
+        "dual slot",
+        "checksum copy"
+      ],
+      "text": "Recording redundancy, verified copies and archive storage serve different purposes. Preserve metadata, audio and card directory structure before reusing media."
+    }
+  ]
+}

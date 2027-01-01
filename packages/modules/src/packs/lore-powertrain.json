@@ -1,0 +1,331 @@
+{
+  "id": "lore-powertrain",
+  "title": "Lore: Engines, transmissions and drivetrains",
+  "kind": "narration",
+  "version": "1.0.0",
+  "describe": "Combustion, forced induction, rotary and electric power, gearing and torque distribution.",
+  "loreLimit": 3,
+  "loreNote": "Use only relevant details. Established campaign facts, modifications and individual knowledge take precedence. Never infer ownership, permission, exact specifications or successful work from a reference.",
+  "lore": [
+    {
+      "id": "powertrain-1",
+      "title": "Architecture",
+      "keys": [
+        "inline six",
+        "inline-six",
+        "straight six",
+        "V6",
+        "V8",
+        "flat four",
+        "boxer engine"
+      ],
+      "text": "Inline cylinders share one row, a V divides banks at an angle, and true boxer pistons oppose one another on separate crankpins. Layout changes package width, length, balance and exhaust routing."
+    },
+    {
+      "id": "powertrain-2",
+      "title": "Displacement",
+      "keys": [
+        "bore and stroke",
+        "engine displacement",
+        "oversquare",
+        "undersquare"
+      ],
+      "text": "Bore is cylinder diameter and stroke is piston travel. Swept volume follows bore squared times stroke and cylinder count. Equal displacement can have very different geometry."
+    },
+    {
+      "id": "powertrain-3",
+      "title": "Compression",
+      "keys": [
+        "compression ratio",
+        "static compression",
+        "dynamic compression"
+      ],
+      "text": "Static ratio compares maximum and minimum cylinder volumes. Intake closing changes effective compression. A gauge reading also depends on sealing and cranking speed."
+    },
+    {
+      "id": "powertrain-4",
+      "title": "Valvetrain",
+      "keys": [
+        "DOHC",
+        "SOHC",
+        "pushrod",
+        "camshaft",
+        "valve lift"
+      ],
+      "text": "SOHC and DOHC count overhead shafts per bank. A pushrod layout transfers cam motion via lifters and rockers. Lift, duration and overlap describe different valve events."
+    },
+    {
+      "id": "powertrain-5",
+      "title": "Valve control",
+      "keys": [
+        "VTEC",
+        "VVT-i",
+        "variable valve timing",
+        "cam phasing"
+      ],
+      "text": "Phasing shifts when valves open and close. Profile switching can alter lift and duration. Some engines combine both, so an audible transition is not universal."
+    },
+    {
+      "id": "powertrain-6",
+      "title": "Rotary cycle",
+      "keys": [
+        "Wankel",
+        "rotary engine",
+        "apex seal",
+        "trochoid",
+        "13B",
+        "12A",
+        "rotary",
+        "rotaries"
+      ],
+      "text": "A rotor’s faces form moving chambers in a shaped housing. Apex, side and corner seals serve different boundaries. Rotor count is independent of the number of pressure pulses per rotation."
+    },
+    {
+      "id": "powertrain-7",
+      "title": "Rotary ports",
+      "keys": [
+        "street port",
+        "bridge port",
+        "bridgeport rotary",
+        "peripheral port"
+      ],
+      "text": "Port names refer to intake geometry and timing. Overlap affects idle quality and low-speed behavior. An uneven idle alone cannot establish a particular port configuration."
+    },
+    {
+      "id": "powertrain-8",
+      "title": "Injection",
+      "keys": [
+        "port injection",
+        "direct injection",
+        "injector duty",
+        "fuel rail"
+      ],
+      "text": "Port injection sprays upstream of the valve. Direct injection delivers into the chamber at higher pressure. Some engines use both. Duty and rail pressure are separate measurements."
+    },
+    {
+      "id": "powertrain-9",
+      "title": "Carburetion",
+      "keys": [
+        "DCOE",
+        "Weber carb",
+        "carburetor",
+        "float bowl"
+      ],
+      "text": "A sidedraft DCOE has paired throats. Fuel level, idle, progression, main and acceleration circuits affect different phases of response. A jet number alone cannot describe the tune."
+    },
+    {
+      "id": "powertrain-10",
+      "title": "Combustion",
+      "keys": [
+        "detonation",
+        "pre-ignition",
+        "knock retard",
+        "octane rating"
+      ],
+      "text": "Knock is abnormal end-gas combustion after ignition. Pre-ignition begins before the intended spark. Octane measures resistance to knock, and RON and AKI use different scales."
+    },
+    {
+      "id": "powertrain-11",
+      "title": "Turbo flow",
+      "keys": [
+        "turbocharger",
+        "compressor wheel",
+        "turbine housing",
+        "spool time",
+        "turbo",
+        "turbo lag"
+      ],
+      "text": "Exhaust energy spins a turbine coupled to the intake compressor. Threshold describes the operating point where boost develops. Lag describes delayed response after demand changes."
+    },
+    {
+      "id": "powertrain-12",
+      "title": "Boost control",
+      "keys": [
+        "wastegate",
+        "blow-off valve",
+        "diverter valve",
+        "BOV"
+      ],
+      "text": "A wastegate bypasses exhaust around the turbine. A relief or recirculation valve manages compressed intake air when the throttle closes. Their sounds and failure modes differ."
+    },
+    {
+      "id": "powertrain-13",
+      "title": "Twin turbo layouts",
+      "keys": [
+        "sequential turbo",
+        "parallel twins",
+        "twin-scroll",
+        "compound turbo"
+      ],
+      "text": "Parallel units split flow. Sequential systems stage participation. Compound stages compress in series. Twin-scroll describes separated exhaust passages to one turbine."
+    },
+    {
+      "id": "powertrain-14",
+      "title": "Superchargers",
+      "keys": [
+        "Roots blower",
+        "M112",
+        "twin screw",
+        "centrifugal supercharger",
+        "supercharger"
+      ],
+      "text": "A Roots blower displaces air with lobes, a twin-screw compresses between rotors, and a centrifugal unit uses an impeller. Drive load and heat remain part of the power balance."
+    },
+    {
+      "id": "powertrain-15",
+      "title": "Charge cooling",
+      "keys": [
+        "intercooler",
+        "charge cooler",
+        "heat soak"
+      ],
+      "text": "Air-to-air cores reject heat to outside airflow. Liquid circuits add a pump and heat exchanger. Repeated pulls can raise charge temperature even at unchanged boost pressure."
+    },
+    {
+      "id": "powertrain-16",
+      "title": "Lubrication",
+      "keys": [
+        "dry sump",
+        "wet sump",
+        "oil starvation",
+        "scavenge pump"
+      ],
+      "text": "A wet sump holds oil below the engine. Dry-sump systems scavenge to a separate tank. Oil pressure, level and temperature describe different aspects of lubrication."
+    },
+    {
+      "id": "powertrain-17",
+      "title": "Cooling loop",
+      "keys": [
+        "engine thermostat",
+        "coolant temperature",
+        "radiator fan",
+        "water pump"
+      ],
+      "text": "The thermostat regulates coolant routing. The pump moves coolant and the fan helps airflow at low road speed. A hot reading alone does not identify the failed part."
+    },
+    {
+      "id": "powertrain-18",
+      "title": "Torque curve",
+      "keys": [
+        "torque curve",
+        "wheel horsepower",
+        "crank horsepower",
+        "power band"
+      ],
+      "text": "Power depends on torque and rotational speed. A chassis dyno includes driveline and tire effects. Compare the whole curve under comparable conditions."
+    },
+    {
+      "id": "powertrain-19",
+      "title": "Manual gearbox",
+      "keys": [
+        "synchro",
+        "synchronizer",
+        "dog box",
+        "gear selector"
+      ],
+      "text": "Synchronizers match speeds before engagement. Dog engagement uses interlocking lugs. Straight-cut describes tooth geometry, which is independent of the engagement mechanism."
+    },
+    {
+      "id": "powertrain-20",
+      "title": "Clutch assembly",
+      "keys": [
+        "clutch disc",
+        "pressure plate",
+        "throwout bearing",
+        "dual mass flywheel"
+      ],
+      "text": "The friction disc transmits torque when clamped. The release bearing helps unload the clamp. A dual-mass flywheel isolates torsional vibration through coupled masses."
+    },
+    {
+      "id": "powertrain-21",
+      "title": "Automatic gearbox",
+      "keys": [
+        "torque converter",
+        "lockup clutch",
+        "planetary gearset"
+      ],
+      "text": "A fluid coupling with a stator can multiply torque at large speed differences. A lockup clutch reduces slip. Planetary elements and clutch packs establish gear ratios."
+    },
+    {
+      "id": "powertrain-22",
+      "title": "Dual clutch",
+      "keys": [
+        "DCT",
+        "DSG",
+        "dual clutch",
+        "dual-clutch"
+      ],
+      "text": "Two clutch paths usually divide odd and even gears. Preselection makes an anticipated shift quick. Low-speed creep still depends on clutch control and heat management."
+    },
+    {
+      "id": "powertrain-23",
+      "title": "Variable ratio",
+      "keys": [
+        "CVT",
+        "eCVT",
+        "continuously variable"
+      ],
+      "text": "A belt or chain CVT changes effective pulley radius. Many hybrid eCVTs use motor-generators and a power-split gear arrangement instead. Simulated steps can be software-defined."
+    },
+    {
+      "id": "powertrain-24",
+      "title": "Final drive",
+      "keys": [
+        "final drive",
+        "gear ratio",
+        "overdrive",
+        "short gearing"
+      ],
+      "text": "Multiply gearbox and final-drive ratios to compare overall gearing. A larger numerical reduction increases wheel torque at a given engine torque and raises rpm at a given road speed."
+    },
+    {
+      "id": "powertrain-25",
+      "title": "Differentials",
+      "keys": [
+        "limited slip",
+        "limited-slip",
+        "open differential",
+        "Torsen",
+        "diff lock",
+        "LSD differential",
+        "clutch LSD"
+      ],
+      "text": "An open differential allows speed differences. Clutch packs and helical gears bias torque in different ways. A locked axle forces equal wheel speeds and resists tight turns."
+    },
+    {
+      "id": "powertrain-26",
+      "title": "Drive layouts",
+      "keys": [
+        "AWD",
+        "4WD",
+        "transfer case",
+        "torque vectoring",
+        "transaxle"
+      ],
+      "text": "A transaxle combines gearbox and final drive. A transfer case supplies another axle. Active couplings, center differentials and brake-based vectoring distribute torque differently."
+    },
+    {
+      "id": "powertrain-27",
+      "title": "Driveline joints",
+      "keys": [
+        "CV joint",
+        "half shaft",
+        "halfshaft",
+        "driveshaft",
+        "universal joint"
+      ],
+      "text": "A halfshaft links differential and wheel. CV joints accommodate angle while maintaining speed through the joint. A prop shaft usually links gearbox and remote differential."
+    },
+    {
+      "id": "powertrain-28",
+      "title": "Electric drive",
+      "keys": [
+        "traction motor",
+        "regenerative braking",
+        "hybrid drivetrain",
+        "traction inverter"
+      ],
+      "text": "An inverter controls motor current. Regeneration turns kinetic energy into stored electricity, limited by traction, battery state and temperature. Friction braking can blend in."
+    }
+  ]
+}

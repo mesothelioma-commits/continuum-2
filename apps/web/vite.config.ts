@@ -14,4 +14,4 @@ export default defineConfig({ plugins: [react(), {
             writeFileSync(path + '.br', brotliCompressSync(svg));
         }
     },
-}], build: { outDir: 'dist', emptyOutDir: true }, server: { proxy: { '/api': 'http://127.0.0.1:5280' } } });
+}], build: { outDir: 'dist', emptyOutDir: true }, server: { fs: { deny: ['.env','.env.*','*.{crt,pem}','**/.git/**','**/scratch/**','**/private-campaigns/**','**/.codex-attachments/**'] }, proxy: { '/api': 'http://127.0.0.1:5280' } } });

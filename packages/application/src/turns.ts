@@ -5,19 +5,19 @@
 import { invariants, replay, runtime, InvalidEvent, type Context, type Role } from '@cn2/core';
 import { CATALOG } from '@cn2/modules';
 import { commitChange, maybeCheckpoint, parseHead, type ChangeResult, type Publish } from './change.ts';
-import type { Background, Director, Draft, Finding, Scene, StoryLine } from './director.ts';
-import type { DiscardReason, JobSpec, Ports, Provider, ReviewRecord, StoredEvent, TurnExtras } from './ports.ts';
+import type { Director, Draft, Finding, Scene } from './director.ts';
+import type { DiscardReason, JobSpec, Ports, Provider, StoredEvent, TurnExtras } from './ports.ts';
 import { firstUnread, readTurns, trackJob } from './read-queue.ts';
 import { readKey, sceneAt } from './scene.ts';
 import { atCommit } from './decisions.ts';
+import { campaignChat } from './launch.ts';
 import { afterTurn, stageTurn } from './stage.ts';
 
 /** Background work recorded with each committed turn (the outbox): a note on it, written by the worker. */
 export const turnJobs = (attemptId: string): JobSpec[] => [{ workKey: `turn-note:${attemptId}`, kind: 'turn-note', payload: { attemptId } }];
 export { TRIES, trackJob, type TrackPayload } from './read-queue.ts';
-export type WorkPayload = Readonly<{ work: Background; attemptId: string; revision: string }>;
-export const workJobs = (due: readonly Background[], attemptId: string, revision: string): JobSpec[] =>
-    due.map(work => ({ workKey: `work:${work}:${attemptId}:${revision}`, kind: 'work', payload: { work, attemptId, revision } satisfies WorkPayload }));
+import { reviewsOf, sceneAfter, workJobs } from './turn-support.ts';
+export { reviewsOf, sceneAfter, workJobs, type ReviewOf, type WorkPayload } from './turn-support.ts';
 
 /** A plain text provider as a Director: it writes, reads nothing and changes nothing (the mock, for development and tests). */
 export function plainWriter(provider: Provider): Director {
@@ -33,17 +33,6 @@ export function plainWriter(provider: Provider): Director {
         due: () => [],
         background: async () => ({ kind: 'nothing', why: 'nothing to do', retry: false, waits: false, ambiguous: false, trace }),
     };
-}
-
-export type ReviewOf = Readonly<{ traceKey?: string; storyId: string; branchId: string; occurrence: string | null; revision: string | null; source: string }>;
-export const reviewsOf = (p: Ports, of: ReviewOf, findings: readonly Finding[], now: string): ReviewRecord[] =>
-    findings.map(finding => ({ id: p.ids.next(), ...of, status: 'open', finding, createdAt: now, closedAt: null }));
-
-/** The scene just after a turn, before it is stored: what decides which background work it calls for. */
-export function sceneAfter(scene: Scene, world: Scene['state']['world'], reply: string, ids: { player: string; playerRevision: string; reply: string; replyRevision: string }, p: Ports): Scene {
-    const seq = scene.head + 1, talk: StoryLine[] = [...scene.lines, { occurrence: ids.player, revision: ids.playerRevision, role: 'player', text: scene.player, seq }, { occurrence: ids.reply, revision: ids.replyRevision, role: 'reply', text: reply, seq }];
-    const state = { ...scene.state, seq, world, lines: [...scene.state.lines, ...talk.slice(-2).map(l => ({ occurrence: l.occurrence, revision: l.revision, role: l.role, seq }))] };
-    return sceneAt(p, { storyId: scene.storyId, branchId: scene.branchId, seq, player: scene.player, attemptId: scene.attemptId }, { state, talk, events: scene.events });
 }
 
 /**
@@ -64,17 +53,43 @@ export async function runAttempt(p: Ports, writer: Provider | Director, storyId:
             body.type === 'revision.added' || body.type === 'event.corrected' ||
             (body.type === 'turn.committed' && body.tracked === false)) && firstUnread(p,storyId,a.branchId,readTurns(base.events,base.state),base.head);
         const scene = pending ? { ...base,deferTracking:true } : base;
-        // A draft is shown as it is written only where nobody else reads along: what it holds is not checked yet.
-        const shown = () => director.open || p.stories.members(storyId) === 1;
-        const draft = await director.turn({ ...scene, allowTrackingHandoff: true }, signal, piece => { if (shown()) deliver(p.turns.token(storyId, attemptId, piece)); });
+        const action = await campaignChat(p,scene,director,signal);
+        if (action==='limit') {
+            deliver(p.turns.discard(storyId,attemptId,'limit',{message:'Campaign interpretation paused by the configured provider limit.'}));
+            return 'discarded';
+        }
+        if (signal.aborted || action==='blocked') {
+            deliver(p.turns.discard(storyId,attemptId,signal.aborted?'interrupted':'clarify',
+                {message:'That action could not be applied to the current scene. Check the latest turn and try again.'}));
+            return 'discarded';
+        }
+        const writing=action?.scene??scene;
+        const shown = () => !action && (director.open || p.stories.members(storyId) === 1);
+        const draft = await director.turn({ ...writing, allowTrackingHandoff: !action }, signal, piece => { if (shown()) deliver(p.turns.token(storyId, attemptId, piece)); });
         const trace = director.open ? undefined : { key: attemptId, storyId, createdAt: now(), trace: draft.trace };
         if (draft.kind === 'stopped') {
             deliver(p.turns.discard(storyId, attemptId, draft.reason, { message: draft.message, text: draft.reason === 'withheld' ? '' : draft.text, ...(trace ? { trace } : {}) }));
             return 'discarded';
         }
         const ids = { event: p.ids.next(), player: p.ids.next(), playerRevision: p.ids.next(), reply: p.ids.next(), replyRevision: p.ids.next() };
-        const { jobs, extras } = director.open ? { jobs: [], extras: { text: draft.text } } : settle(p, director, scene, draft, ids, now());
-        done = p.turns.commit(storyId, attemptId, ids, now(), [...turnJobs(attemptId), ...jobs], { ...extras, draft: draft.draft });
+        if(action) {
+            // Do not expose an uncommitted outcome on cancellation, or fall back to a node's script.
+            const normalize=(s:string)=>s.trim().toLowerCase().replace(/\s+/g,' ');
+            const copy=action.outcomes.some(t=>normalize(t).length>0 && normalize(draft.text).includes(normalize(t)));
+            if(signal.aborted || !draft.text.trim() || copy) {
+                deliver(p.turns.discard(storyId,attemptId,signal.aborted?'interrupted':'failed',{message:'Narration did not complete. Your action has not been applied.'}));
+                return 'discarded';
+            }
+            const revision=readKey(ids.playerRevision,ids.replyRevision);
+            const reviews=reviewsOf(p,{storyId,branchId:scene.branchId,occurrence:ids.reply,revision,source:'turn',traceKey:attemptId},draft.findings,now());
+            const due=writing.settings.background ? director.due(sceneAfter(writing,writing.state.world,draft.text,ids,p),draft.text,action.changes.ops??[]) : [];
+            done=p.turns.commit(storyId,attemptId,ids,now(),[...turnJobs(attemptId),...workJobs(due,attemptId,revision)],
+                {...action.changes,text:draft.text,draft:draft.draft,reviews,...(trace?{trace}:{})});
+        } else {
+            const { jobs, extras } = director.open ? { jobs: [], extras: { text: draft.text } } : settle(p, director, scene, draft, ids, now());
+            done = p.turns.commit(storyId, attemptId, ids, now(), [...turnJobs(attemptId), ...jobs], { ...extras, draft: draft.draft });
+        }
+
     } catch {
         deliver(p.turns.discard(storyId, attemptId, signal.aborted ? 'interrupted' : 'failed'));
         return 'discarded';

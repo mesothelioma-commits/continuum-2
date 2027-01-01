@@ -1,0 +1,257 @@
+{
+  "id": "lore-car-culture",
+  "title": "Lore: Automotive culture and scene language",
+  "kind": "narration",
+  "version": "1.0.0",
+  "describe": "Enthusiast vocabulary, provenance, restoration, meets, competition formats and event etiquette.",
+  "loreLimit": 3,
+  "loreNote": "Use only relevant details. Established campaign facts, modifications and individual knowledge take precedence. Never infer ownership, permission, exact specifications or successful work from a reference.",
+  "lore": [
+    {
+      "id": "car-culture-1",
+      "title": "Market origin",
+      "keys": [
+        "JDM",
+        "USDM",
+        "EUDM",
+        "Japanese domestic market"
+      ],
+      "text": "Market codes describe the intended sales market. A Japanese brand sold new abroad is not automatically a domestic-market Japanese car. Steering side alone is inconclusive."
+    },
+    {
+      "id": "car-culture-2",
+      "title": "Factory terms",
+      "keys": [
+        "OEM",
+        "OE supplier",
+        "OEM plus",
+        "OEM+"
+      ],
+      "text": "Original equipment, supplier-branded replacements and aftermarket parts can have different specifications. OEM-plus describes a restrained build philosophy rather than a factory designation."
+    },
+    {
+      "id": "car-culture-3",
+      "title": "Authenticity",
+      "keys": [
+        "matching numbers",
+        "survivor car",
+        "period correct",
+        "provenance"
+      ],
+      "text": "Original components, age-appropriate replacements and documented ownership are distinct claims. Receipts, dated photos and records support different parts of the history."
+    },
+    {
+      "id": "car-culture-4",
+      "title": "Restoration",
+      "keys": [
+        "restomod",
+        "concours",
+        "preservation class",
+        "frame-off"
+      ],
+      "text": "A restomod mixes older appearance with modern components. Concours classes follow event-specific standards. A unibody shell has no separate frame to lift away."
+    },
+    {
+      "id": "car-culture-5",
+      "title": "Build styles",
+      "keys": [
+        "sleeper car",
+        "sleeper build",
+        "street sleeper",
+        "show car",
+        "track build"
+      ],
+      "text": "A sleeper hides performance behind understated looks. A show build emphasizes presentation. A track build is shaped by use, reliability and regulations. Appearance proves little about pace."
+    },
+    {
+      "id": "car-culture-6",
+      "title": "Project vocabulary",
+      "keys": [
+        "rolling shell",
+        "rolling chassis",
+        "parts car",
+        "basket case",
+        "donor car"
+      ],
+      "text": "A roller can usually move on its wheels without being drivable. A donor supplies components. A complete-looking project may still lack wiring, registration or working systems."
+    },
+    {
+      "id": "car-culture-7",
+      "title": "Bodywork",
+      "keys": [
+        "widebody",
+        "overfender",
+        "fender flare",
+        "body kit"
+      ],
+      "text": "An added flare may cover a wider track or serve only appearance. Panel material, attachment and underlying metalwork determine whether a conversion is reversible."
+    },
+    {
+      "id": "car-culture-8",
+      "title": "Stance terminology",
+      "keys": [
+        "stance build",
+        "flush fitment",
+        "wheel tuck",
+        "wheel poke",
+        "aired out"
+      ],
+      "text": "Flush, tucked and poking describe wheel position relative to the arch. A parked air-suspension height may be entirely different from driving height."
+    },
+    {
+      "id": "car-culture-9",
+      "title": "Japanese styles",
+      "keys": [
+        "kei car",
+        "keijidosha",
+        "kei truck",
+        "kaido racer"
+      ],
+      "text": "Kei denotes a regulated Japanese vehicle category with period-dependent limits. Kaido racer describes a modified-car style influenced by period competition aesthetics."
+    },
+    {
+      "id": "car-culture-10",
+      "title": "Meet etiquette",
+      "keys": [
+        "cars and coffee",
+        "car meet",
+        "cruise night",
+        "show and shine"
+      ],
+      "text": "Display meets, social cruises and judged shows have different expectations. Permission matters before touching a vehicle, photographing private details or publishing a location."
+    },
+    {
+      "id": "car-culture-11",
+      "title": "Ownership language",
+      "keys": [
+        "build thread",
+        "mod list",
+        "dyno queen",
+        "garage queen"
+      ],
+      "text": "Build threads document changes over time. A current specification can differ from an older post. Labels about dyno or storage habits are opinions, not evidence."
+    },
+    {
+      "id": "car-culture-12",
+      "title": "Dyno talk",
+      "keys": [
+        "whp",
+        "bhp",
+        "wheel torque",
+        "dyno day"
+      ],
+      "text": "Wheel figures, engine brake output and estimates belong to different measurement contexts. Ask about test type and correction basis before comparing claims."
+    },
+    {
+      "id": "car-culture-13",
+      "title": "Track formats",
+      "keys": [
+        "HPDE",
+        "track day",
+        "open lapping",
+        "run group"
+      ],
+      "text": "Instructional events and open lapping use controlled sessions, briefings and passing rules. They may have no official timing or finishing order."
+    },
+    {
+      "id": "car-culture-14",
+      "title": "Autocross",
+      "keys": [
+        "autocross",
+        "autox",
+        "slalom course",
+        "cone penalty"
+      ],
+      "text": "Timed individual runs on a marked course emphasize precision. Cone and off-course penalties depend on event rules. Course workers and competitors often rotate duties."
+    },
+    {
+      "id": "car-culture-15",
+      "title": "Time attack",
+      "keys": [
+        "time attack",
+        "time trial",
+        "flying lap",
+        "out lap"
+      ],
+      "text": "The aim is a valid fast lap within a session. An out lap prepares for a timed effort and an in lap returns to pit lane. Class rules determine eligible modifications."
+    },
+    {
+      "id": "car-culture-16",
+      "title": "Rally organization",
+      "keys": [
+        "rally stage",
+        "special stage",
+        "pace notes",
+        "co-driver",
+        "recce"
+      ],
+      "text": "Timed stages and transit sections have different functions. A co-driver conveys notes and manages timing. Reconnaissance and service are governed by event rules."
+    },
+    {
+      "id": "car-culture-17",
+      "title": "Drag racing",
+      "keys": [
+        "elapsed time",
+        "trap speed",
+        "reaction time",
+        "time slip"
+      ],
+      "text": "Elapsed time measures the run after leaving the start. Reaction is recorded separately. Trap speed covers a measured finish interval. A quicker elapsed time need not win a heads-up race."
+    },
+    {
+      "id": "car-culture-18",
+      "title": "Drift events",
+      "keys": [
+        "drift judging",
+        "tandem drift",
+        "clipping zone"
+      ],
+      "text": "Organized drifting can be judged on line, angle, style and tandem proximity under a published rubric. It is distinct from a timed grip event."
+    },
+    {
+      "id": "car-culture-19",
+      "title": "Paddock roles",
+      "keys": [
+        "paddock",
+        "pit lane",
+        "scrutineering",
+        "tech inspection"
+      ],
+      "text": "The paddock houses teams and equipment. Pit lane has controlled access and movement. Inspection establishes eligibility for that event, not a general mechanical warranty."
+    },
+    {
+      "id": "car-culture-20",
+      "title": "Flags and briefings",
+      "keys": [
+        "yellow flag",
+        "red flag",
+        "black flag",
+        "checkered flag",
+        "point-by"
+      ],
+      "text": "Flags communicate hazards, session status or instructions to a driver. Passing permissions and response procedures depend on the organizer’s briefing and marshal direction."
+    },
+    {
+      "id": "car-culture-21",
+      "title": "Homologation",
+      "keys": [
+        "homologation",
+        "spec class",
+        "parc ferme",
+        "parc fermé"
+      ],
+      "text": "Homologation documents an approved specification. A spec class narrows equipment choices. Parc fermé restricts service or changes during defined competition periods."
+    },
+    {
+      "id": "car-culture-22",
+      "title": "Crew language",
+      "keys": [
+        "spotter",
+        "crew chief",
+        "pace car",
+        "grid marshal"
+      ],
+      "text": "A spotter relays observations, a crew chief coordinates preparation and a marshal is an event official. The person driving is not necessarily the entrant or vehicle owner."
+    }
+  ]
+}

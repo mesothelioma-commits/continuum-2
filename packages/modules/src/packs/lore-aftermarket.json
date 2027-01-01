@@ -1,0 +1,267 @@
+{
+  "id": "lore-aftermarket",
+  "title": "Lore: Aftermarket parts and modification terminology",
+  "kind": "narration",
+  "version": "1.0.0",
+  "describe": "Fitment, chassis setup, performance hardware, calibration terminology and build tradeoffs.",
+  "loreLimit": 3,
+  "loreNote": "Use only relevant details. Established campaign facts, modifications and individual knowledge take precedence. Never infer ownership, permission, exact specifications or successful work from a reference.",
+  "lore": [
+    {
+      "id": "aftermarket-1",
+      "title": "Build language",
+      "keys": [
+        "bolt-on",
+        "bolt ons",
+        "stage one",
+        "stage 2",
+        "full bolt ons"
+      ],
+      "text": "Stage labels belong to individual vendors. Record actual hardware, fuel requirements, calibration version and supporting changes. Bolt-on describes mounting, not guaranteed compatibility."
+    },
+    {
+      "id": "aftermarket-2",
+      "title": "Fitment geometry",
+      "keys": [
+        "wheel offset",
+        "backspacing",
+        "wheel fitment",
+        "ET offset"
+      ],
+      "text": "Offset locates the mounting face relative to wheel center. Backspacing measures to the inner edge. Changing width affects both inner and outer clearance even at identical offset."
+    },
+    {
+      "id": "aftermarket-3",
+      "title": "Wheel interfaces",
+      "keys": [
+        "bolt pattern",
+        "PCD",
+        "center bore",
+        "hub-centric",
+        "lug seat"
+      ],
+      "text": "Bolt count and pitch-circle diameter specify the pattern. Center bore, seat profile, fastener engagement and brake clearance remain separate checks."
+    },
+    {
+      "id": "aftermarket-4",
+      "title": "Tire sizing",
+      "keys": [
+        "tire size",
+        "tyre size",
+        "aspect ratio",
+        "load index"
+      ],
+      "text": "A 225/45 R17 code gives nominal section width in millimeters, sidewall height as a percentage, radial construction and wheel diameter in inches. Load and speed codes are separate."
+    },
+    {
+      "id": "aftermarket-5",
+      "title": "Spring and damper",
+      "keys": [
+        "coilover",
+        "coil-over",
+        "spring rate",
+        "damper adjuster"
+      ],
+      "text": "Spring rate affects force per displacement. Preload, ride height and available travel interact differently across designs. An adjustable collar does not guarantee independent adjustment."
+    },
+    {
+      "id": "aftermarket-6",
+      "title": "Damping",
+      "keys": [
+        "rebound damping",
+        "compression damping",
+        "bump damping",
+        "digressive valving"
+      ],
+      "text": "Compression resists shortening and rebound resists extension. Low and high speed describe damper shaft velocity, not road speed. Excessive rebound can reduce available travel over repeated bumps."
+    },
+    {
+      "id": "aftermarket-7",
+      "title": "Alignment",
+      "keys": [
+        "camber",
+        "caster angle",
+        "toe-in",
+        "toe-out",
+        "alignment rack"
+      ],
+      "text": "Camber is wheel lean from the front, toe is heading from above and caster is steering-axis tilt from the side. Measurements depend on ride height and load."
+    },
+    {
+      "id": "aftermarket-8",
+      "title": "Roll stiffness",
+      "keys": [
+        "sway bar",
+        "anti-roll bar",
+        "end link"
+      ],
+      "text": "A torsion bar links suspension movement across an axle and resists unequal travel. Changing front versus rear roll stiffness alters handling balance."
+    },
+    {
+      "id": "aftermarket-9",
+      "title": "Suspension links",
+      "keys": [
+        "control arm",
+        "ball joint",
+        "poly bushing",
+        "spherical bearing"
+      ],
+      "text": "Bushings permit controlled movement and isolation. Spherical joints reduce compliance along intended axes but transmit more noise and need inspection."
+    },
+    {
+      "id": "aftermarket-10",
+      "title": "Ride height",
+      "keys": [
+        "lowering spring",
+        "bump stop",
+        "roll center",
+        "bump steer"
+      ],
+      "text": "Lowering changes arm and tie-rod angles. Toe can change through travel. Static clearance does not establish clearance at full steering lock and compression."
+    },
+    {
+      "id": "aftermarket-11",
+      "title": "Brake packages",
+      "keys": [
+        "big brake kit",
+        "four piston caliper",
+        "two-piece rotor"
+      ],
+      "text": "Rotor diameter affects leverage, thermal mass affects heat capacity and piston area affects hydraulic balance. Piston count alone is a poor stopping-distance predictor."
+    },
+    {
+      "id": "aftermarket-12",
+      "title": "Friction materials",
+      "keys": [
+        "brake compound",
+        "track pad",
+        "brake fade"
+      ],
+      "text": "Pad friction varies with temperature. A track compound may be noisy or weak when cold. Pad fade and fluid boiling produce different pedal sensations."
+    },
+    {
+      "id": "aftermarket-13",
+      "title": "Exhaust sections",
+      "keys": [
+        "cat-back",
+        "axle-back",
+        "downpipe",
+        "exhaust resonator"
+      ],
+      "text": "An axle-back changes the rear section. Cat-back starts downstream of the catalyst. A turbo downpipe carries turbine discharge. Resonators target frequencies distinct from general muffling."
+    },
+    {
+      "id": "aftermarket-14",
+      "title": "Manifolds",
+      "keys": [
+        "equal length header",
+        "exhaust header",
+        "turbo manifold",
+        "collector"
+      ],
+      "text": "Primary pipes feed a collector. Length, diameter and pulse grouping influence scavenging and packaging. Heat shielding and adjacent components affect serviceability."
+    },
+    {
+      "id": "aftermarket-15",
+      "title": "Air intake",
+      "keys": [
+        "cold air intake",
+        "short ram",
+        "velocity stack",
+        "intake plenum"
+      ],
+      "text": "A bellmouth smooths entry, runners feed individual ports and the plenum buffers air. Intake sound, measured airflow and charge temperature can change independently."
+    },
+    {
+      "id": "aftermarket-16",
+      "title": "Fuel system upgrades",
+      "keys": [
+        "return style fuel",
+        "fuel pressure regulator",
+        "injector scaling",
+        "flex fuel"
+      ],
+      "text": "Injector flow depends on differential pressure. Calibration also needs response time and fuel composition. A larger pump alone cannot establish correct fueling."
+    },
+    {
+      "id": "aftermarket-17",
+      "title": "Calibration",
+      "keys": [
+        "ECU tune",
+        "ECU flash",
+        "standalone ECU",
+        "piggyback ECU",
+        "remap",
+        "ECU",
+        "ECU tuning"
+      ],
+      "text": "A reflash changes the original controller’s software or tables. A piggyback modifies signals. A standalone replaces control functions and needs compatible sensors and vehicle integration."
+    },
+    {
+      "id": "aftermarket-18",
+      "title": "Engine internals",
+      "keys": [
+        "forged piston",
+        "connecting rod",
+        "built bottom end",
+        "short block",
+        "long block"
+      ],
+      "text": "A short block generally contains the rotating assembly. A long block adds the head and valvetrain. Vendor inclusions vary. Forged describes manufacturing rather than a universal strength rating."
+    },
+    {
+      "id": "aftermarket-19",
+      "title": "Aerodynamics",
+      "keys": [
+        "front splitter",
+        "rear diffuser",
+        "rear wing",
+        "downforce"
+      ],
+      "text": "A splitter, diffuser and wing act on different flow regions. Balance, speed and ride height matter. Cosmetic resemblance alone does not establish measured load."
+    },
+    {
+      "id": "aftermarket-20",
+      "title": "Chassis stiffness",
+      "keys": [
+        "strut brace",
+        "subframe brace",
+        "chassis bracing"
+      ],
+      "text": "A brace ties structural points together to reduce deflection. Its effect depends on the existing load path. Added stiffness may also increase vibration."
+    },
+    {
+      "id": "aftermarket-21",
+      "title": "Driveline upgrades",
+      "keys": [
+        "short shifter",
+        "lightweight flywheel",
+        "motor mount",
+        "engine mount"
+      ],
+      "text": "A short shifter changes lever travel. A lighter flywheel changes rotational inertia. Stiffer mounts reduce movement while transmitting more vibration into the cabin."
+    },
+    {
+      "id": "aftermarket-22",
+      "title": "Swap planning",
+      "keys": [
+        "engine swap",
+        "swap harness",
+        "adapter plate",
+        "donor engine"
+      ],
+      "text": "Check mount geometry, sump clearance, driveline length, cooling, electrical integration, instrumentation and documentation separately. A running donor engine is only one part of a conversion."
+    },
+    {
+      "id": "aftermarket-23",
+      "title": "Dyno comparison",
+      "keys": [
+        "dyno pull",
+        "dyno sheet",
+        "baseline run",
+        "correction factor"
+      ],
+      "text": "Compare the same test method, gear, correction standard and conditions. Log changes between pulls. A peak gain can coexist with a weaker midrange."
+    }
+  ]
+}

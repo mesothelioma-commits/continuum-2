@@ -450,3 +450,73 @@ function lineNamed(s: State110, ref: string): Line | { refuse: Refusal } {
     const f = findOne(s.lines, ref, 'line', 'payload.line');
     return 'refuse' in f ? f : s.lines[f.id]!;
 }
+
+// Restricted vehicles require an explicit one-trip grant. Possession of an
+// inventory item (including keys) never changes the driver list.
+const Access = z.strictObject({ owner: z.string(), guest: z.string().nullable() });
+const State120 = State110.extend({ access: z.record(z.string(),Access).optional() });
+type State120 = z.infer<typeof State120>;
+function guardedTrip(kind:'travel.go'|'travel.start') {
+    const command=travel110.commands[kind]!;
+    return {...command, plan(c:PlanCtx<State120>,p:GoIn) {
+        const result=command.plan(c,p);
+        if('refuse' in result) return result;
+        const trip=result.events?.find(e=>e.type==='travel.went'||e.type==='travel.under_way')?.data as Trip|Way|undefined;
+        if(!trip) return result;
+        const rule=c.state.access?.[trip.by];
+        if(!rule) return result;
+        const vehicle=c.read.select<{owner:string|null}|null>('item','get',trip.by);
+        const driver=trip.who[0];
+        if(vehicle?.owner!==rule.owner || (driver!==rule.owner && driver!==rule.guest))
+            return no('payload.by','The first traveller needs permission to drive this vehicle.');
+        if(!rule.guest) return result;
+        return {...result,events:[...result.events??[],{type:'travel.access_set',data:{item:trip.by,access:{...rule,guest:null}}}]};
+    }};
+}
+export const travel120:ModuleDef<State120>={
+    ...travel110, version:'1.2.0',state:State120,
+    commands:{
+        ...travel110.commands,
+        'travel.go':guardedTrip('travel.go'),
+        'travel.start':guardedTrip('travel.start'),
+        'travel.access':{
+            summary:'Restrict driving to the vehicle owner. Optionally record a guest authorized for the next trip only. Clear removes the restriction.',
+            schema:1,permissions:['owner'],payload:z.strictObject({item:Ref,guest:Ref.optional(),clear:z.boolean().optional()}),
+            plan:(c:PlanCtx<State120>,p:{item:string;guest?:string;clear?:boolean})=>{
+                if(!c.read.has('item')) return no('payload.item','Items are unavailable.');
+                const f=c.read.select<{id:string}|{refuse:Refusal}>('item','find',p.item,'payload.item');
+                if('refuse' in f) return f;
+                const owner=c.read.select<{owner:string|null}>('item','get',f.id).owner;
+                const guest=p.guest?findPerson(c.read,p.guest,'payload.guest'):null;
+                if(guest && 'refuse' in guest) return guest;
+                if(!p.clear&&!owner) return no('payload.item','Set the vehicle owner first.');
+                return {events:[{type:'travel.access_set',data:{item:f.id,access:p.clear?null:{owner,guest:guest?.id??null}}}]};
+            },
+        },
+    },
+    events:{
+        ...travel110.events,
+        'travel.access_set':{
+            summary:'The vehicle has a new driving permission.',
+            data:z.strictObject({item:z.string(),access:Access.nullable()}),
+            reduce:(s,d:{item:string;access:z.infer<typeof Access>|null})=>{
+                const access={...s.access};
+                if(d.access) access[d.item]=d.access; else delete access[d.item];
+                return {...s,access};
+            },affected:(d:{item:string})=>[d.item],
+        },
+    },
+    migration:{
+        summary:'Existing vehicles remain unrestricted. Clear driving restrictions before downgrading.',
+        up:(prev:unknown)=>structuredClone(prev),
+        down:(cur:unknown)=>{
+            const {access,...rest}=structuredClone(cur as State120);
+            if(Object.keys(access??{}).length) throw Error('Clear driving restrictions first.');
+            return rest;
+        },
+    },
+    examples:[...travel110.examples,
+        {name:'owner only',setup:[...two,op('item.create',{name:'Van',owner:'Sam'},2)],ops:[op('travel.access',{item:'Van'})],expect:'ok'},
+        {name:'missing vehicle',ops:[op('travel.access',{item:'Unknown'})],expect:'not_found'},
+    ],
+};

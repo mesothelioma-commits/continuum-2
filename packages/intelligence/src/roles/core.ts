@@ -43,6 +43,47 @@ export function narratorRules(s: AiSettings, player: string | null, now?: string
 }
 
 // ---- Intent Interpreter ----
+const ChoiceAnswer = z.object({
+    action:z.number().int().nonnegative().nullable(),
+    quote:z.string().max(2000),
+    certainty:z.enum(['clear','uncertain','none']),
+    mode:z.enum(['does','says','asks','refuses','plans','remembers','imagines','directs','tries']).optional(),
+    more:z.boolean().optional(),
+});
+type ChoiceInput={message:string;labels:readonly string[];context:unknown};
+type Match={index:number;quote:string;more:boolean}|'clarify'|null;
+export const CHOICE: Role<ChoiceInput,z.infer<typeof ChoiceAnswer>,Match> = {
+    id:'intent', title:'Campaign action', lane:'core', view:'actor', timeoutMs:30000, maxOutput:1400,
+    prompt:i=>[
+        {role:'system',content:[
+            RULE, JSON_ONLY,
+            'Read the current player message. Use the recent conversation, location, belongings, people, agreements and time to resolve pronouns and shorthand. Context never initiates an action. An earlier hesitation is superseded by a clear present action. Preparatory gestures leading to the same outcome are part of that action. Choose the available action that describes the result even when the player adds details. Index 0 is a valid choice.',
+            'Identify the FIRST current action matching an available option by intent and effect, including an unconventional approach. Allow paraphrases and speech that itself performs the act. Require material terms, recipient, money and consent to agree. Do not treat a plan, wish, memory, reported speech, attempt without a result, or question about an action as performing it.',
+            'For several actions quote only the first match and set more true if another distinct action follows it. The next action will be evaluated against the updated situation. Do not split a single compound option.',
+            'Return {"action":zero-based index or null,"quote":"exact contiguous words from the current message including any negation","certainty":"clear"|"uncertain"|"none","mode":"does"|"says"|"asks"|"refuses"|"plans"|"remembers"|"imagines"|"directs"|"tries","more":false}. Use uncertain only for an actual decision needing clarification. Use none for free play and unrelated messages. Copy the supporting phrase verbatim without rephrasing it. No markdown or commentary.',
+        ].join('\n')},
+        {role:'user',content:material('before',JSON.stringify(i.context))+'\n'+material('actions',JSON.stringify(i.labels.map((label,index)=>({index,label}))))+'\n'+material('message',i.message)},
+    ],
+    answer:ChoiceAnswer,
+    check:(a,i)=>{
+        let value:Match=null;
+        if(a.certainty==='none' || ['plans','remembers','imagines','directs','tries'].includes(a.mode??'')) return {value:null,dropped:[]};
+        // Return the original span even when typography or capitalization differs.
+        const quote=a.quote.trim().replace(/[.!]$/u,'');
+        const pattern=quote.replace(/[.*+?^{}$()|[\]\\]/g,'\\$&').replace(/['’]/gu,"['’]");
+        const source=quote.length>=2 ? new RegExp(pattern,'iu').exec(i.message)?.[0] : undefined;
+        if(source) {
+            if(a.certainty==='uncertain') value='clarify';
+            else if(a.certainty==='clear' && a.action!==null && a.action<i.labels.length)
+                value={index:a.action,quote:source,more:!!a.more};
+        }
+        if(value===null) return {value:null,dropped:['choice: its quote is not in the text'],unreadable:true};
+        return {value,dropped:[]};
+    },
+    fallback:()=>null,
+};
+
+
 export type IntentInput = Readonly<{ message: string; rules: Reading; things: readonly Known[]; people: readonly Known[]; before: string }>;
 const IntentAnswer = z.object({
     parts: z.array(z.object({ quote: Str(2000), mode: z.enum(MODES), act: Str(80).nullish(), object: Str(200).nullish(), to: Str(200).nullish() })).max(40),

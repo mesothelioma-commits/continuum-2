@@ -42,6 +42,10 @@ export type Scene = Readonly<{
     trackerRetry?: boolean;
     piercingSight?:ReadonlyMap<string,string|null>;
     campaignGuidance?:string;
+    references?:readonly string[];
+    inheritedLore?:ReturnType<typeof import('@cn2/modules').activePacks>;
+    resolvedCampaign?:boolean;
+    deliberating?:boolean;
     /** Earlier unread changes must be planned first. This reply starts at attempt one in the queue. */
     deferTracking?: boolean;
     /** Only the turn service can persist a job for a slow first read. */
@@ -114,6 +118,8 @@ export type Proposal =
     | Readonly<{ kind: 'nothing'; why: string; retry: boolean; /** The owner's limit or pause holds it; nothing was sent. */ waits: boolean; ambiguous: boolean; trace: Trace }>;
 
 export interface Director {
+    /** Propose a single currently available player action. No targets or effects leave the engine. */
+    campaignIntent?(scene: Scene, labels: readonly string[], signal: AbortSignal): Promise<{index:number;quote:string;more:boolean} | 'clarify' | 'limit' | null>;
     /** What it writes holds nothing to keep from anyone and changes nothing: it may be shown to all as it is written (the mock). */
     readonly open?: boolean;
     /** The player's turn: interpret, compose, draft, read, check, correct. `onText` gets the provisional draft as it is written. */

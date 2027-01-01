@@ -36,11 +36,20 @@ function hit(key:string, text:string) {
     return re.test(text);
 }
 
-export function lore(packs:ReadonlyArray<{pack:Pick<Pack,'id'|'lore'|'loreNote'|'loreLimit'>}>, recent:string, latest:string, total=6, maxChars=5000) {
-    if (total <= 0) return "";
+export function lore(packs:ReadonlyArray<{pack:Pick<Pack,'id'|'lore'|'loreNote'|'loreLimit'>}>, recent:string, latest:string, total=6, maxChars=5000, references:readonly string[]=[]) {
+    total-=references.length;
+    maxChars-=references.reduce((n,t)=>n+t.length+1,0);
+    if (total <= 0 || maxChars<=0) return "";
+    const normalize=(s:string)=>s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+    const existing=references.map(normalize);
+
     const matches=packs.flatMap(({pack}) => (pack.lore??[]).flatMap((entry,order)=>{
         const n=entry.keys.filter(k=>hit(k,recent)).length;
         const late=entry.keys.filter(k=>hit(k,latest)).length;
+        if(n && existing.length) {
+            const body=normalize(entry.text);
+            if(existing.some(t=>t.includes(body)||body.includes(t))) return [];
+        }
         return n ? [{pack,order,fresh:Number(late>0),score:n+late,line:'- '+entry.title+': '+entry.text}] : [];
     })).sort((a,b)=>b.fresh-a.fresh || b.score-a.score || a.order-b.order);
     const used=new Map<string,number>(), notes=new Set<string>(), lines:string[]=[];
@@ -187,7 +196,7 @@ function needsContinuity(scene:Scene){
 }
 
 export function narrationPacks(scene:Scene) {
-    const packs=activePacks(scene.state.bundle);
+    const packs=[...activePacks(scene.state.bundle),...scene.inheritedLore??[]];
     const guard=needsContinuity(scene) ?
         'Respect the current room, worn layers and actual holders. Follow stated changes in order. Never invent a prior move, wardrobe change, consent or player action to bridge a gap. Keep screen content separate from people in the room. Pending submissions are not approvals. A timer or playback length is not the current time. Check spacing, language and names before responding.' : '';
     if(!packs.length) return {text:guard,avoid:[],words:0};
@@ -228,7 +237,7 @@ export function narrationPacks(scene:Scene) {
     if(avoid.size) out.add('Avoid these phrases: '+[...avoid].join(', '));
     const {loreTotal,loreChars}=packSettings(scene.state.bundle);
     const summary=scene.supersededScene?'':(scene.state.world['scene'] as {summary?:string}|undefined)?.summary??'';
-    out.add(lore(packs,[...scene.lines.slice(-3).map(l=>l.text),scene.player,summary].join('\n'),scene.player,loreTotal,loreChars));
+    out.add(lore(packs,[...scene.lines.slice(-3).map(l=>l.text),scene.player,summary].join('\n'),scene.player,loreTotal,loreChars,scene.references));
     if(guard)out.add(guard);
     return {text:[...out].filter(Boolean).join('\n'),avoid:[...avoid],words};
 }

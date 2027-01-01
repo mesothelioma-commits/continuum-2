@@ -1,0 +1,375 @@
+{
+  "id": "lore-vehicles",
+  "title": "Lore: Vehicles, generations and trims",
+  "kind": "narration",
+  "version": "1.0.0",
+  "describe": "Model families, chassis codes, market names, factory variants and identification. Includes Japanese, Korean, European and North American vehicles.",
+  "loreLimit": 3,
+  "loreNote": "Use only relevant details. Established campaign facts, modifications and individual knowledge take precedence. Never infer ownership, permission, exact specifications or successful work from a reference.",
+  "lore": [
+    {
+      "id": "vehicles-1",
+      "title": "Vehicle identity",
+      "keys": [
+        "model year",
+        "build plate",
+        "VIN",
+        "chassis code",
+        "trim level"
+      ],
+      "text": "Record market, model year, chassis, body, engine, gearbox and trim separately. Build date and registration year can differ. Badges and swapped parts are weaker evidence than records."
+    },
+    {
+      "id": "vehicles-2",
+      "title": "RX-7 first generation",
+      "keys": [
+        "SA22C",
+        "FB RX-7",
+        "RX-7 FB",
+        "GSL-SE",
+        "first gen RX7"
+      ],
+      "text": "SA and FB distinguish early and revised first-generation cars in enthusiast usage. The North American GSL-SE paired the larger fuel-injected 13B with a distinct equipment package. Other first-generation cars commonly used a 12A."
+    },
+    {
+      "id": "vehicles-3",
+      "title": "RX-7 second generation",
+      "keys": [
+        "FC3S",
+        "FC RX-7",
+        "RX-7 FC",
+        "Turbo II",
+        "FC3C",
+        "FC RX7",
+        "RX7 FC"
+      ],
+      "text": "FC hatchbacks and convertibles differ. Turbo II denotes a factory turbocharged version in North America. A vented hood alone does not identify one. Series 4 and 5 parts can differ."
+    },
+    {
+      "id": "vehicles-4",
+      "title": "RX-7 third generation",
+      "keys": [
+        "FD3S",
+        "FD RX-7",
+        "RX-7 FD",
+        "13B-REW",
+        "FD RX7",
+        "RX7 FD"
+      ],
+      "text": "The FD used a sequential twin-turbo rotary in factory form. A single-turbo conversion changes plumbing and response. Spirit R is a specific late Japanese edition, not a generic trim name."
+    },
+    {
+      "id": "vehicles-5",
+      "title": "RX-8",
+      "keys": [
+        "RX-8",
+        "RX8",
+        "Renesis"
+      ],
+      "text": "The RX-8 has rear-hinged access doors and a naturally aspirated RENESIS rotary. Its side exhaust ports distinguish it from earlier production RX-7 designs."
+    },
+    {
+      "id": "vehicles-6",
+      "title": "MX-5 Miata",
+      "keys": [
+        "Miata",
+        "MX-5",
+        "MX5",
+        "Eunos Roadster"
+      ],
+      "text": "NA has pop-up headlights, NB fixed lights, NC offered a power retractable hardtop, and ND includes the RF retractable fastback. Roadster and Miata names depend on market."
+    },
+    {
+      "id": "vehicles-7",
+      "title": "Supra heritage",
+      "keys": [
+        "A70",
+        "Mk3 Supra",
+        "third generation Supra",
+        "MA70",
+        "JZA70"
+      ],
+      "text": "A70 marks the first standalone Supra generation after the Celica connection. Engine offerings included the 7M family and, in Japan, 1JZ turbo variants. Do not infer an A80 engine from a turbo badge."
+    },
+    {
+      "id": "vehicles-8",
+      "title": "Supra fourth generation",
+      "keys": [
+        "A80",
+        "JZA80",
+        "Mk4 Supra",
+        "Mk IV Supra",
+        "Supra Turbo",
+        "2JZ-GTE",
+        "MKIV Supra",
+        "Mk IV"
+      ],
+      "text": "A80 road cars included naturally aspirated GE and twin-turbo GTE versions. A six-speed manual was one combination. Market, year and later swaps matter for turbo and driveline identification."
+    },
+    {
+      "id": "vehicles-9",
+      "title": "GR Supra",
+      "keys": [
+        "GR Supra",
+        "A90 Supra",
+        "A91 Supra",
+        "Mk5 Supra"
+      ],
+      "text": "The revived two-seat Supra shares architecture with the BMW Z4. Four-cylinder and straight-six versions exist. A91 can refer to a special edition within this generation."
+    },
+    {
+      "id": "vehicles-10",
+      "title": "GR Corolla",
+      "keys": [
+        "GR Corolla",
+        "GR-FOUR",
+        "G16E-GTS"
+      ],
+      "text": "The GR Corolla uses a turbo three-cylinder and variable all-wheel drive. Its wider body and driveline differ from ordinary Corolla hatchbacks. Differential equipment and gearbox choices vary by year."
+    },
+    {
+      "id": "vehicles-11",
+      "title": "AE86",
+      "keys": [
+        "AE86",
+        "Hachiroku",
+        "Sprinter Trueno",
+        "Corolla Levin"
+      ],
+      "text": "Rear-drive AE86 coupes and hatchbacks appeared as fixed-light Levin and retractable-light Trueno models in Japan. The modern Toyota 86 is a later design."
+    },
+    {
+      "id": "vehicles-12",
+      "title": "86 siblings",
+      "keys": [
+        "Scion FR-S",
+        "GT86",
+        "Toyota 86",
+        "GR86",
+        "Subaru BRZ"
+      ],
+      "text": "The original 86, FR-S and BRZ used a 2.0 flat-four. GR86 and second-generation BRZ moved to 2.4. Shared architecture still allows different damping, electronics and trims."
+    },
+    {
+      "id": "vehicles-13",
+      "title": "Integra",
+      "keys": [
+        "Integra",
+        "DC2",
+        "DC5",
+        "Acura RSX",
+        "RSX Type S"
+      ],
+      "text": "DC2-era Type R cars used a high-revving B-series engine. The DC5 generation used K-series power and appeared as the Acura RSX in North America. RSX Type-S and Japanese Type R differ."
+    },
+    {
+      "id": "vehicles-14",
+      "title": "Civic Type R",
+      "keys": [
+        "Civic Type R",
+        "EK9",
+        "EP3",
+        "FD2",
+        "FK8",
+        "FL5"
+      ],
+      "text": "EK9 was a naturally aspirated hatch. EP3 and Japanese FD2 used naturally aspirated K-series engines in different bodies. FK8 and FL5 are turbocharged front-drive hatchbacks."
+    },
+    {
+      "id": "vehicles-15",
+      "title": "NSX",
+      "keys": [
+        "Honda NSX",
+        "Acura NSX",
+        "NA1 NSX",
+        "NA2 NSX",
+        "NSX"
+      ],
+      "text": "First-generation NSX cars are mid-engine rear-drive V6 models with aluminum construction. The second generation combines a turbo V6 with electric motors and all-wheel drive."
+    },
+    {
+      "id": "vehicles-16",
+      "title": "Veloster",
+      "keys": [
+        "Veloster",
+        "Veloster N",
+        "Veloster Turbo"
+      ],
+      "text": "The asymmetric hatch has an additional rear side door on one side. Veloster N is a separate performance model from the Turbo or N Line designation. Manual and wet dual-clutch N versions exist."
+    },
+    {
+      "id": "vehicles-17",
+      "title": "Skyline GT-R",
+      "keys": [
+        "Skyline GT-R",
+        "Skyline GTR",
+        "BNR32",
+        "BCNR33",
+        "BNR34",
+        "RB26DETT",
+        "R32 GT-R",
+        "R34 GT-R"
+      ],
+      "text": "R32 through R34 GT-Rs used a twin-turbo straight-six and electronically managed all-wheel drive. Many other Skylines were rear-drive. An R34 body alone does not make a GT-R."
+    },
+    {
+      "id": "vehicles-18",
+      "title": "Nissan GT-R",
+      "keys": [
+        "R35",
+        "VR38DETT"
+      ],
+      "text": "The R35 dropped the Skyline name. Its twin-turbo V6 and rear dual-clutch transaxle distinguish it from the earlier inline-six generation."
+    },
+    {
+      "id": "vehicles-19",
+      "title": "Nissan Z",
+      "keys": [
+        "350Z",
+        "370Z",
+        "Fairlady Z",
+        "Z33",
+        "Z34",
+        "Nissan Z"
+      ],
+      "text": "Z33 and Z34 identify the 350Z and 370Z families. Both offered coupe and roadster bodies in some markets. The later Z uses a turbo V6."
+    },
+    {
+      "id": "vehicles-20",
+      "title": "Silvia family",
+      "keys": [
+        "S13",
+        "S14",
+        "S15",
+        "240SX",
+        "180SX",
+        "Nissan Silvia"
+      ],
+      "text": "S-chassis coupe and fastback names vary by market. North American 240SX cars originally used KA engines. An SR swap or front-end conversion does not change the original shell."
+    },
+    {
+      "id": "vehicles-21",
+      "title": "Evo",
+      "keys": [
+        "Lancer Evolution",
+        "Evo VIII",
+        "Evo IX",
+        "Evo X",
+        "4G63T"
+      ],
+      "text": "Evolution I through IX used a turbo 4G63 family engine. The X moved to the 4B11T. Differential systems and available transmissions vary by generation."
+    },
+    {
+      "id": "vehicles-22",
+      "title": "WRX and STI",
+      "keys": [
+        "Impreza WRX",
+        "WRX STI",
+        "Subaru WRX",
+        "EJ257"
+      ],
+      "text": "WRX and STI are distinct specifications. Body style, engine family, differential controls and gearbox vary across markets. A hood scoop is poor evidence of an STI."
+    },
+    {
+      "id": "vehicles-23",
+      "title": "AZ-1",
+      "keys": [
+        "AZ-1",
+        "Autozam",
+        "Cara PG6SA"
+      ],
+      "text": "The AZ-1 is a tiny mid-engine kei coupe with gullwing doors and a turbo three-cylinder. The related Suzuki Cara shares its unusual architecture."
+    },
+    {
+      "id": "vehicles-24",
+      "title": "Sierra",
+      "keys": [
+        "GMC Sierra",
+        "Sierra 1500",
+        "Sierra HD",
+        "Sierra Denali",
+        "Sierra AT4",
+        "Sierra truck"
+      ],
+      "text": "1500, 2500HD and 3500HD denote distinct truck classes. Denali and AT4 are trim families. Cab, bed, axle, powertrain and equipment determine the individual truck’s capacities."
+    },
+    {
+      "id": "vehicles-25",
+      "title": "Mustang",
+      "keys": [
+        "Mustang GT",
+        "Mustang EcoBoost",
+        "Dark Horse",
+        "S550 Mustang",
+        "S650 Mustang"
+      ],
+      "text": "S550 and S650 distinguish successive modern generations. EcoBoost, GT and Dark Horse use different powertrain or chassis packages. A body kit does not establish a factory edition."
+    },
+    {
+      "id": "vehicles-26",
+      "title": "Corvette",
+      "keys": [
+        "Corvette",
+        "C7 Stingray",
+        "C8 Stingray",
+        "Corvette Z06"
+      ],
+      "text": "C7 used a front engine with rear transaxle. C8 places the engine behind the seats. Stingray and Z06 names recur across generations with very different engines."
+    },
+    {
+      "id": "vehicles-27",
+      "title": "BMW M3",
+      "keys": [
+        "BMW M3",
+        "E30 M3",
+        "E46 M3",
+        "E92 M3",
+        "F80 M3",
+        "G80 M3"
+      ],
+      "text": "E30 used a four-cylinder, E46 a straight-six, E92 a V8, and F80 and G80 turbo sixes. M Sport trim on a standard model is a separate equipment package."
+    },
+    {
+      "id": "vehicles-28",
+      "title": "Golf performance trims",
+      "keys": [
+        "Golf GTI",
+        "Golf R",
+        "Golf R32",
+        "Volkswagen GTI"
+      ],
+      "text": "Modern GTI models generally use front drive. Golf R adds all-wheel drive. The older Golf R32 used a narrow-angle six, unlike the later turbo four-cylinder R."
+    },
+    {
+      "id": "vehicles-29",
+      "title": "911 families",
+      "keys": [
+        "Porsche 911",
+        "Carrera 4",
+        "911 GT3",
+        "911 Turbo"
+      ],
+      "text": "Carrera 4 denotes all-wheel drive. Turbo is a model line even when ordinary Carreras also use turbocharging. GT3 emphasizes a high-revving naturally aspirated engine and track-focused chassis."
+    },
+    {
+      "id": "vehicles-30",
+      "title": "RX-7 identification",
+      "keys": [
+        "RX-7",
+        "RX7",
+        "RX 7",
+        "Mazda RX-7",
+        "Mazda RX7"
+      ],
+      "text": "The RX-7 spans three different chassis generations. Establish the body, market, year and modifications before applying engine, suspension or turbo details. RX-8 is a different car."
+    },
+    {
+      "id": "vehicles-31",
+      "title": "Supra identification",
+      "keys": [
+        "Supra"
+      ],
+      "text": "Celica Supra, standalone A70, A80 and the later GR Supra belong to distinct periods. Use the chassis and installed engine to distinguish them before assuming factory equipment."
+    }
+  ]
+}

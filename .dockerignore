@@ -3,6 +3,8 @@
 **/test-results
 .git
 scratch
+private-campaigns
+.codex-attachments
 spikes
 evidence
 fixtures
@@ -11,3 +13,11 @@ registers
 tests
 *.sqlite*
 .env
+
+**/campaigns
+**/private-campaigns
+**/.codex-attachments
+**/*.private.json
+**/*.campaign.json
+**/*.story.json
+**/*.bundle.json

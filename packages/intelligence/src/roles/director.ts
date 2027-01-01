@@ -9,7 +9,7 @@ import { trackerBudget, dialoguePlan, isComplete, stage } from '@cn2/application
 import { buildRecords, type RecordStore } from '../memory/records.ts';
 import { dueWork, runBackground } from './background.ts';
 import { actorView, composeNarration } from './context.ts';
-import { CHARACTER, EDIT, EXTRACT, EXTRACT_CAP, INTENT, REVIEW, applyEdits, type CharacterNote, type Extracted, type Reviewed } from './core.ts';
+import { CHOICE, CHARACTER, EDIT, EXTRACT, EXTRACT_CAP, INTENT, REVIEW, applyEdits, type CharacterNote, type Extracted, type Reviewed } from './core.ts';
 import { copyWarnings, echoes, periodMismatch } from './prose.ts';
 import { identity, notShown, heldFinding, evidenceOf, secretsTold, timeEdits } from './evidence.ts';
 import { expandAct, trackerPacks } from './packs.ts';
@@ -263,8 +263,8 @@ export function director(d: DirectorDeps): Director {
         // 1. The newest message, read by rules; by a model where they leave something open.
         const things = thingsOf(scene), people = peopleOf(scene);
         let reading = readMessage(scene.player, things, people);
-        if (needsModel(reading) && d.models.ready('intent')) reading = did(await runRole(d.models, INTENT, { message: scene.player, rules: reading, things, people, before: scene.lines.at(-1)?.text ?? '' }, meta, signal));
-        const ask = mustAsk(reading);
+        if (!scene.resolvedCampaign && needsModel(reading) && d.models.ready('intent')) reading = did(await runRole(d.models, INTENT, { message: scene.player, rules: reading, things, people, before: scene.lines.at(-1)?.text ?? '' }, meta, signal));
+        const ask = scene.resolvedCampaign ? null : mustAsk(reading);
         if (ask) return stop('clarify', ask);
         if (signal.aborted) return stop('interrupted', 'Stopped before anything was written.');
 
@@ -547,6 +547,29 @@ export function director(d: DirectorDeps): Director {
     }
 
     return {
+        async campaignIntent(scene,labels,signal) {
+            if (!d.models.ready('intent')) return null;
+            const {player,present,names,now}=scene.frame;
+            const visible=scene.sections.filter(s=>['now','due','schedule','deals','objects'].includes(s.id))
+                .flatMap(s=>s.lines.filter(l=>l.for==='all'||(player && Array.isArray(l.for) && l.for.includes(player))).map(l=>l.text));
+            const carried=scene.sections.find(s=>s.id==='present')?.lines.find(l=>l.id==='present:'+player && l.for==='all')?.text;
+            const continuity=scene.state.world['continuity'] as {plans?:readonly {who:string;title:string;at:string;review:boolean}[]} | undefined;
+            const plans=continuity?.plans?.filter(x=>x.who===player).map(({title,at,review})=>({title,at,review}));
+            const context={now,people:present.map(id=>names[id]),visible,carried,plans,
+                recent:scene.lines.slice(-8).map(l=>({role:l.role,text:l.text.slice(-1200)}))};
+            const input={message:scene.player,labels,context};
+            const meta={storyId:scene.storyId,attemptId:scene.attemptId};
+            let result=await runRole(d.models,CHOICE,input,meta,signal);
+            // Retry only a completed, unusable response, never uncertain transport or a valid no-match.
+            if(!result.ok && result.retry && !result.ambiguous && !result.waits && !signal.aborted &&
+                result.step.receipt?.finish==='stop') {
+                const retry={...CHOICE,prompt:()=>CHOICE.prompt(input).map(m=>m.role==='system' ?
+                    {...m,content:m.content+'\nPrevious format unusable. Return one object with action, quote, certainty, mode and more. Copy the quote from the current message exactly. If there is no matching action use null and certainty none.'}:m)};
+                result=await runRole(d.models,retry,input,meta,signal);
+            }
+            if (result.waits) return 'limit';
+            return result.ok ? result.value : 'clarify';
+        },
         turn, track,
         due: (scene: Scene, reply: string, ops: readonly Operation[]): Background[] => dueWork(scene, reply, ops).filter(b => d.models.ready(ROLE_OF[b])),
         background: (role: Background, scene: Scene, signal: AbortSignal): Promise<Proposal> => runBackground(d, role, scene, storeOf(d.catalog, scene), signal),

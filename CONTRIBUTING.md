@@ -12,6 +12,8 @@ Keep credentials, databases, model traces, private story text and identifying sc
 
 ## Find the right place
 
+Use the main `continuum-2` checkout. Keep private campaigns, exports, attachments and operator data outside it. Use synthetic fixtures for development. Review the staged file list and content before publishing. Ignore rules do not protect files already tracked by Git.
+
 Read the [repository rules](CLAUDE.md), [roadmap](docs/DEVELOPMENT-ROADMAP.md), [architecture](docs/ARCHITECTURE.md), [requirements](docs/PRODUCT-REQUIREMENTS.md) and the [standalone app decision](decisions/ADR-0002-standalone-app.md) and related records. Check the [ledger](registers/backlog.json) for dependencies and existing ticket IDs.
 
 | Change | Start here |

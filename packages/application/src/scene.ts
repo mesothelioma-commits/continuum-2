@@ -3,7 +3,8 @@
 // call from stored history; nothing here is kept between calls.
 import { effective, type Context, type HistoryEvent, type State } from '@cn2/core';
 import { headOf } from './change.ts';
-import { CATALOG, piercingSight, promptSections, sceneFrame } from '@cn2/modules';
+import { inheritedLore } from './lore-defaults.ts';
+import { packSettings, CATALOG, piercingSight, promptSections, sceneFrame } from '@cn2/modules';
 import type { AiSettings, Scene, StoryLine, StoryNote, Trace } from './director.ts';
 import type { Derivation, Ports } from './ports.ts';
 import { settingsOf } from './settings.ts';
@@ -108,6 +109,32 @@ export function sceneAt(p: Ports, o: SceneOf, given: { state?: State; talk?: rea
     const state = given.state ?? stateAt(p, o.branchId, o.seq);
     const lines = given.talk ?? dialogue(p, state.lines);
     const recent = `${lines.slice(-4).map(l => l.text).join('\n')}\n${o.player}`;
+    const run=p.library.instance(o.storyId);
+    // Public reference only. Match complete terms, never execute package expressions.
+    const words=(s:string)=>' '+s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim()+' ';
+    const context=words(recent), latest=words(o.player);
+    const {loreTotal,loreChars}=packSettings(state.bundle);
+    const matches=(term:string,normalized:string,raw:string)=>{
+        const t=words(term);
+        if(t.length<=2 || !normalized.includes(t)) return false;
+        // Short all-capital initialisms must not match ordinary words such as "can".
+        return !/^[A-Z]{2,3}$/.test(term) || raw.split(/[^\p{L}\p{N}]+/u).includes(term) ||
+            (term==='CAN' && normalized.includes(' can bus '));
+    };
+    const scored=(run?.script.lore??[]).flatMap(e=>{
+        const n=e.terms.filter(t=>matches(t,context,recent)).length;
+        const fresh=e.terms.some(t=>matches(t,latest,o.player));
+        return n ? [{text:e.text,n,fresh}] : [];
+    }).sort((a,b)=>Number(b.fresh)-Number(a.fresh)||b.n-a.n);
+    const lore:string[]=[];
+    let used=0;
+    for(const e of scored){
+        if(lore.length>=Math.min(6,loreTotal)) break;
+        if(!lore.includes(e.text) && used+e.text.length+1<=loreChars){
+            lore.push(e.text);
+            used+=e.text.length+1;
+        }
+    }
     const frame = sceneFrame(CATALOG, state.bundle, state.world);
     const events=given.events ?? p.history.events(o.branchId,o.seq);
     const scene=state.world['scene'] as {summary?:string}|undefined;
@@ -115,7 +142,8 @@ export function sceneAt(p: Ports, o: SceneOf, given: { state?: State; talk?: rea
     const promptWorld=superseded ? {...state.world,scene:{...scene,summary:''}} : state.world;
     return {
         piercingSight:piercingSight(CATALOG,state.bundle,state.world,frame.player),
-        campaignGuidance: p.library.instance(o.storyId)?.guidance ?? '',
+        inheritedLore:inheritedLore(p,o.storyId,state.bundle,run),references:lore,
+        campaignGuidance: [run?.guidance,...lore].filter(Boolean).join('\n'),
         storyId: o.storyId, attemptId: o.attemptId, branchId: o.branchId, head: o.seq, state, events, lines, supersededScene:superseded,
         frame, sections: promptSections(CATALOG, state.bundle, promptWorld, { recent }),
         notes: notesOf(p, o.branchId, state), settings: aiSettings(p, o.storyId), player: o.player,

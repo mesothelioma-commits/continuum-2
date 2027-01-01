@@ -1,0 +1,297 @@
+{
+  "id": "lore-weapons",
+  "title": "Lore: Firearms, weapons and action continuity",
+  "kind": "narration",
+  "version": "1.0.0",
+  "describe": "Descriptive vocabulary, historical and sporting distinctions, props, safe storage, provenance and scene continuity.",
+  "loreLimit": 3,
+  "loreNote": "Use only relevant details. Established campaign facts, modifications and individual knowledge take precedence. Never infer ownership, permission, exact specifications or successful work from a reference.",
+  "lore": [
+    {
+      "id": "weapons-1",
+      "title": "Identification",
+      "keys": [
+        "firearm",
+        "handgun",
+        "long gun",
+        "weapon identification",
+        "gun",
+        "weapon"
+      ],
+      "text": "Separate what a witness saw from a verified make, model and chambering. Lighting, distance, clothing and perspective limit identification. Similar silhouettes can describe different objects."
+    },
+    {
+      "id": "weapons-2",
+      "title": "Pistol and revolver",
+      "keys": [
+        "pistol",
+        "revolver",
+        "sidearm"
+      ],
+      "text": "A revolver has a rotating cylinder with multiple chambers. Most modern self-loading pistols use a fixed chamber and a magazine. A witness may use pistol loosely."
+    },
+    {
+      "id": "weapons-3",
+      "title": "Rifle and carbine",
+      "keys": [
+        "rifle",
+        "carbine",
+        "long rifle"
+      ],
+      "text": "Rifle describes a shoulder arm with a rifled bore. Carbine often denotes a shorter pattern. The label alone does not establish action type, cartridge or legal classification."
+    },
+    {
+      "id": "weapons-4",
+      "title": "Shotgun vocabulary",
+      "keys": [
+        "shotgun",
+        "smoothbore",
+        "scattergun"
+      ],
+      "text": "Many shotguns use smooth bores and gauge designations. Exceptions include rifled barrels and the bore-based .410 name. Gauge is not a count of pellets."
+    },
+    {
+      "id": "weapons-5",
+      "title": "Action names",
+      "keys": [
+        "bolt-action",
+        "lever-action",
+        "pump-action",
+        "break-action"
+      ],
+      "text": "These terms distinguish broad mechanical families. They do not identify an exact firearm, its current condition or its ammunition."
+    },
+    {
+      "id": "weapons-6",
+      "title": "Self-loading terminology",
+      "keys": [
+        "semi-automatic",
+        "semiautomatic",
+        "full-auto",
+        "automatic firearm"
+      ],
+      "text": "Semiautomatic and automatic describe different firing behavior. External styling does not establish that distinction. Use uncertain language unless the mechanism is known."
+    },
+    {
+      "id": "weapons-7",
+      "title": "Cartridge terminology",
+      "keys": [
+        "cartridge",
+        "bullet casing",
+        "spent casing",
+        "ammunition"
+      ],
+      "text": "A complete small-arms cartridge normally includes a case, primer, propellant and projectile. Bullet refers to the projectile. A case on the ground is distinct from a recovered projectile."
+    },
+    {
+      "id": "weapons-8",
+      "title": "Magazine and clip",
+      "keys": [
+        "gun magazine",
+        "rifle magazine",
+        "pistol magazine",
+        "spare mag",
+        "magazine well",
+        "stripper clip"
+      ],
+      "text": "A magazine holds ammunition for feeding. A clip groups cartridges and is a distinct object. Neither the presence nor absence of a magazine establishes chamber status."
+    },
+    {
+      "id": "weapons-9",
+      "title": "Chamber status",
+      "keys": [
+        "chambered",
+        "empty chamber",
+        "unloaded gun",
+        "loaded firearm"
+      ],
+      "text": "Track chamber condition separately from magazine presence. Treat unknown status conservatively. A character’s assurance is a claim unless the condition has been verified."
+    },
+    {
+      "id": "weapons-10",
+      "title": "Caliber labels",
+      "keys": [
+        "caliber",
+        "calibre",
+        "9mm",
+        ".45 ACP",
+        ".22 LR",
+        "chambering"
+      ],
+      "text": "Caliber may be nominal. Similar numbers or units do not establish interchangeability. Preserve the full documented designation and leave uncertain markings unresolved."
+    },
+    {
+      "id": "weapons-11",
+      "title": "Anatomy",
+      "keys": [
+        "firearm frame",
+        "gun barrel",
+        "trigger guard",
+        "receiver marking",
+        "gunstock"
+      ],
+      "text": "Frame or receiver, barrel, stock and trigger guard describe different components. A marking on one component does not establish the provenance of the entire assembly."
+    },
+    {
+      "id": "weapons-12",
+      "title": "Sights and optics",
+      "keys": [
+        "iron sights",
+        "red dot sight",
+        "telescopic sight",
+        "rifle scope"
+      ],
+      "text": "An iron sight is mechanical. A red-dot optic presents an aiming reference without necessarily magnifying. A telescopic sight magnifies. An optic does not establish user proficiency."
+    },
+    {
+      "id": "weapons-13",
+      "title": "Sound",
+      "keys": [
+        "gunshot",
+        "gunfire",
+        "suppressor",
+        "silencer"
+      ],
+      "text": "A suppressor does not make gunfire silent. Perceived sound depends on surroundings, distance and hearing protection. Reflections make direction and shot counts uncertain."
+    },
+    {
+      "id": "weapons-14",
+      "title": "Continuity",
+      "keys": [
+        "round count",
+        "shots fired",
+        "ammunition count",
+        "empty magazine"
+      ],
+      "text": "Record only established starting quantities and confirmed changes. Keep separate inventories per object and person. Echoes, interruptions and overlapping reports can make a total uncertain."
+    },
+    {
+      "id": "weapons-15",
+      "title": "Possession",
+      "keys": [
+        "holster",
+        "gun case",
+        "weapon locker",
+        "gun safe"
+      ],
+      "text": "Keep the object, container, lock state, custodian and access permission separate. Knowing where an item is stored does not put it in a character’s possession."
+    },
+    {
+      "id": "weapons-16",
+      "title": "Storage",
+      "keys": [
+        "firearm storage",
+        "gun lock",
+        "trigger lock",
+        "range safety"
+      ],
+      "text": "Keep firearms secured against unauthorized access, unloaded in locked storage with ammunition secured separately. Treat every firearm as loaded. Never infer safety from appearance."
+    },
+    {
+      "id": "weapons-17",
+      "title": "Range language",
+      "keys": [
+        "range officer",
+        "firing line",
+        "cold range",
+        "cease fire"
+      ],
+      "text": "A range officer supervises the session. A cease-fire interrupts activity. Follow posted rules and staff direction. Eye and hearing protection are part of the setting."
+    },
+    {
+      "id": "weapons-18",
+      "title": "Props and replicas",
+      "keys": [
+        "prop gun",
+        "blank cartridge",
+        "replica firearm",
+        "airsoft",
+        "training replica"
+      ],
+      "text": "A replica, inert training object, airsoft device and blank-firing firearm are different categories. Blanks can cause serious injury. A prop label is no guarantee of safety."
+    },
+    {
+      "id": "weapons-19",
+      "title": "History",
+      "keys": [
+        "flintlock",
+        "percussion lock",
+        "musket",
+        "antique firearm"
+      ],
+      "text": "Flint and percussion identify historical ignition systems. Many military muskets were smoothbore, with rifled variants also existing. A reproduction may look period-correct while being modern."
+    },
+    {
+      "id": "weapons-20",
+      "title": "Provenance",
+      "keys": [
+        "serial marking",
+        "proof mark",
+        "armory record",
+        "chain of custody"
+      ],
+      "text": "Manufacturer marks, inspection marks and inventory identifiers serve different purposes. Preserve uncertainty about ownership and record each documented transfer without inventing a match."
+    },
+    {
+      "id": "weapons-21",
+      "title": "Sword anatomy",
+      "keys": [
+        "sword",
+        "longsword",
+        "pommel",
+        "crossguard",
+        "scabbard"
+      ],
+      "text": "The hilt includes the grip and guard, often with a pommel. A scabbard protects the blade. A carried scabbard may be empty, and decorative fittings do not establish age."
+    },
+    {
+      "id": "weapons-22",
+      "title": "Blade terminology",
+      "keys": [
+        "folding knife",
+        "fixed blade",
+        "knife sheath",
+        "blade tang",
+        "dagger",
+        "knife",
+        "knives"
+      ],
+      "text": "A folding blade pivots into a handle. A fixed blade extends into the handle through its tang. A sheath and the object it carries have separate locations and histories."
+    },
+    {
+      "id": "weapons-23",
+      "title": "Bows",
+      "keys": [
+        "longbow",
+        "recurve bow",
+        "compound bow",
+        "crossbow",
+        "quiver"
+      ],
+      "text": "Recurve describes curved limb tips, while a compound bow uses a cable and cam system. A crossbow is stock-mounted. Keep the bow, quiver and individual projectiles distinct."
+    },
+    {
+      "id": "weapons-24",
+      "title": "Protective equipment",
+      "keys": [
+        "body armor",
+        "body armour",
+        "ballistic vest",
+        "protective plate",
+        "riot shield"
+      ],
+      "text": "Coverage, documented rating, fit and condition matter. Protective equipment is neither universal nor proof against injury. A carrier does not establish which protective inserts are present."
+    },
+    {
+      "id": "weapons-25",
+      "title": "Legal and social context",
+      "keys": [
+        "weapon permit",
+        "firearm license",
+        "concealed carry",
+        "weapons law"
+      ],
+      "text": "Possession, transport, storage and public carry are separate questions. Use the established jurisdiction and period. Do not invent legal authority from equipment, employment or past experience."
+    }
+  ]
+}

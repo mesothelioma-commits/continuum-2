@@ -48,6 +48,18 @@ The HTTP envelope is limited to 16 MiB. Validation bounds nesting to 32 and visi
 
 At new launch, explicitly configured enabled channels are materialized when no platform selection operation was supplied. Disabled platforms stay disabled. An unregistered outlet can hold a handle while awaiting verification. Keep pending status in an open story thread until an actual response. A profile or tolerance referencing a known bundled substance can supply its missing definition at setup when there is no explicit pack selection for it. Authored definitions take precedence. Older saves retain their recorded setup.
 
+## Private installations and interactive editions
+
+For an operator-managed distribution edition, keep the source outside the web root. Set `CN2_DATA_DIR` to the initialized data directory. Run `node apps/server/src/install-campaign.ts <account> <path>` for the preview, then repeat with the returned approval as the final argument. This uses the same validation, account-bound approval and immutable installation as Studio. Only the server reads the file. File, database and backup access can expose unreleased text.
+
+An edition can supply `lore` entries with `terms` and `text`. These are public references. Up to six whole-term matches from the current message and four recent lines supplement narrator guidance. Never put restricted knowledge here.
+
+Narrative nodes may grant stable keys through `grants`. A choice can require all listed threshold groups, each written as `{"of":["first","second","third"],"count":2}`, or hide itself when any key in `unless` has been earned. Repeated keys count once. Only reached nodes on the current branch contribute. A `pendingOrder` condition matches a currently ordered item by order name. Use unique names. The client submits the index of the visible option at the displayed head. A choice with `operations` plans up to 50 native commands as the owner and commits both lines and the effects together. Do not use a choice to duplicate changes already made through free play.
+
+An optional `race` specifies vehicle, driver, course, surface, tires, condition, opponent, seed, decisions, authored percentage chance and a loss destination. Identical inputs produce the same result. Both outcomes share the choice's operations. Vehicle state and odds are authored inputs, not a live physics calculation.
+
+Profile 1.1 adds clock-driven adult birthdays. Travel 1.2 adds opt-in owner restrictions on named vehicles with one-trip guest permission. Clear those settings before a module downgrade. See the [command reference](modules/OPERATIONS.md).
+
 ## Reusable setups
 
 An edition with an interview offers **Play Preset**, **Customize** and **My Setups**. See [Narrated campaign setup](NARRATED-CAMPAIGN-SETUP.md) for the example, binding rules, premise checks, role selection and replay.

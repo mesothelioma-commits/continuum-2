@@ -969,6 +969,78 @@ Examples (each is a golden fixture in `fixtures/modules`):
 - taken back → ok
 - only the engine marks a yes as impaired → forbidden
 
+## continuity 1.0.0
+
+Agreed calls and plans, driving restrictions, finite supplier stock and document permissions.
+
+- Engine: ^1.0.0
+- Requires: clock ^2.0.0, actor ^1.0.0, place ^1.2.0, phone ^1.0.0, order ^1.1.0, money ^1.0.0, meter ^1.0.0, travel ^1.1.0
+- Works with: none
+- Conflicts with: none
+- Settings: none
+- Model sees: none
+- Selectors: state
+
+| Operation | Schema | Who | What |
+| --- | --- | --- | --- |
+| `continuity.call` | 1 | owner | Agree on one upcoming call. Named participants stay in place until it rings or the commitment is cancelled. |
+| `continuity.wait` | 1 | owner | Wait only the remaining time for the agreed call, or explicitly cancel it. |
+| `continuity.ring` | 1 | system | Ring the agreed call at the exact boundary. |
+| `continuity.plan` | 1 | owner | Accept or renegotiate a named personal plan. A conflict flags it for review without moving it. |
+| `continuity.shift` | 1 | owner | Flag the named person’s overlapping plans when a shift runs late. |
+| `continuity.stock` | 1 | owner | Register a supplier lot once. Available units exclude every uncancelled order. |
+| `continuity.allow` | 1 | owner | Record or revoke permission for one document and one recipient. |
+| `continuity.release` | 1 | owner | Record a single authorized disclosure. Copies and other recipients need separate permission. |
+| `continuity.limit` | 1 | owner | Use a named recovery meter to suspend driving until it reaches zero. |
+| `continuity.block` | 1 | system | Reject a conflicting movement or drive. |
+
+- `continuity.call` payload: `{"type":"object","properties":{"from":{"type":"string","minLength":1,"maxLength":120},"to":{"type":"string","minLength":1,"maxLength":120},"stay":{"maxItems":12,"type":"array","items":{"type":"string","minLength":1,"maxLength":120}},"minutes":{"type":"integer","minimum":1,"maximum":10080}},"required":["from","to","stay","minutes"],"additionalProperties":false}`
+- `continuity.wait` payload: `{"type":"object","properties":{"cancel":{"type":"boolean"}},"additionalProperties":false}`
+- `continuity.ring` payload: `{"type":"object","properties":{},"additionalProperties":false}`
+- `continuity.plan` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"title":{"type":"string","minLength":1,"maxLength":120},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"review":{"type":"boolean"}},"required":["who","title","at"],"additionalProperties":false}`
+- `continuity.shift` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"start":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"end":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"}},"required":["who","start","end"],"additionalProperties":false}`
+- `continuity.stock` payload: `{"type":"object","properties":{"supplier":{"type":"string","minLength":1,"maxLength":120},"item":{"type":"string","minLength":1,"maxLength":120},"units":{"type":"integer","minimum":0,"maximum":9007199254740991},"cents":{"type":"integer","exclusiveMinimum":0,"maximum":9007199254740991},"account":{"type":"string","minLength":1,"maxLength":120}},"required":["supplier","item","units","cents","account"],"additionalProperties":false}`
+- `continuity.allow` payload: `{"type":"object","properties":{"document":{"type":"string","minLength":1,"maxLength":120},"recipient":{"type":"string","minLength":1,"maxLength":120},"revoke":{"type":"boolean"}},"required":["document","recipient"],"additionalProperties":false}`
+- `continuity.release` payload: `{"type":"object","properties":{"document":{"type":"string","minLength":1,"maxLength":120},"recipient":{"type":"string","minLength":1,"maxLength":120}},"required":["document","recipient"],"additionalProperties":false}`
+- `continuity.limit` payload: `{"type":"object","properties":{"meter":{"type":"string","minLength":1,"maxLength":120}},"required":["meter"],"additionalProperties":false}`
+- `continuity.block` payload: `{"type":"object","properties":{},"additionalProperties":false}`
+
+| Event | What |
+| --- | --- |
+| `continuity.rang` | The scheduled call started. |
+| `continuity.call_set` | The call agreement changed. |
+| `continuity.planned` | An agreement was made or flagged. |
+| `continuity.stocked` | A finite lot was registered. |
+| `continuity.allowed` | Disclosure permission changed. |
+| `continuity.released` | A specific recipient received the approved document. |
+| `continuity.limited` | A recovery meter restricts driving. |
+
+- `continuity.rang` data: `{"type":"object","properties":{"from":{"type":"string","minLength":1,"maxLength":120},"to":{"type":"string","minLength":1,"maxLength":120},"stay":{"maxItems":12,"type":"array","items":{"type":"string","minLength":1,"maxLength":120}},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"}},"required":["from","to","stay","at"],"additionalProperties":false}`
+- `continuity.call_set` data: `{"anyOf":[{"type":"object","properties":{"from":{"type":"string","minLength":1,"maxLength":120},"to":{"type":"string","minLength":1,"maxLength":120},"stay":{"maxItems":12,"type":"array","items":{"type":"string","minLength":1,"maxLength":120}},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"}},"required":["from","to","stay","at"],"additionalProperties":false},{"type":"null"}]}`
+- `continuity.planned` data: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"title":{"type":"string","minLength":1,"maxLength":120},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"review":{"type":"boolean"}},"required":["who","title","at","review"],"additionalProperties":false}`
+- `continuity.stocked` data: `{"type":"object","properties":{"supplier":{"type":"string","minLength":1,"maxLength":120},"item":{"type":"string","minLength":1,"maxLength":120},"units":{"type":"integer","minimum":0,"maximum":9007199254740991},"cents":{"type":"integer","exclusiveMinimum":0,"maximum":9007199254740991},"account":{"type":"string","minLength":1,"maxLength":120}},"required":["supplier","item","units","cents","account"],"additionalProperties":false}`
+- `continuity.allowed` data: `{"type":"object","properties":{"document":{"type":"string","minLength":1,"maxLength":120},"recipient":{"type":"string","minLength":1,"maxLength":120},"revoke":{"type":"boolean"}},"required":["document","recipient"],"additionalProperties":false}`
+- `continuity.released` data: `{"type":"object","properties":{"document":{"type":"string","minLength":1,"maxLength":120},"recipient":{"type":"string","minLength":1,"maxLength":120}},"required":["document","recipient"],"additionalProperties":false}`
+- `continuity.limited` data: `{"type":"string","minLength":1,"maxLength":120}`
+
+- Hook on `clock.advanced`: Stop at the agreed time.
+- Hook on `clock.set`: Stop at the agreed time.
+- Hook on `place.entered`: Keep participants together for an agreed call.
+- Hook on `travel.went`: Keep recovering drivers off the road.
+- Hook on `travel.under_way`: Keep recovering drivers off the road.
+
+Examples (each is a golden fixture in `fixtures/modules`):
+
+- an agreed call → ok
+- no agreed call → refused
+- no manual trigger → forbidden
+- a later shift → ok
+- one finite lot → ok
+- specific permission → ok
+- no permission → refused
+- unknown recovery rule → not_found
+- internal guard → forbidden
+
 ## cycle 1.0.0
 
 Repeating calendars on a person, such as a menstrual cycle: its length, day 1, and phases.
@@ -3209,7 +3281,7 @@ Pinned story pack editions, options and reversible definitions.
 - Requires: none
 - Works with: none
 - Conflicts with: none
-- Settings: `{"type":"object","properties":{"entries":{"maxItems":25,"type":"array","items":{"type":"object","properties":{"id":{"type":"string"},"version":{"type":"string"},"on":{"type":"boolean"},"options":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"anyOf":[{"type":"string","maxLength":1000},{"type":"boolean"}]}}},"required":["id","version","on","options"],"additionalProperties":false}},"loreTotal":{"type":"integer","minimum":1,"maximum":20},"loreChars":{"type":"integer","minimum":1000,"maximum":20000}},"required":["entries","loreTotal","loreChars"],"additionalProperties":false}`, default `{"entries":[],"loreTotal":6,"loreChars":5000}`
+- Settings: `{"type":"object","properties":{"entries":{"maxItems":34,"type":"array","items":{"type":"object","properties":{"id":{"type":"string"},"version":{"type":"string"},"on":{"type":"boolean"},"options":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"anyOf":[{"type":"string","maxLength":1000},{"type":"boolean"}]}}},"required":["id","version","on","options"],"additionalProperties":false}},"loreTotal":{"type":"integer","minimum":1,"maximum":20},"loreChars":{"type":"integer","minimum":1000,"maximum":20000}},"required":["entries","loreTotal","loreChars"],"additionalProperties":false}`, default `{"entries":[],"loreTotal":6,"loreChars":5000}`
 - Model sees: none
 - Selectors: none
 
@@ -3924,6 +3996,83 @@ Examples (each is a golden fixture in `fixtures/modules`):
 - a build that came back unusable → ok
 - the story suggests a change → ok
 - the player accepts it → ok
+
+## profile 1.1.0
+
+What the profile writers fill in for made-up people (NPC profiles, age, gender, pronouns and looks, personalities), and their packs' switches.
+
+- Engine: ^1.0.0
+- Requires: actor ^1.0.0, clock ^2.0.0, scene ^1.0.0
+- Works with: none
+- Conflicts with: none
+- Settings: none
+- Model sees: none
+- Selectors: state, npc, person, persona
+- Migration from the previous version: Existing ages stay manual. Clear known birthdays before downgrading.
+
+| Operation | Schema | Who | What |
+| --- | --- | --- | --- |
+| `profile.npcConfig` | 1 | owner, player, system | The NPC pack's switches (on, auto). Whoever is in the story when it goes on is the campaign's. |
+| `profile.npc` | 1 | owner, player, system | An NPC's profile: age (18–110), gender, pronouns, from, home, job, ties, conflicts; clear: true removes it. By hand or the NPC writer. |
+| `profile.npcTried` | 1 | owner, player, system | The NPC writer gave up on someone after a bad answer (counts tries). |
+| `profile.peopleConfig` | 1 | owner, player, system | The people pack's switches (on, auto). |
+| `profile.person` | 1 | owner, player, system | Someone's age (18–120), gender (woman, man, nonbinary), pronouns and looks, as set by the player (by: you), the story or the people check; which are only assumed or not; clear: fields to take out. Never from tracking. |
+| `profile.personTried` | 1 | owner, player, system | The people check found nothing usable: wait before asking again. |
+| `profile.personaConfig` | 1 | owner, player, system | The personalities pack's switches (on, auto). When it first goes on, the people already there (not the player, nobody with an NPC profile) are the campaign's own. |
+| `profile.persona` | 1 | owner, player, system | A personality: core (traits, values, attachment, belief), contradictions, situations (stressed, hurt, conflict, jealous, secure, strangers, drunk, center, sad), history, growth (toward, milestone, risk), and which parts are new; clear: true removes it. Built or written by hand. |
+| `profile.personaTried` | 1 | owner, player, system | A build came back unusable (two tries per person, then it stops trying). |
+| `profile.suggest` | 1 | owner, player, system, model | Something in the story shifted how someone feels or acts for good: a suggested change to their personality, waiting for the player. |
+| `profile.answer` | 1 | owner, player, system | The player's answer to a suggested change (accept or dismiss); an accepted change, in their words if given, is kept as one of the latest eight. |
+| `profile.birthday` | 1 | owner | Set an adult birthday and derive age on the story clock. Null stops automatic aging. |
+
+- `profile.npcConfig` payload: `{"type":"object","properties":{"on":{"type":"boolean"},"auto":{"type":"boolean"}},"additionalProperties":false}`
+- `profile.npc` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"clear":{"type":"boolean"},"age":{"type":"number"},"gender":{"type":"string","maxLength":400},"pronouns":{"type":"string","maxLength":400},"from":{"type":"string","maxLength":400},"home":{"type":"string","maxLength":400},"job":{"type":"string","maxLength":400},"ties":{"type":"string","maxLength":1000},"conflicts":{"anyOf":[{"type":"string"},{"type":"array","items":{"type":"string"}}]}},"required":["who"],"additionalProperties":false}`
+- `profile.npcTried` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120}},"required":["who"],"additionalProperties":false}`
+- `profile.peopleConfig` payload: `{"type":"object","properties":{"on":{"type":"boolean"},"auto":{"type":"boolean"}},"additionalProperties":false}`
+- `profile.person` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"by":{"type":"string","maxLength":20},"age":{"anyOf":[{"type":"number"},{"type":"string","const":""}]},"gender":{"type":"string","maxLength":40},"pronouns":{"type":"string","maxLength":400},"looks":{"type":"string","maxLength":4000},"clear":{"anyOf":[{"type":"string"},{"type":"array","items":{"type":"string"}}]},"assumed":{"anyOf":[{"type":"string"},{"type":"array","items":{"type":"string"}}]},"notAssumed":{"anyOf":[{"type":"string"},{"type":"array","items":{"type":"string"}}]}},"required":["who"],"additionalProperties":false}`
+- `profile.personTried` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120}},"required":["who"],"additionalProperties":false}`
+- `profile.personaConfig` payload: `{"type":"object","properties":{"on":{"type":"boolean"},"auto":{"type":"boolean"}},"additionalProperties":false}`
+- `profile.persona` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"clear":{"type":"boolean"},"core":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"string","maxLength":4000}},"contradictions":{"anyOf":[{"type":"string"},{"type":"array","items":{"type":"string"}}]},"situations":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"string","maxLength":4000}},"history":{"anyOf":[{"type":"string"},{"type":"array","items":{"type":"string"}}]},"growth":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"string","maxLength":4000}},"new":{"anyOf":[{"type":"string"},{"type":"array","items":{"type":"string"}}]}},"required":["who"],"additionalProperties":false}`
+- `profile.personaTried` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120}},"required":["who"],"additionalProperties":false}`
+- `profile.suggest` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"change":{"type":"string","maxLength":4000},"why":{"type":"string","maxLength":4000}},"required":["who","change"],"additionalProperties":false}`
+- `profile.answer` payload: `{"type":"object","properties":{"suggestion":{"type":"string","maxLength":40},"answer":{"type":"string","maxLength":20},"text":{"type":"string","maxLength":4000}},"required":["suggestion","answer"],"additionalProperties":false}`
+- `profile.birthday` payload: `{"type":"object","properties":{"who":{"type":"string","minLength":1,"maxLength":120},"date":{"anyOf":[{"type":"string","format":"date","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"},{"type":"null"}]}},"required":["who","date"],"additionalProperties":false}`
+
+| Event | What |
+| --- | --- |
+| `profile.conf` | A pack's switches and bookkeeping are as given. |
+| `profile.npcSet` | An NPC profile is as given (null: removed). |
+| `profile.personSet` | Someone's age, gender, pronouns and looks are as given. |
+| `profile.personaSet` | A personality is as given (null: removed). |
+| `profile.birthSet` | An actor has a known birthday or returns to manual aging. |
+
+- `profile.conf` data: `{"type":"object","properties":{"key":{"type":"string","enum":["npc","people","persona"]},"conf":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{}}},"required":["key","conf"],"additionalProperties":false}`
+- `profile.npcSet` data: `{"type":"object","properties":{"who":{"type":"string"},"profile":{"anyOf":[{"type":"object","properties":{"age":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"gender":{"type":"string"},"pronouns":{"type":"string"},"from":{"type":"string"},"home":{"type":"string"},"job":{"type":"string"},"ties":{"type":"string"},"conflicts":{"maxItems":6,"type":"array","items":{"type":"string"}},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"}},"required":["at"],"additionalProperties":false},{"type":"null"}]}},"required":["who","profile"],"additionalProperties":false}`
+- `profile.personSet` data: `{"type":"object","properties":{"who":{"type":"string"},"person":{"type":"object","properties":{"age":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"gender":{"type":"string","enum":["woman","man","nonbinary"]},"pronouns":{"type":"string"},"looks":{"type":"string"},"by":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"string","enum":["story","model","you"]}},"assumed":{"type":"array","items":{"type":"string"}}},"additionalProperties":false}},"required":["who","person"],"additionalProperties":false}`
+- `profile.personaSet` data: `{"type":"object","properties":{"who":{"type":"string"},"persona":{"anyOf":[{"type":"object","properties":{"core":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"string"}},"contradictions":{"maxItems":4,"type":"array","items":{"type":"string"}},"situations":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"string"}},"history":{"maxItems":5,"type":"array","items":{"type":"string"}},"growth":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"string"}},"new":{"maxItems":40,"type":"array","items":{"type":"string"}},"changes":{"maxItems":8,"type":"array","items":{"type":"object","properties":{"text":{"type":"string"},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"}},"required":["text","at"],"additionalProperties":false}},"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"}},"required":["core","contradictions","situations","history","growth","changes","at"],"additionalProperties":false},{"type":"null"}]}},"required":["who","persona"],"additionalProperties":false}`
+- `profile.birthSet` data: `{"type":"object","properties":{"who":{"type":"string"},"date":{"anyOf":[{"type":"string","format":"date","pattern":"^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"},{"type":"null"}]}},"required":["who","date"],"additionalProperties":false}`
+
+- Hook on `clock.advanced`: Reconcile ages with the local story date.
+- Hook on `clock.set`: Reconcile ages with the local story date.
+- Hook on `clock.began`: Reconcile ages with the local story date.
+
+Examples (each is a golden fixture in `fixtures/modules`):
+
+- switch the NPC pack on → ok
+- Robin's NPC profile → ok
+- not the story's to write → forbidden
+- an NPC is an adult → refused
+- the writer gave up → ok
+- switch the people pack on → ok
+- Robin's pronouns, as the player set them → ok
+- nothing usable → ok
+- switch personalities on → ok
+- Robin's personality → ok
+- a build that came back unusable → ok
+- the story suggests a change → ok
+- the player accepts it → ok
+- midnight birthday → ok
+- future birthday refused → refused
 
 ## queue 1.0.0
 
@@ -4939,6 +5088,97 @@ Examples (each is a golden fixture in `fixtures/modules`):
 - only the clock moves travellers → forbidden
 - only the engine takes someone off a trip → forbidden
 - only the engine loses a place → forbidden
+
+## travel 1.2.0
+
+Getting around: the world's map and fares, and trips on foot, by bike, bus, rideshare or ferry, or in a vehicle that burns fuel and wears. The player's character's trip can be under way, minute by minute; the world may have lines (a ferry, a shuttle) that can close.
+
+- Engine: ^1.0.0
+- Requires: actor ^1.0.0, clock ^2.0.0, place ^1.2.0
+- Works with: item ^2.0.0, gear ^1.1.0, money ^1.0.0, scene ^1.0.0
+- Conflicts with: none
+- Settings: none
+- Model sees: none
+- Selectors: state, trips, way, lines
+- Migration from the previous version: Existing vehicles remain unrestricted. Clear driving restrictions before downgrading.
+
+| Operation | Schema | Who | What |
+| --- | --- | --- | --- |
+| `travel.map` | 1 | owner, player, system | The world's map: coords (a place's point in miles), road (1–3, the road factor over the straight line), local (0–10, a hop inside a district), fares (bus, ferry, rideshareBase, ridesharePerMile, in cents). From the world. |
+| `travel.go` | 1 | owner, player, system, model | People go somewhere: who (one, a list, or "Robin and Sam"), to, by (car if not said; walk, bike, bus, rideshare, ferry, or a vehicle by name), miles (if the map does not know), payFrom (an account or a person; else the first of them with an account pays a fare). At once, whatever the clock says. For people who are on the way, going where they were going is arriving. |
+| `travel.start` | 1 | owner, player, system, model | The player's character sets out, alone or with others (who, to, by, payFrom as in travel.go), and is on the way until the clock has run the trip's minutes: then they all arrive. The fare is paid now. Use travel.go for a trip the story skips over, and for everyone else. |
+| `travel.hold` | 1 | owner, player, system, model | The trip under way stops for a while (on: true), so passing time does not bring them closer, or goes on (on: false). |
+| `travel.turn` | 1 | owner, player, system, model | The trip under way turns back: as long as it took to get this far, at no further cost. A bus or a ferry does not turn round. |
+| `travel.pass` | 1 | system | Minutes go by on the trip under way; when it has run its time they arrive (the engine, as the clock moves). |
+| `travel.leave` | 1 | system | Someone on the way is somewhere else now; with nobody left the trip is over (the engine). |
+| `travel.lost` | 1 | system | A place of the trip under way, or an end of a line, is gone: they turn back when it was where they were going (the engine). |
+| `travel.line` | 1 | owner, player, system | A way between two places with its own time and price: a and b, by (walk, bike, bus, rideshare, ferry), minutes, cents (each person; a ride: together), a name; or remove one by name. It is used both ways, before the map's own estimate. From the world. |
+| `travel.closure` | 1 | owner, player, system, model | A line is closed: from (now if not given), until (open-ended if not given), why; or open: true, it runs again. Closing it again corrects the times. |
+| `travel.access` | 1 | owner | Restrict driving to the vehicle owner. Optionally record a guest authorized for the next trip only. Clear removes the restriction. |
+
+- `travel.map` payload: `{"type":"object","properties":{"coords":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"array","prefixItems":[{"type":"number"},{"type":"number"}],"items":false,"minItems":2,"maxItems":2}},"road":{"type":"number"},"local":{"type":"number"},"fares":{"type":"object","properties":{"bus":{"type":"number"},"ferry":{"type":"number"},"rideshareBase":{"type":"number"},"ridesharePerMile":{"type":"number"}},"additionalProperties":false}},"additionalProperties":false}`
+- `travel.go` payload: `{"type":"object","properties":{"who":{"anyOf":[{"type":"string","maxLength":400},{"maxItems":20,"type":"array","items":{"type":"string","minLength":1,"maxLength":120}}]},"to":{"type":"string","minLength":1,"maxLength":120},"by":{"type":"string","maxLength":120},"miles":{"type":"number"},"payFrom":{"type":"string","minLength":1,"maxLength":120}},"required":["who","to"],"additionalProperties":false}`
+- `travel.start` payload: `{"type":"object","properties":{"who":{"anyOf":[{"type":"string","maxLength":400},{"maxItems":20,"type":"array","items":{"type":"string","minLength":1,"maxLength":120}}]},"to":{"type":"string","minLength":1,"maxLength":120},"by":{"type":"string","maxLength":120},"payFrom":{"type":"string","minLength":1,"maxLength":120}},"required":["who","to"],"additionalProperties":false}`
+- `travel.hold` payload: `{"type":"object","properties":{"on":{"type":"boolean"}},"required":["on"],"additionalProperties":false}`
+- `travel.turn` payload: `{"type":"object","properties":{},"additionalProperties":false}`
+- `travel.pass` payload: `{"type":"object","properties":{"minutes":{"type":"number","minimum":0}},"required":["minutes"],"additionalProperties":false}`
+- `travel.leave` payload: `{"type":"object","properties":{"who":{"type":"string"}},"required":["who"],"additionalProperties":false}`
+- `travel.lost` payload: `{"type":"object","properties":{"place":{"type":"string"}},"required":["place"],"additionalProperties":false}`
+- `travel.line` payload: `{"type":"object","properties":{"line":{"type":"string","maxLength":120},"a":{"type":"string","minLength":1,"maxLength":120},"b":{"type":"string","minLength":1,"maxLength":120},"by":{"type":"string","enum":["walk","bike","bus","rideshare","ferry"]},"minutes":{"type":"integer","minimum":1,"maximum":2880},"cents":{"type":"integer","minimum":0,"maximum":100000000},"name":{"type":"string","minLength":1,"maxLength":80},"remove":{"type":"boolean","const":true}},"additionalProperties":false}`
+- `travel.closure` payload: `{"type":"object","properties":{"line":{"type":"string","minLength":1,"maxLength":120},"from":{"type":"string","maxLength":40},"until":{"type":"string","maxLength":40},"why":{"type":"string","maxLength":200},"open":{"type":"boolean","const":true}},"required":["line"],"additionalProperties":false}`
+- `travel.access` payload: `{"type":"object","properties":{"item":{"type":"string","minLength":1,"maxLength":120},"guest":{"type":"string","minLength":1,"maxLength":120},"clear":{"type":"boolean"}},"required":["item"],"additionalProperties":false}`
+
+| Event | What |
+| --- | --- |
+| `travel.mapped` | The world's map is as given. |
+| `travel.went` | A trip was made. |
+| `travel.under_way` | The trip under way is as given. |
+| `travel.arrived` | The trip under way is over: they are there. |
+| `travel.left` | Someone left the trip under way. |
+| `travel.place_lost` | A place is gone from the trip under way and from the lines. |
+| `travel.line_set` | A line is as given. |
+| `travel.line_removed` | A line is gone. |
+| `travel.access_set` | The vehicle has a new driving permission. |
+
+- `travel.mapped` data: `{"type":"object","properties":{"coords":{"type":"object","propertyNames":{"type":"string"},"additionalProperties":{"type":"array","prefixItems":[{"type":"number"},{"type":"number"}],"items":false,"minItems":2,"maxItems":2}},"road":{"type":"number"},"local":{"type":"number"},"fares":{"type":"object","properties":{"bus":{"type":"number"},"ferry":{"type":"number"},"rideshareBase":{"type":"number"},"ridesharePerMile":{"type":"number"}},"additionalProperties":false}},"required":["coords"],"additionalProperties":false}`
+- `travel.went` data: `{"type":"object","properties":{"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"who":{"type":"array","items":{"type":"string"}},"from":{"type":["string","null"]},"to":{"type":"string"},"by":{"type":"string"},"miles":{"type":"number"},"minutes":{"type":["number","null"]}},"required":["at","who","from","to","by","miles","minutes"],"additionalProperties":false}`
+- `travel.under_way` data: `{"type":"object","properties":{"who":{"minItems":1,"type":"array","items":{"type":"string"}},"from":{"type":["string","null"]},"to":{"type":"string"},"by":{"type":"string"},"miles":{"type":"number"},"minutes":{"type":"integer","minimum":1,"maximum":9007199254740991},"gone":{"type":"number","minimum":0},"since":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"cents":{"type":"integer","minimum":0,"maximum":9007199254740991},"held":{"type":"boolean","const":true},"back":{"type":"boolean","const":true}},"required":["who","from","to","by","miles","minutes","gone","since","cents"],"additionalProperties":false}`
+- `travel.arrived` data: `{"type":"object","properties":{"at":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"who":{"type":"array","items":{"type":"string"}},"from":{"type":["string","null"]},"to":{"type":"string"},"by":{"type":"string"},"miles":{"type":"number"},"minutes":{"type":["number","null"]}},"required":["at","who","from","to","by","miles","minutes"],"additionalProperties":false}`
+- `travel.left` data: `{"type":"object","properties":{"who":{"type":"string"}},"required":["who"],"additionalProperties":false}`
+- `travel.place_lost` data: `{"type":"object","properties":{"place":{"type":"string"}},"required":["place"],"additionalProperties":false}`
+- `travel.line_set` data: `{"type":"object","properties":{"id":{"type":"string","minLength":1},"name":{"type":"string"},"a":{"type":"string"},"b":{"type":"string"},"by":{"type":"string","enum":["walk","bike","bus","rideshare","ferry"]},"minutes":{"type":"integer","minimum":1,"maximum":2880},"cents":{"type":"integer","minimum":0,"maximum":9007199254740991},"shut":{"type":"object","properties":{"from":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"until":{"type":"string","pattern":"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"},"why":{"type":"string","maxLength":200}},"required":["from","why"],"additionalProperties":false}},"required":["id","name","a","b","by","minutes"],"additionalProperties":false}`
+- `travel.line_removed` data: `{"type":"object","properties":{"id":{"type":"string"}},"required":["id"],"additionalProperties":false}`
+- `travel.access_set` data: `{"type":"object","properties":{"item":{"type":"string"},"access":{"anyOf":[{"type":"object","properties":{"owner":{"type":"string"},"guest":{"type":["string","null"]}},"required":["owner","guest"],"additionalProperties":false},{"type":"null"}]}},"required":["item","access"],"additionalProperties":false}`
+
+- Hook on `clock.advanced`: Time brings travellers closer, and there.
+- Hook on `place.entered`: Whoever goes somewhere else on the way is no longer travelling.
+- Hook on `place.left`: Whoever leaves the story is no longer travelling.
+- Hook on `actor.removed`: Whoever leaves the story is no longer travelling.
+- Hook on `place.removed`: A place that is gone is no destination.
+
+Examples (each is a golden fixture in `fixtures/modules`):
+
+- the map → ok
+- the map comes from the world → forbidden
+- Sam walks to the hill → ok
+- nowhere to go → not_found
+- Sam sets out on foot → ok
+- four minutes, then the other eight → ok
+- standing still for a while → ok
+- turning back → ok
+- nobody to turn back → not_found
+- one trip at a time → refused
+- nobody to hold → not_found
+- a ferry line → ok
+- a line needs its minutes → invalid
+- lines come from the world → forbidden
+- the ferry is closed → refused
+- no such line → not_found
+- only the clock moves travellers → forbidden
+- only the engine takes someone off a trip → forbidden
+- only the engine loses a place → forbidden
+- owner only → ok
+- missing vehicle → not_found
 
 ## voice 1.0.0
 

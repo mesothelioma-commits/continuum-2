@@ -17,9 +17,10 @@ function apply(packs:PackChoice[], history:HistoryEvent[]=[]) {
 test('exact original shelf',()=>{
     assert.equal(rows.length,25);
     assert.equal(sources.length,25);
-    assert.equal(editions.length,25);
+    assert.equal(editions.length,34);
+    assert.equal(new Set(editions.map(p=>p.id)).size,34);
 });
-for(const [i,p] of editions.entries()) test('original pack '+p.id,()=>{
+for(const [i,p] of editions.slice(0,sources.length).entries()) test('original pack '+p.id,()=>{
     const [,id,version,,hash]=rows[i]!.split(',');
     assert.equal(id,p.id);
     assert.equal(version,p.version);

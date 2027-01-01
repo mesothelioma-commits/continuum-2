@@ -518,6 +518,7 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
                 branchId: String(a['branch_id']), expectedHead: Number(a['base_seq']), eventId: ids.event, actorId: null, now, command: null, jobs,
                 body: { type: 'turn.committed', attemptId, ...(x.speechCarry !== undefined ? { speechCarry:x.speechCarry } : {}), player: { occurrence: ids.player, revision: ids.playerRevision }, reply: { occurrence: ids.reply, revision: ids.replyRevision }, ...(x.events ? { ops: [...(x.ops ?? [])], events: [...x.events] } : {}), ...(x.tracked === false ? { tracked: false as const } : {}) },
                 ...(x.reviews ? { reviews: x.reviews } : {}), ...(x.trace ? { trace: x.trace } : {}),
+                ...(x.campaignStep ? { identities: [{ namespace:x.campaignStep.namespace, sourceId:ids.reply, targetId:[ids.reply,x.campaignStep.target,...(x.campaignStep.prior??[])].join('/') }] } : {}),
                 occurrences: [{ id: ids.player, role: 'player', authorId }, { id: ids.reply, role: 'reply', authorId: null }],
                 revisions: [
                     { id: ids.playerRevision, occurrence: ids.player, text: String(a['player_text']), source: 'typed', parentId: null },

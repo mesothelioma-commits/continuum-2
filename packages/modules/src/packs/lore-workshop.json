@@ -1,0 +1,277 @@
+{
+  "id": "lore-workshop",
+  "title": "Lore: Diagnostics and workshop practice",
+  "kind": "narration",
+  "version": "1.0.0",
+  "describe": "Evidence-based troubleshooting, service documentation, shop tools, measurements and verification.",
+  "loreLimit": 3,
+  "loreNote": "Use only relevant details. Established campaign facts, modifications and individual knowledge take precedence. Never infer ownership, permission, exact specifications or successful work from a reference.",
+  "lore": [
+    {
+      "id": "workshop-1",
+      "title": "Intake notes",
+      "keys": [
+        "repair order",
+        "work order",
+        "service history",
+        "customer complaint"
+      ],
+      "text": "Record the reported symptom, conditions, recent work and frequency separately from observations in the bay. A fault that cannot be reproduced remains unresolved."
+    },
+    {
+      "id": "workshop-2",
+      "title": "Diagnostic workflow",
+      "keys": [
+        "diagnostic tree",
+        "diagnostic procedure",
+        "fault isolation",
+        "root cause"
+      ],
+      "text": "Verify the complaint, document a baseline, list competing explanations, then use discriminating tests. A successful parts swap without a repeat check is weak evidence."
+    },
+    {
+      "id": "workshop-3",
+      "title": "OBD data",
+      "keys": [
+        "OBD-II",
+        "OBD2",
+        "DTC",
+        "check engine light",
+        "scan tool",
+        "OBD",
+        "OBD II"
+      ],
+      "text": "A diagnostic code identifies a detected condition. Pending, confirmed and permanent statuses differ. A circuit code alone does not condemn the named component."
+    },
+    {
+      "id": "workshop-4",
+      "title": "Freeze frame",
+      "keys": [
+        "freeze frame",
+        "freeze-frame",
+        "readiness monitor",
+        "live data"
+      ],
+      "text": "Freeze-frame data records conditions around a fault. Live data describes the current sample. Readiness indicates whether a monitor completed. Clearing memory can erase useful context."
+    },
+    {
+      "id": "workshop-5",
+      "title": "Warm restart",
+      "keys": [
+        "hot start",
+        "hot restart",
+        "warm restart",
+        "heat-soaked starter"
+      ],
+      "text": "Distinguish slow cranking, normal cranking without firing and starting then stalling. Compare cold and hot behavior before attributing it to compression, ignition or fuel."
+    },
+    {
+      "id": "workshop-6",
+      "title": "Cranking",
+      "keys": [
+        "no crank",
+        "no-crank",
+        "cranks but",
+        "starter solenoid"
+      ],
+      "text": "No crank concerns whether the engine turns. A crank-no-start already establishes rotation. Clicking, dimming and measured speed provide clues without proving battery or starter failure."
+    },
+    {
+      "id": "workshop-7",
+      "title": "Compression testing",
+      "keys": [
+        "compression test",
+        "leak-down",
+        "leakdown",
+        "rotary compression"
+      ],
+      "text": "Compression testing measures pressure during cranking. Leak-down assesses sealing under controlled conditions. Rotary results need individual pulse data and cranking speed interpreted with the specified procedure."
+    },
+    {
+      "id": "workshop-8",
+      "title": "Misfires",
+      "keys": [
+        "misfire",
+        "coil pack",
+        "spark plug fouling",
+        "P0300"
+      ],
+      "text": "A cylinder-specific miss narrows the search. Ignition, fuel delivery, sealing and mechanical timing can create similar symptoms. A random misfire code can reflect a shared cause."
+    },
+    {
+      "id": "workshop-9",
+      "title": "Fuel trims",
+      "keys": [
+        "fuel trim",
+        "STFT",
+        "LTFT",
+        "lean code",
+        "rich code"
+      ],
+      "text": "Positive trim adds fuel relative to the base calculation. Compare short and learned corrections at matching conditions. A lean indication may reflect unmetered air, supply or a misleading signal."
+    },
+    {
+      "id": "workshop-10",
+      "title": "Mixture measurement",
+      "keys": [
+        "lambda sensor",
+        "wideband",
+        "air fuel ratio",
+        "AFR gauge"
+      ],
+      "text": "Lambda compares the mixture with stoichiometric for that fuel. A displayed AFR may use a configured gasoline scale. Exhaust leaks and misfires can distort apparent mixture."
+    },
+    {
+      "id": "workshop-11",
+      "title": "Voltage drop",
+      "keys": [
+        "voltage drop",
+        "bad ground",
+        "ground strap",
+        "parasitic draw"
+      ],
+      "text": "A poor connection can show plausible open-circuit voltage but lose voltage under load. Parasitic current measurements depend on which controllers have entered sleep."
+    },
+    {
+      "id": "workshop-12",
+      "title": "Electrical instruments",
+      "keys": [
+        "multimeter",
+        "oscilloscope",
+        "current clamp",
+        "continuity test"
+      ],
+      "text": "A meter summarizes a quantity. A scope shows change over time. Continuity alone says little about current-carrying capacity. Preserve range, reference and units with a reading."
+    },
+    {
+      "id": "workshop-13",
+      "title": "Vehicle networks",
+      "keys": [
+        "CAN bus",
+        "CANbus",
+        "bus traffic",
+        "network fault"
+      ],
+      "text": "A shared bus carries prioritized frames between controllers. A missing message can reflect power, wiring or a module fault. Decoding a signal requires the correct definition for that vehicle."
+    },
+    {
+      "id": "workshop-14",
+      "title": "Data logging",
+      "keys": [
+        "data logger",
+        "datalog",
+        "log trace",
+        "sample rate"
+      ],
+      "text": "Align timestamps and units before comparing channels. A slow channel can hide a transient. An apparent gap may be recording loss rather than a real zero."
+    },
+    {
+      "id": "workshop-15",
+      "title": "Boost diagnosis",
+      "keys": [
+        "boost leak",
+        "underboost",
+        "overboost",
+        "smoke test"
+      ],
+      "text": "Compare requested and measured pressure on the same absolute or gauge scale. Leakage, control, sensor error and restrictions can resemble a failing turbo."
+    },
+    {
+      "id": "workshop-16",
+      "title": "Vibration diagnosis",
+      "keys": [
+        "wheel vibration",
+        "driveline vibration",
+        "wheel balance",
+        "runout"
+      ],
+      "text": "Separate engine-speed, vehicle-speed and braking-related vibration. Imbalance is mass distribution. Runout is geometric variation measured relative to a reference."
+    },
+    {
+      "id": "workshop-17",
+      "title": "Bearing noise",
+      "keys": [
+        "wheel bearing",
+        "hub noise",
+        "bearing play"
+      ],
+      "text": "Tire tread and bearings can both generate speed-dependent hum. Changes with load and measured play are useful evidence. Noise can travel through the body."
+    },
+    {
+      "id": "workshop-18",
+      "title": "Brake inspection",
+      "keys": [
+        "brake inspection",
+        "rotor thickness",
+        "pedal pulsation"
+      ],
+      "text": "Measure disc thickness variation and runout separately. Uneven friction deposits can mimic distortion. Compare with vehicle-specific service limits before calling a disc warped."
+    },
+    {
+      "id": "workshop-19",
+      "title": "Fasteners",
+      "keys": [
+        "torque wrench",
+        "torque spec",
+        "torque-to-yield",
+        "thread pitch"
+      ],
+      "text": "Torque is an indirect way to achieve clamp load. Thread condition and lubrication matter. Follow the specific service procedure for torque, angle, sequence and fastener replacement."
+    },
+    {
+      "id": "workshop-20",
+      "title": "Precision tools",
+      "keys": [
+        "feeler gauge",
+        "micrometer",
+        "dial indicator",
+        "bore gauge"
+      ],
+      "text": "A feeler gauge compares a gap, a micrometer measures a dimension and an indicator shows relative motion. Calibration, temperature and datum affect the result."
+    },
+    {
+      "id": "workshop-21",
+      "title": "Lift safety",
+      "keys": [
+        "jack stand",
+        "vehicle lift",
+        "floor jack",
+        "lift point"
+      ],
+      "text": "A hydraulic jack alone is not support for working beneath a vehicle. Use manufacturer-approved lift points and properly rated supports. A damaged or unstable setup stops the job."
+    },
+    {
+      "id": "workshop-22",
+      "title": "Workshop hazards",
+      "keys": [
+        "hot coolant",
+        "high voltage service",
+        "airbag service",
+        "fuel vapor"
+      ],
+      "text": "Pressure, stored electrical energy and flammable vapor can persist after shutdown. Keep the bay controlled and use trained personnel and the exact service procedure."
+    },
+    {
+      "id": "workshop-23",
+      "title": "Parts verification",
+      "keys": [
+        "parts counter",
+        "part number",
+        "supersession",
+        "service bulletin"
+      ],
+      "text": "A superseded number may require companion parts or a revision-specific procedure. Match the actual assembly, production split and market. A bulletin describes a known issue, not proof of this fault."
+    },
+    {
+      "id": "workshop-24",
+      "title": "Completion record",
+      "keys": [
+        "post repair",
+        "post-repair",
+        "road test",
+        "sign-off"
+      ],
+      "text": "Record the cause, work performed and remaining uncertainties. A verification under comparable conditions matters more than a cleared warning. A deferred repair remains open."
+    }
+  ]
+}
