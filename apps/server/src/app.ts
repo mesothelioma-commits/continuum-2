@@ -581,7 +581,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
         return d ?? fail(reply, 'not-found', NOT_FOUND);
     });
 
-    modelRoutes(app, { ports: p, admin: { admins: p.admins, models: p.models, secrets: deps.secrets ?? memorySecrets(), clock: p.clock }, contextFor, fail });
+    modelRoutes(app, { models:deps.partyModels, ports: p, admin: { admins: p.admins, models: p.models, secrets: deps.secrets ?? memorySecrets(), clock: p.clock, runtimeStatus: deps.partyModels?.runtimeStatus }, contextFor, fail });
 
     fileRoutes(app, { ports: p, backups: deps.backups ?? null, contextFor, fail });
     worldRoutes(app, { ports: p, contextFor, fail, wake: afterCommit });

@@ -92,10 +92,13 @@ The routes in use today, under `/api/v2`. Each change names `expectedHead` (`s<s
 | POST /stories/{id}/corrections/preview | `expectedHead`, `of`: a thing with what is so (`where`, `owner`, `name`, `detail`, `condition`, `count`, or `gone`), or one fact on a person's page (`id`, `fact`, `name`) with its `text` (empty: take it out) | `words` and a `token` for `commands/apply`; never the events. The owner only. 422 when it is so already, cannot be, or is not a matter of words (`fix` on each fact of a person says which); the engine's own reason is not repeated, for it can name what the character does not know |
 | POST /stories/{id}/commands/apply | `token` | Commits exactly the previewed events, once, if the head has not moved; otherwise 412 or 422 |
 | POST /stories/{id}/modules | `action` (`install`, `update`, `disable`, `rollback`), `modules` (`id`, optional `version`) | The whole new module set is checked and committed as one event, or 422 with the reasons; owners only |
-| GET /admin/models | | AI connections (whether each has a key, never the key), what each purpose uses, limits, the pause and today's spending; administrators only, 403 to others, as every `/admin` route |
+| GET /admin/models | | Administrators see AI connections, key presence, assignments, [routing and routingRevision](AI-ROUTING.md), limits, pause and today's spending. Other members receive 403. |
 | PUT /admin/models/connections | `connection`, optional `key` | Adds or changes a connection. No `key` keeps the one there; `""` removes it; a new address needs the key again |
 | DELETE /admin/models/connections/{id} | | Removes the connection, its key and what used it |
-| PUT /admin/models/assignments, limits, pause | `assignments`, `limits` or `paused` | Replaces the list, or sets the pause (`off`, `background`, `all`) |
+| PUT /admin/models/assignments | `assignments`, optional `routing` and `routingRevision` | Replaces assignments. Changing routing requires the current revision. Conflicts return 409. |
+| PUT /admin/models/limits, pause | `limits` or `paused` | Replaces limits or sets the pause (`off`, `background`, `all`) |
+| POST /admin/models/trial | `confirm` and `routingRevision` | [Explicit synthetic tracker comparison](AI-TRACKER-TRIAL.md), administrator only |
+| POST /campaigns/guide | `generate` or `rehearse` | [Guided draft proposals and initialization preview](AI-CREATION.md), authenticated, no install |
 | GET /admin/models/calls, GET /stories/{id}/calls | | Receipts of the last 200 model calls: all of them (administrators), or one story's (its members) |
 | POST /stories/{id}/stop | | Stops the reply being written; `stopped` is false when there is none. Not for viewers |
 | POST /stories/{id}/turns/{commandId}/keep | `commandId`, `expectedHead` | Keeps a stopped turn's draft as the reply, once, only while the story is where that turn began; it is then read for changes. In a shared story, the owner only |
@@ -280,6 +283,8 @@ GET and POST /api/v2/parties/:id/chat use session, protocol and normal write CSR
 ### Optional diagnostic detail
 
 GET /api/v2/stories/:id/diagnostics accepts detail=2 with the existing page parameter. The default owner response is unchanged. See [Story diagnostics](STORY-DIAGNOSTICS.md) for versioned downloads and page-local references.
+
+The optional `detail=3` adds recent process-local durations and an owner-only array of transient attempt IDs aligned to the detail rows. Only durations enter the detailed download. Admin model settings can include optional `runtime` declarations on individual connections and a `runtimeStatus` array of scheduling observations.
 
 ## Narrated setup
 

@@ -5,6 +5,7 @@
 import { asItStands, before, canonical, effective, replay, validate, InvalidEvent, type Context, type EventBody, type HistoryEvent, type ModuleEvent, type Operation } from '@cn2/core';
 import { CATALOG } from '@cn2/modules';
 import { maybeCheckpoint, type Publish } from './change.ts';
+import { finishTracking } from './turn-timing.ts';
 import { atCommit } from './decisions.ts';
 import type { Director, Finding, Trace, ReadDecision } from './director.ts';
 import type { CommandKey, Commit, JobRecord, Ports } from './ports.ts';
@@ -252,6 +253,8 @@ export function trackHandler(director: Director, publish: Publish): Handler {
             atCommit(scene,body.events??[],body.speechCarry,findings.length,body.operations?.length??0,previous,events));
         const done = commitWork(p, publish, storyId, branchId, job, body, { expectedHead:then.events.at(-1)?.seq??0,trace:decision, reviews: reviewsOf(p, of, findings, now()), closeReviews: { ids: settled, status: 'settled' }, jobs: workJobs(due, turn.body.attemptId, turn.now) });
         if (!done) p.direction.record([],audit("commit_conflict"));
+        else if (!had && !x.again && decision.trace.decision.result!=='replay_conflict')
+            finishTracking(p,storyId,turn.body.attemptId);
         return done ? {} : { failed: 'the story changed as it was written' };
     }
 }

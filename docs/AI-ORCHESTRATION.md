@@ -4,6 +4,8 @@
 
 ## Dispatch policy
 
+See [AI routing](AI-ROUTING.md) for the operating modes, approval rules, per-attempt checks and private service setup.
+
 Paid AI goes through whatever connections the operator adds: any provider's API (OpenAI-compatible or a native adapter) or a local service ([ADR-0001](../decisions/ADR-0001-providers-and-spending-limits.md)). Models are administrator-configurable per capability and per connection. Discover or manually verify supported context, tools, structured response, streaming and media behavior before assigning a role. Never bake a model slug, pricing assumption, private key or campaign into the engine. Local inference and ComfyUI are connections like any other. No connection is used unless the operator configured it.
 
 There is no Economy switch, paid-request ceiling per exchange, forced two-call pipeline, compulsory local-first rule or suppressed background reasoning. A role describes responsibility. It can share a call, run independently, or use deterministic evidence according to the task. Parallelize only independent roles with compatible permissions. Use additional calls freely when they improve the outcome within the authorized operating environment. Performance and safety boundaries prevent runaway processing. Owner-set spending limits (off by default) are honored: near a limit, optional background work waits and the owner is told; core turns are never silently degraded.

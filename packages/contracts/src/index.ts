@@ -1,6 +1,9 @@
 // Wire and state schemas shared by the server, worker and web app (docs/API-SPECIFICATION.md). Runtime-validated
 // with zod; OpenAPI is generated from these in a later ticket.
 import { z } from 'zod';
+import { Runtime, RuntimeStatus } from './runtime.ts';
+export * from './runtime.ts';
+export * from './tracker-trial.ts';
 
 /**
  * The /api/v2 protocol range this build speaks (ADR-0003 point 7). Changes inside v2 are additive. 2.1 (the ce9ebc9
@@ -559,6 +562,7 @@ export function privateOption(value: unknown): boolean {
 }
 const Setting: z.ZodType<unknown> = z.lazy(() => z.union([z.string().max(2000), z.number(), z.boolean(), z.null(), z.array(Setting).max(50), z.record(z.string().max(80), Setting)]));
 export const ModelConnection = z.strictObject({
+    runtime: Runtime.optional(),
     id: z.string().regex(/^[a-z0-9][a-z0-9-]{0,39}$/),
     name: z.string().trim().min(1).max(80),
     adapter: z.enum(['openai', 'anthropic', 'ollama']),
@@ -577,7 +581,30 @@ export const ModelConnection = z.strictObject({
 export type ModelConnection = z.infer<typeof ModelConnection>;
 export const SaveConnection = z.strictObject({ connection: ModelConnection, key: z.string().max(4000).optional() });
 export const ModelPurpose = z.string().regex(/^(\*|[a-z][a-z-]{0,39})$/);
-export const AssignModels = z.strictObject({ assignments: z.array(z.strictObject({ purpose: ModelPurpose, connectionId: z.string().max(40), model: z.string().trim().min(1).max(200).nullable().default(null) })).max(60) });
+export const ModelRouting = z.strictObject({
+    mode: z.enum(['legacy','external','hybrid','local']),
+    local: z.array(ModelConnection.shape.id).max(256),
+});
+export type ModelRouting = z.infer<typeof ModelRouting>;
+
+/** A private inference destination must have no DNS dependency. Use the resulting URL for transport too. */
+export function privateModelUrl(address: string): string | null {
+    let u: URL;
+    try { u = new URL(address); } catch { return null; }
+    if (!['http:', 'https:'].includes(u.protocol) || u.username || u.password || u.search || u.hash) return null;
+    if (u.hostname === 'localhost') u.hostname = '127.0.0.1';
+    const host = u.hostname;
+    if (host === '[::1]' || /^\[f[cd][0-9a-f]{2}:/.test(host)) return u.href;
+    // Only numeric hosts, after WHATWG normalization. Reject public, link-local, multicast and mapped addresses.
+    if (!/^\d+\.\d+\.\d+\.\d+$/.test(host)) return null;
+    const [a,b] = host.split('.').map(Number);
+    return a === 127 || a === 10 || (a === 192 && b === 168) || (a === 172 && b! >= 16 && b! <= 31) ? u.href : null;
+}
+export const AssignModels = z.strictObject({
+    routing: ModelRouting.optional(),
+    routingRevision: z.number().int().nonnegative().optional(),
+    assignments: z.array(z.strictObject({ purpose: ModelPurpose, connectionId: z.string().max(40), model: z.string().trim().min(1).max(200).nullable().default(null) })).max(60),
+});
 export const SpendingLimit = z.strictObject({
     id: z.string().regex(/^[a-z0-9][a-z0-9-]{0,39}$/),
     /** 'all' stories together, or one story's id. */
@@ -591,6 +618,9 @@ export const PauseModels = z.strictObject({ paused: z.enum(['off', 'background',
 const Spent = z.object({ calls: z.number(), costMicros: z.number(), unknownCost: z.number(), reservedMicros: z.number() });
 /** What an administrator sees of it all: whether there is a key, never the key. */
 export const ModelSettingsView = z.object({
+    runtimeStatus: z.array(RuntimeStatus).optional(),
+    routing: ModelRouting.default({mode:'legacy',local:[]}),
+    routingRevision: z.number().int().nonnegative().default(0),
     connections: z.array(ModelConnection.extend({ hasKey: z.boolean() }).strip()), assignments: AssignModels.shape.assignments, limits: SetLimits.shape.limits, paused: PauseModels.shape.paused, today: z.object({ all: Spent, background: Spent }),
 });
 export type ModelSettingsView = z.infer<typeof ModelSettingsView>;

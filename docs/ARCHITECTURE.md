@@ -4,6 +4,8 @@
 
 ## Runtime architecture
 
+The [model gateway](AI-ROUTING.md) resolves permitted endpoints. The [runtime scheduler](AI-RUNTIMES.md) controls admission to optional inference services. Only application services validate and commit story effects. A [tracker trial](AI-TRACKER-TRIAL.md) builds its own synthetic scene without a storage port. Tracker rechecks may reuse an authorized catalogue within the same director call. Short-context item priority is recomputed from the revised wording. No new prompt cache survives a turn.
+
 Continuum is a TypeScript modular monolith. The [React client](../decisions/ADR-0005-web-client.md) uses a framework-independent protocol layer to talk to the Node.js server. The server runs background work in process and uses [SQLite with one writer per server](../decisions/ADR-0004-database.md). Local setup needs no separate database, Redis or vector service.
 
 ### How a change reaches the story
@@ -93,6 +95,8 @@ Assets use the application owner and character projection, SQLite asset port and
 
 ## Long history reads
 
+The optional history port `revisionTexts` reads only revision IDs and text for dialogue. SQLite joins bounded batches of IDs to the revision table, leaving unrelated metadata out of the transcript read. The existing connection cache can hold either immutable text or a complete record. A request for full metadata always fetches a full row on a text-only hit. Storage adapters without this projection continue to use `revisions`. The [paired reopen measurement](../evidence/P16/reopen.md) compares both paths on the same synthetic history.
+
 SQLite connections reuse immutable events for one branch (250 to 30,000 events) and at most 32,000 revisions for bulk reads. Transactions bypass this reuse. External writes invalidate it through SQLite data_version and local purge clears it. A frozen prefix tip keys the last replay state per history port. Undo and correction tails still pass canContinue before incremental replay. Cold replay reads the database directly. Dialogue is keyed by history port and individual frozen lines. Appending can reuse unchanged lines. Only immutable scene state is used for final module replay and invariant checks. The queue scan is skipped only for unedited, already tracked transcripts. The memory builder may reuse the exact scene head after its last record change. Every request still checks membership and builds current settings, notes, audience projections and reviews. No prompt selection or provider policy changes.
 
 ## Story packs
@@ -100,6 +104,8 @@ SQLite connections reuse immutable events for one branch (250 to 30,000 events) 
 The catalog configuration hook runs at bundle transitions before removed slices become dormant. The packs module stores a reversible field difference. It validates the pinned settings and plans trusted data through native owner commands during replay. The intelligence layer reads enabled guidance for the current scene. [Details](STORY-PACKS.md).
 
 ## Native campaign launch
+
+[Guided creation](AI-CREATION.md) keeps a private draft in the current browser tab. The application accepts typed content proposals for one section at a time. Only application code assigns IDs, assembles commands, resolves pins and runs a campaign preview. The existing campaign approval transaction installs the reviewed payload.
 
 [Campaign editions](START-CAMPAIGN.md) are account-owned immutable input. Application launch.ts resolves exact pins and plans the complete sequence against fresh in-memory state before persistence. The library transaction encloses story creation and its creation receipt, initial events, settings, authored transcript revision, run pin, optional shared membership and replacement of a restarted test. Replay consumes normal module events. Preview discards the plan. Only selected public fields reach the shelf. Guidance enters narration, while author notes and unrevealed choices stay out of ordinary story views. The launch boundary protects initialization from history changes.
 

@@ -39,10 +39,16 @@ test('P16 long reads preserve edits, undo, fork isolation and external purge acr
         assert.equal(child[0]!.text, 'An alternate morning.');
         assert.equal(stateAt(p, parent.id).lines[0]!.revision, first.revision);
         const ids = child.map(m => m.revision!);
+        const compact = p.history.revisionTexts!([...ids,id(),ids[0]!]);
+        assert.equal(compact.size,ids.length);
+        assert.deepEqual(ids.map(id=>compact.get(id)),child.map(m=>m.text));
+        const {revisionTexts:_,...full}=p.history;
+        assert.deepEqual(viewStory(ctx(),{...p,history:full},story)!.messages,child);
         assert.equal(p.history.revisions(ids).length, ids.length);
         q.stories.purge(story);
         assert.equal(viewStory(ctx(), p, story), null);
         assert.deepEqual(p.history.revisions(ids), []);
+        assert.equal(p.history.revisionTexts!(ids).size,0);
         assert.deepEqual(p.history.events(parent.id), []);
     } finally { other.close(); store.close(); }
 });

@@ -5,6 +5,7 @@ import { AiSettingsBody, UsePreset, Decide, Id, KeepDraft, PreviewReview, type A
 import { diagnostics, applyReview, askToRead, dismissReview, headText, keepDraft, reviewQueue, previewReview, readAi, readTrace, readWork, saveAi, sceneOf, usePreset, viewStory, CATALOG, type AiSettings, type ChangeResult, type Publish, type ReviewRecord, type WireProblem } from '@cn2/application';
 import { given, pick, qualityTrend } from '@cn2/intelligence';
 import type { RouteKit } from './model-routes.ts';
+import { directInference } from './optional.ts';
 
 type Kit = Omit<RouteKit, 'admin'> & Readonly<{
     build: string;
@@ -59,8 +60,8 @@ export function storyAiRoutes(app: FastifyInstance, k: Kit): void {
         reply.header('Cache-Control', 'private, no-store');
         const page = req.query.page ?? '0';
         if (typeof page !== 'string' || !/^\d{1,6}$/.test(page)) return fail(reply, 'malformed', 'Check the page number.');
-        const result = ids(req.params.id) && diagnostics(ctx, p, req.params.id, Number(page), k.build);
-        if(result && req.query.detail!=="2") return {models:result.models,report:result.report};
+        const result = ids(req.params.id) && diagnostics(ctx, p, req.params.id, Number(page), k.build, req.query.detail==="3");
+        if(result && req.query.detail!=="2" && req.query.detail!=="3") return {models:result.models,report:result.report};
         return result || fail(reply, 'not-found', NONE);
     });
 
@@ -100,7 +101,7 @@ export function storyAiRoutes(app: FastifyInstance, k: Kit): void {
         const r = ids(req.params.id) ? readAi(ctx, p, req.params.id) : null;
         if (!r) return fail(reply, 'not-found', NONE);
         const owner = p.stories.role(req.params.id, ctx.accountId) === 'owner';
-        const out: AiView = { ...r, settings: view(r.settings), inherited: view(r.inherited), models: owner ? WORK.map(([does, purpose]) => { const m = pick(p.models, purpose); return { does, model: m?.model ?? null, local: m?.connection.kind === 'local' }; }) : null };
+        const out: AiView = { ...r, settings: view(r.settings), inherited: view(r.inherited), models: owner ? WORK.map(([does, purpose]) => { const m = pick(p.models, purpose,directInference()); return { does, model: m?.model ?? null, local: m?.connection.kind === 'local' }; }) : null };
         return out;
     });
     app.put<P>('/api/v2/stories/:id/ai', async (req, reply) => {
@@ -127,7 +128,7 @@ export function storyAiRoutes(app: FastifyInstance, k: Kit): void {
         if (!ctx) return reply;
         const line = req.query.line ?? null, x = ids(req.params.id, ...(line === null ? [] : [line])) ? sceneOf(ctx, p, req.params.id, line) : null;
         if (!x) return fail(reply, 'not-found', NONE);
-        const m = pick(p.models, 'narrate'), out: GivenView = { head: x.head, line, ...given(CATALOG, x.scene, x.trace, m && { model: m.model, contextTokens: m.connection.contextTokens, maxOutput: m.connection.maxOutput }) };
+        const m = pick(p.models, 'narrate',directInference()), out: GivenView = { head: x.head, line, ...given(CATALOG, x.scene, x.trace, m && { model: m.model, contextTokens: m.connection.contextTokens, maxOutput: m.connection.maxOutput }) };
         return out;
     });
     app.get<P>('/api/v2/stories/:id/quality', async (req, reply) => {

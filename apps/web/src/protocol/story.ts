@@ -1,3 +1,4 @@
+import { sentAt, correlate, rendered } from './turn-timing.ts';
 // One story's live state for one account (ADR-0003, ADR-0005, ADR-0006). Loads the view, follows the story's numbered
 // events from the last one applied (the browser's EventSource resends Last-Event-ID when it reconnects), and sends
 // turns. What is typed is kept on this device by drafts.ts.
@@ -248,7 +249,10 @@ export function createStoryClient(storyId: string, accountId: string) {
         });
         if (toPlace && state.at === toPlace) atEnd = false;
         toPlace = null;
-        if (v.attempt) attempts.set(v.attempt.attemptId, v.attempt.commandId);
+        if (v.attempt) {
+            attempts.set(v.attempt.attemptId, v.attempt.commandId);
+            correlate(v.attempt.commandId,v.attempt.attemptId);
+        }
         connect();
         if (sent && sent.commandId !== v.attempt?.commandId) await ask(sent);
         else if (sent) set({ sent: { text: sent.text, unsure: false } });
@@ -288,7 +292,12 @@ export function createStoryClient(storyId: string, accountId: string) {
         try {
             const st = await call('GET', `/stories/${storyId}/turns/${rec.commandId}`, TurnStatus);
             if (closed || sent?.commandId !== rec.commandId) return;
-            if (st.status === 'committed') { settled(rec.commandId); void load(); }
+            if (st.status === 'committed') {
+                correlate(rec.commandId,st.attemptId);
+                settled(rec.commandId);
+                rendered(st.attemptId,true,false);
+                void load();
+            }
             else if (st.status === 'discarded') { giveBack(rec, st.message ?? INTERRUPTED, false, st.reason); offer(rec.commandId, st); }
             else set({ sent: { text: rec.text, unsure: false } });
         } catch (e) {
@@ -322,14 +331,22 @@ export function createStoryClient(storyId: string, accountId: string) {
             if (sent?.commandId === d.commandId) set({ sent: { text: sent!.text, unsure: false }, notice: null }); // taken, even if its answer was lost
             set({ pending: { attemptId: d.attemptId, playerText: d.playerText, text: '' }, saved: false });
             attempts.set(d.attemptId, d.commandId);
+            correlate(d.commandId,d.attemptId);
         });
-        on('token', d => { const p = state.pending; if (p && p.attemptId === d.attemptId) set({ pending: { ...p, text: p.text + d.text } }); });
+        on('token', d => {
+            const p = state.pending;
+            if (p && p.attemptId === d.attemptId) {
+                set({ pending: { ...p, text: p.text + d.text } });
+                if(!p.text && d.text) rendered(d.attemptId,false,atEnd);
+            }
+        });
         on('committed', d => {
             // Someone further back in a long story does not have its end on the page: it is only counted.
             const all = state.later ? state.messages : add(d.messages), over = atEnd ? Math.max(0, all.length - KEPT) : 0;
             set({ messages: over ? all.slice(over) : all, earlier: state.earlier + over, later: state.later && state.later + d.messages.length, head: d.head, undo: null, pending: state.pending?.attemptId === d.attemptId ? null : state.pending });
             if (box?.read('stopped')) dropStopped();
             const commandId = attempts.get(d.attemptId);
+            rendered(d.attemptId,true,atEnd);
             if (commandId) settled(commandId); else if (sent) void ask(sent);
             void around(); // the reply may have moved time, people and things
         });
@@ -667,12 +684,14 @@ export function createStoryClient(storyId: string, accountId: string) {
             if (displaced(text)) return;
             const rec: SentRecord = again && again.text === text && again.expectedHead === state.head ? again : { commandId: crypto.randomUUID(), expectedHead: state.head, text };
             // Written down before the box is cleared, so there is always one copy on the device.
+            sentAt(rec.commandId);
             sent = rec; again = null; typedHere = false;
             const kept = box.write('sent', rec);
             box.write('again', null); keepDraft('');
             set({ draft: '', kept, sent: { text, unsure: false }, receipt: null, notice: null, saved: false });
             try {
                 const r = await call('POST', `/stories/${storyId}/turns`, TurnReceipt, rec);
+                correlate(rec.commandId,r.attemptId);
                 if (closed) return;
                 if (r.status === 'committed' && sent?.commandId === rec.commandId) { settled(rec.commandId); await load(); }
                 if (r.status === 'discarded' && sent?.commandId === rec.commandId) { giveBack(rec, INTERRUPTED, false, r.reason); if (r.reason !== 'withheld') void lookAt(rec.commandId); } // asked again after it had been interrupted: nothing runs

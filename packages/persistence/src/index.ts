@@ -16,7 +16,7 @@ import type {
 } from '@cn2/application';
 import { limitProblem } from '@cn2/application';
 import { canonical, type EventBody, type HistoryEvent, type State } from '@cn2/core';
-import type { PartyDelivery, PartyVersion, Message, StoryContents, StoryEvent, StoryRole } from '@cn2/contracts';
+import type { ModelRouting, PartyDelivery, PartyVersion, Message, StoryContents, StoryEvent, StoryRole } from '@cn2/contracts';
 import { MIGRATIONS, type Migration } from './migrations.ts';
 
 export { MIGRATIONS, type Migration } from './migrations.ts';
@@ -187,7 +187,7 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
     // Immutable rows only, per open connection. Never retain a view, role, note or permission.
     // External commits and local purge discard both caches. Never publish uncommitted rows.
     let recent: { branch: string; events: HistoryEvent[] } | undefined;
-    const texts = new Map<string, RevisionRecord>();
+    const texts = new Map<string, RevisionRecord | string>();
     let dataVersion = -1;
     const resetReads = () => { recent = undefined; texts.clear(); };
     const reusable = () => {
@@ -420,7 +420,7 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
             const hits: RevisionRecord[] = [], missing: string[] = [];
             for (const id of ids) {
                 const hit = keep && texts.get(id);
-                if (hit) hits.push(hit);
+                if (hit && typeof hit!=='string') hits.push(hit);
                 else missing.push(id);
             }
             for (let i = 0; i < missing.length; i += 500) {
@@ -431,6 +431,30 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
             if (texts.size + out.length > 32000) texts.clear();
             for (const row of out) texts.set(row.id, Object.freeze(row));
             return hits.concat(out);
+        },
+        revisionTexts: ids => {
+            // Reading a transcript needs no occurrence metadata, text hashes or parent revisions.
+            // Select only the revision ids from the authorized branch, including inherited lines.
+            const keep = ids.length >= 500 && ids.length <= 32000 && reusable();
+            const out = new Map<string,string>(), missing:string[]=[];
+            for(const id of ids){
+                const hit=keep?texts.get(id):undefined;
+                if(hit===undefined)missing.push(id);
+                else out.set(id,typeof hit==='string'?hit:hit.text);
+            }
+            if(!missing.length)return out;
+            // Walk the requested ids in transcript order instead of sorting random UUIDs.
+            const query=db.prepare('SELECT r.id, r.text FROM json_each(?) AS j JOIN revisions AS r ON r.id = j.value');
+            query.setReturnArrays(true);
+            if(keep && texts.size + missing.length>32000)texts.clear();
+            for(let i=0;i<missing.length;i+=500){
+                const rows=query.all(JSON.stringify(missing.slice(i,i+500))) as unknown as [string,string][];
+                for(const [id,text] of rows) {
+                    out.set(id,text);
+                    if(keep)texts.set(id,text);
+                }
+            }
+            return out;
         },
         mapped: (storyId, namespace, sourceId) => {
             const r = one('SELECT target_id FROM identity_map WHERE story_id = ? AND namespace = ? AND source_id = ?', storyId, namespace, sourceId);
@@ -858,15 +882,37 @@ export function openStore(file: string, migrations: readonly Migration[] = MIGRA
             FROM model_calls WHERE day = ? AND (? IS NULL OR story_id = ?) AND (? IS NULL OR lane = ?)`, day, storyId, storyId, lane, lane)!;
         return { calls: Number(r['calls']), costMicros: Number(r['cost']), unknownCost: Number(r['unknown']), reservedMicros: Number(r['reserved']) };
     };
+    const routing = () => setting<ModelRouting>('routing', { mode: 'legacy', local: [] });
+    const routingRevision = () => setting('routingRevision', 0);
+    const advanceRouting = () => putSetting('routingRevision', routingRevision() + 1);
+    const revoke = (id:string) => {
+        const policy = routing();
+        if (policy.local.includes(id)) putSetting('routing', { ...policy, local: policy.local.filter(x => x !== id) });
+    };
     const models: ModelStore = {
         connections: () => all('SELECT body FROM model_connections ORDER BY id').map(r => JSON.parse(String(r['body'])) as Connection),
-        putConnection: c => { run('INSERT INTO model_connections (id, body) VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET body = excluded.body', c.id, JSON.stringify(c)); },
+        putConnection: c => tx(() => {
+            const prev = one('SELECT body FROM model_connections WHERE id = ?', c.id);
+            const was: Connection | undefined = prev && JSON.parse(String(prev['body']));
+            if (was?.baseUrl !== c.baseUrl || was.kind !== c.kind || was.adapter !== c.adapter) revoke(c.id);
+            advanceRouting();
+            run('INSERT INTO model_connections (id, body) VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET body = excluded.body', c.id, JSON.stringify(c));
+        }),
         deleteConnection: id => tx(() => {
+            revoke(id);
+            advanceRouting();
             putSetting('assignments', setting<Assignment[]>('assignments', []).filter(a => a.connectionId !== id));
             return run('DELETE FROM model_connections WHERE id = ?', id).changes === 1;
         }),
         assignments: () => setting<Assignment[]>('assignments', []),
-        setAssignments: list => putSetting('assignments', list),
+        routing, routingRevision,
+        setAssignments: (list, policy, expectedRevision) => tx(() => {
+            if (expectedRevision !== undefined && expectedRevision !== routingRevision()) return false;
+            advanceRouting();
+            putSetting('assignments', list);
+            if (policy) putSetting('routing', policy);
+            return true;
+        }),
         limits: () => setting<Limit[]>('limits', []),
         setLimits: list => putSetting('limits', list),
         paused: () => setting<Pause>('paused', 'off'),

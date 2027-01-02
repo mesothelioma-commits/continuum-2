@@ -34,6 +34,7 @@ export const AI_DEFAULTS: AiSettings = Object.freeze({ track: true, review: true
 export type StoryNote = Readonly<{ covers?: readonly string[]; kind: string; text: string; ofSeq: number; for: 'all' | 'narrator' | readonly string[] }>;
 
 export type Scene = Readonly<{
+    measure?: (part:'memory'|'context'|'narration'|'checks',ms:number)=>void;
     /** A queued retry can request a more constrained answer without replaying failed output. */
     retryFormat?: boolean;
     supersededScene?: boolean;
@@ -94,10 +95,10 @@ export type ReadDecision = Readonly<{
     result:'applied'|'held'|'pending'|'replaced'|'retry'|'unresolved'|'replay_conflict'|'commit_conflict'|'stale'|'stage_refused'|'background';
     minutes?:number; net?:number; staged?:number; carryIn?:number; carryOut?:number; due?:number; holds?:number; operations?:number;
 }>;
-export type Step = Readonly<{ stage?:ReadStage; answerPresent?:boolean; previewAvailable?:boolean;
+export type Step = Readonly<{ proposed?:number; stage?:ReadStage; answerPresent?:boolean; previewAvailable?:boolean;
     comparison?:'unchanged'|'missing'|'introduced'|'changed'|'ambiguous'|'aligned'|'retired';
     request?:{messages:number; before:number; final:number; system:number; output:number; attempt:'ordinary'|'format'|'expanded'};
- clock?: { planned:number; held:number; heldMinutes:number }; omittedOperations?: number; role: string; ok: boolean; why: string | null; dropped: readonly string[]; receipt: (Partial<Pick<CallReceipt,'attempts'|'firstTextMs'|'inputEstimate'|'outputLimit'>> & { failure?: NonNullable<CallReceipt['error']>['kind']; uncertain?: boolean } & Pick<CallReceipt, 'id' | 'model' | 'finish' | 'totalMs' | 'usage' | 'costMicros'>) | null }>;
+ clock?: { planned:number; held:number; heldMinutes:number }; omittedOperations?: number; role: string; ok: boolean; why: string | null; dropped: readonly string[]; receipt: (Partial<Pick<CallReceipt,'queueMs'|'attempts'|'firstTextMs'|'inputEstimate'|'outputLimit'>> & { failure?: NonNullable<CallReceipt['error']>['kind']; uncertain?: boolean } & Pick<CallReceipt, 'id' | 'model' | 'finish' | 'totalMs' | 'usage' | 'costMicros'>) | null }>;
 export type Edit = Readonly<{ start: number; end: number; before: string; after: string; cite: string; clock?: { verdict: "contradicted"; at: string; audience: string; revision: string; beat: number } }>;
 export type Trace = Readonly<{ decision?:ReadDecision; manifest: Manifest | null; steps: readonly Step[]; edits: readonly Edit[]; notes: readonly string[] }>;
 

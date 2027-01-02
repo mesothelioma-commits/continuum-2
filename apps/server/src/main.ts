@@ -8,7 +8,7 @@ import { openStore, portsOf, SCHEMA_VERSION } from '@cn2/persistence';
 import { CATALOG, directorHandlers, emptyTrash, handlers, isPractice, settleUnknown, syncWorlds, workOnce } from '@cn2/application';
 import { director, gateway, mockProvider, pick } from '@cn2/intelligence';
 import { loadConfig } from './config.ts';
-import { configured, type Integrations } from './optional.ts';
+import { configured, directInference, type Integrations } from './optional.ts';
 import { startOwnerTool } from './owner-tool.ts';
 import { buildApp } from './app.ts';
 import { createHub } from './hub.ts';
@@ -54,7 +54,7 @@ store.models.recover(); // calls a stopped server left: their cost stays unknown
 const secrets = fileSecrets(join(config.dataDir, 'model-keys.json'));
 
 // The Director writes with whatever connections the owner set up; until there is one, a development build may use the mock.
-const models = gateway({ store: store.models, secrets, newId: randomUUID, closed: id => isPractice(ports, id) });
+const models = gateway({ store: store.models, secrets, newId: randomUUID, closed: id => isPractice(ports, id), direct:directInference() });
 const writer = director({ models, catalog: CATALOG }), hub = createHub();
 
 // The worker runs inside the server for now (one process, one writer): it wakes after each turn and every few seconds.
@@ -95,7 +95,7 @@ sweep(false);
 const sweeps = setInterval(sweep, 3_600_000);
 
 let integrations: Integrations = {};
-try { integrations = configured(config.integrations); }
+try { integrations = configured(config.integrations, fetch, () => store.models.routing().mode === 'local'); }
 catch { console.error('Optional integrations disabled. Check the settings file.'); }
 const app = buildApp({
     integrations,
@@ -104,7 +104,7 @@ const app = buildApp({
     build: BUILD, storage: store, logLevel: config.logLevel, trustProxy: config.trustProxy, publicOrigin: config.publicOrigin, sessionDays: config.sessionDays,
     disk: () => { try { const f = statfsSync(config.dataDir); return { bytes: statSync(join(config.dataDir, 'continuum.sqlite')).size, free: f.bavail * f.bsize }; } catch { return { bytes: null, free: null }; } },
     ports, secrets, hub, backups,
-    director: { writer, kind: () => pick(store.models, 'narrate')?.connection.kind ?? null },
+    director: { writer, kind: () => pick(store.models, 'narrate', directInference())?.connection.kind ?? null },
     onCommitted: wake,
     providers: config.mockProvider ? [mockProvider({ tokenMs: config.mockTokenMs })] : [],
     webRoot: config.webRoot ?? join(import.meta.dirname, '..', '..', 'web', 'dist'),

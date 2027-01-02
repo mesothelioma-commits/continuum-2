@@ -41,8 +41,10 @@ import { usePhone, type PhoneAct } from './phone.ts';
 import { answerFor, isAnswer, type AnswerAct } from './ties.ts';
 import { isPageAct, usePages, type PageAct } from './pages.ts';
 export * from './models.ts';
+export * from './runtime.ts';
 export * from './story-file.ts';
 export * from './director.ts';
+export { trackerTrial } from './tracker-trial.ts';
 export type { Audience as LineAudience, PromptLine, PromptSection, SceneFrame } from '@cn2/modules';
 export type { Context } from '@cn2/core';
 
@@ -541,6 +543,7 @@ export * from './party.ts';
 export * from './studio.ts';
 
 export * from './campaign.ts';
+export { guidedCreation } from './guided.ts';
 
 export * from './assets.ts';
 

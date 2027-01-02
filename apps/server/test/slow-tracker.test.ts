@@ -1,3 +1,4 @@
+import {diagnostics} from '@cn2/application';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { setup, NOTHING, read, wait } from './play.ts';
@@ -20,9 +21,18 @@ test('reviewed prose saves before a slow tracker and the durable job uses that s
         assert.equal(t.reply.text,q+'.');
         assert.equal(e.now().slice(11,16),'15:01');
         assert.equal(e.reviews().length,0);
+        const get=()=>diagnostics(e.ctx(),e.p,e.story,0,'local',true)!;
+        const timing=()=>{ const d=get();return d.details![d.attempts!.indexOf(t.attemptId)]!.elapsed!; };
+        assert.ok(timing().saved!==undefined);
+        assert.equal(timing().tracked,undefined);
+        assert.ok(!JSON.stringify(get().details).includes(t.attemptId));
         const jobs = e.work();
         g.release();
         await jobs;
+        const observed=timing();
+        assert.ok(observed.tracked!>=observed.saved!);
+        for(const key of ['scene','direction','checks','context','memory','narration','commit','validation'] as const)
+            assert.ok(observed[key]!>=0,key);
         assert.equal(e.now().slice(11,16),'15:10');
         assert.equal(e.models.count('extract'),1);
         assert.equal(e.models.count('review'),1);

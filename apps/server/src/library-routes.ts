@@ -4,6 +4,7 @@ import type { FastifyInstance, FastifyReply } from 'fastify';
 import { ChangeItem, Id, PreviewCard, SaveItem, UseCard } from '@cn2/contracts';
 import { privateRecall, setupRequest, campaignMenu, campaignRequest, campaignShelf, studioIndex, stageScenario, readEdition, packageEdition, listTemplates, readTemplate, saveTemplate, changeItem, deleteItem, previewCard, readCast, readLibrary, readVersions, saveItem, useCard, type ChangeResult, type ItemResult, type Publish, type WireProblem } from '@cn2/application';
 import type { RouteKit } from './model-routes.ts';
+import { guidedCreation } from '@cn2/application';
 
 type Kit = Omit<RouteKit, 'admin'> & Readonly<{ models: import('@cn2/application').Models|undefined; publish: Publish; answer: (reply: FastifyReply, r: ChangeResult) => FastifyReply; refuse: (reply: FastifyReply, reason: string, problems?: WireProblem[]) => FastifyReply }>;
 type P = { Params: { id: string } };
@@ -17,6 +18,16 @@ export function libraryRoutes(app: FastifyInstance, k: Kit): void {
             default: return fail(reply, 'not-found', NONE);
         }
     };
+    app.post('/api/v2/campaigns/guide',{bodyLimit:512*1024},async(req,reply)=>{
+        const ctx=contextFor(req,reply);
+        if(!ctx)return reply;
+        reply.header('Cache-Control','private, no-store');
+        const abort=new AbortController();
+        const cancel=()=>abort.abort();
+        reply.raw.once('close',cancel);
+        try{return await guidedCreation({...ctx,signal:AbortSignal.any([ctx.signal,abort.signal])},p,k.models,req.body);}
+        finally{reply.raw.off('close',cancel);}
+    });
     app.post('/api/v2/campaigns/setup',{bodyLimit:512*1024},async(req,reply)=>{
         const ctx=contextFor(req,reply);
         if(!ctx)return reply;

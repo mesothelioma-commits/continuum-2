@@ -1,6 +1,6 @@
 // Read only an explicitly supplied, redacted diagnostic export. No database or network.
 import { readFileSync, statSync } from 'node:fs';
-import { DiagnosticFile, accountPage, type DiagnosticReport, type DiagnosticReportV2 } from '@cn2/contracts';
+import { DiagnosticFile, accountPage, turnTimings, type DiagnosticReport, type DiagnosticReportV2 } from '@cn2/contracts';
 
 function analyse(report: DiagnosticReport|DiagnosticReportV2) {
     const groups=new Map<string,number>();
@@ -27,7 +27,7 @@ function analyse(report: DiagnosticReport|DiagnosticReportV2) {
         return {name,steps:c.total,failed:c.failed,timed:sorted.length,
             medianMs:sorted[Math.ceil(sorted.length*0.5)-1]??null,maximumMs:sorted.at(-1)??null};
     });
-    return {...(report.format==='continuum-2/diagnostics@2'?{accounting:accountPage(report),reads:report.details}:{}),build:report.build,generated:report.generated,page:report.page+1,olderPages:report.more,
+    return {...(report.format==='continuum-2/diagnostics@2'?{accounting:accountPage(report),timings:turnTimings(report),reads:report.details}:{}),build:report.build,generated:report.generated,page:report.page+1,olderPages:report.more,
         allDecisions:report.totals,signalsOnPage:report.patterns,byFrequency:rows,modelSteps:timing};
 }
 try {

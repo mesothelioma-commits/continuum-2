@@ -26,7 +26,7 @@ function parse<T>(schema:z.ZodType<T>,value:unknown):T {
     if(!r.success) fail('Check '+r.error.issues.slice(0,4).map(i=>i.path.join('.')+' ('+i.code+')').join(', '));
     return r.data;
 }
-function checkTree(value:unknown) {
+export function checkTree(value:unknown) {
     let count=0;
     function visit(x:unknown,d:number) {
         if(++count>400000 || d>32) fail('Package exceeds complexity limits.');
@@ -461,7 +461,9 @@ export async function campaignChat(p:Ports,scene:Scene,director:Director,signal:
             if(matches.length!==1)return 'blocked';
             index=menu.choices.indexOf(matches[0]!);
         } else if(index<0) {
+            const revision=p.models.routingRevision();
             const proposed=await director.campaignIntent?.({...projected,player:rest},labels,signal);
+            if(p.models.routingRevision()!==revision) return 'blocked';
             if(proposed==='limit') return 'limit';
             if(!proposed) break;
             if(proposed==='clarify') { clarify=true; break; }

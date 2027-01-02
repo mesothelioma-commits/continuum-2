@@ -72,7 +72,7 @@ export const modelSettings = () => call('GET', '/admin/models', ModelSettingsVie
 /** A key goes in and never comes out: '' forgets it, undefined leaves it. */
 export const saveConnection = (connection: ModelConnection, key?: string) => call('PUT', '/admin/models/connections', null, { connection, ...(key === undefined ? {} : { key }) });
 export const removeConnection = (id: string) => call('DELETE', `/admin/models/connections/${encodeURIComponent(id)}`, null);
-export const assignModels = (assignments: ModelSettingsView['assignments']) => call('PUT', '/admin/models/assignments', null, { assignments });
+export const assignModels = (assignments: ModelSettingsView['assignments'], routing?: ModelSettingsView['routing'], routingRevision?:number) => call('PUT', '/admin/models/assignments', null, { assignments, routing, routingRevision });
 export const setLimits = (limits: ModelSettingsView['limits']) => call('PUT', '/admin/models/limits', null, { limits });
 export const pauseModels = (paused: ModelSettingsView['paused']) => call('PUT', '/admin/models/pause', null, { paused });
 const Reviews = z.object({ reviews: z.array(ReviewItem) });

@@ -1,0 +1,52 @@
+import { test,expect } from '@playwright/test';
+
+test('Campaign Studio edits and locks section proposals, rehearses and opens an approved draft',async({page})=>{
+    test.setTimeout(90000);
+    await page.setViewportSize({width:390,height:844});
+    await page.goto('/');
+    await page.getByLabel('Name').fill('GuideTester');
+    await page.getByLabel('Password').fill('GuideTester long password');
+    const button=(name:string)=>page.getByRole('button',{name,exact:true});
+    await button('Sign in').click();
+    await page.getByRole('link',{name:'Library',exact:true}).click();
+    await page.getByRole('link',{name:'Campaign Studio'}).click();
+    await button('Guided campaign creation').click();
+    const wizard=page.getByRole('region',{name:'Guided creation'});
+    const field=(name:string)=>wizard.getByLabel(name,{exact:true});
+    await field('Author').fill('Studio artist');
+    await field('Starting date and time').fill('2026-07-01T10:00');
+    await field('Premise (required)').fill('Restore the mural.');
+    await button('Next · Synopsis').click();
+    // Only the proposal is scripted. Rehearsal, approval, launch and display use the full server.
+    let n=0;
+    await page.route('**/api/v2/campaigns/guide',async route=>{
+        if(route.request().postDataJSON().action!=='generate')return route.continue();
+        await route.fulfill({json:{proposal:{synopsis:{title:++n===1?'Paint':'Brush',description:'An artist returns.',guidance:'Warm.'}}}});
+    });
+    await button('Generate synopsis').click();
+    await expect(field('Campaign title')).toHaveValue('Paint');
+    await button('Regenerate synopsis').click();
+    await expect(field('Campaign title')).toHaveValue('Brush');
+    await button('Undo generation').click();
+    await expect(field('Campaign title')).toHaveValue('Paint');
+    await button('Lock section').click();
+    await expect(field('Campaign title')).toBeDisabled();
+    await expect(button('Regenerate synopsis')).toBeDisabled();
+    await button('Next · World').click();
+    await field('World name').fill('Hill town');
+    await field('Place name').fill('Gate');
+    await button('Next · Cast').click();
+    await field('Character name').fill('Marin');
+    await field('Role').fill('Artist');
+    await button('Next · Mechanics').click();
+    await button('Add item').click();
+    await field('Item name').fill('Brush');
+    await button('Next · Opening').click();
+    await field('Exact opening message').fill('Light spills across the gate.');
+    await button('Next · Review').click();
+    await button('Rehearse initialization').click();
+    await button('Approve and install').click();
+    await page.getByRole('region',{name:'Campaigns'}).getByRole('button',{name:'Start Campaign',exact:true}).first().click();
+    await page.getByRole('dialog').getByRole('button',{name:'Start Campaign'}).click();
+    await expect(page.getByText('Light spills across the gate.',{exact:true})).toHaveCount(1);
+});

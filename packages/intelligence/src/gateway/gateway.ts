@@ -7,7 +7,9 @@
 // may have been done and billed, so it is reported, never repeated. A connection that keeps failing rests for a while.
 import type { CallError, CallErrorKind, CallReceipt, Connection, Finish, ModelAnswer, ModelRequest, ModelStore, Models, Secrets, Usage } from '@cn2/application';
 import { dayOf, trackerBudget } from '@cn2/application';
+import { privateModelUrl } from '@cn2/contracts';
 import { InputMeter, roleConnection } from './efficiency.ts';
+import { runtimeQueue } from './scheduler.ts';
 import { ADAPTERS, frames } from './adapters.ts';
 import { costMicros, estimateTokens, mergeUsage, verdict } from './signals.ts';
 
@@ -19,6 +21,8 @@ export type GatewayDeps = Readonly<{
     closed?: (storyId: string) => boolean;
     now?: () => Date;
     fetch?: typeof fetch;
+    /** Set false when the server enables a forward proxy for outbound model requests. */
+    direct?: boolean;
     random?: () => number;
     wait?: (ms: number, signal: AbortSignal) => Promise<void>;
     /** Longest silence before the first piece and between pieces. */
@@ -69,12 +73,22 @@ function httpError(status: number, body: string): CallError {
     return callError('bad-request');
 }
 
-/** The connection the owner assigned to this purpose, or to everything else. Nothing unassigned is ever used. */
-export function pick(store: Pick<ModelStore, 'connections' | 'assignments'>, purpose: string): { connection: Connection; model: string } | null {
-    const on = store.connections().filter(c => c.enabled), all = store.assignments();
-    for (const a of [all.find(x => x.purpose === purpose), all.find(x => x.purpose === '*')]) {
+/** One resolver for readiness, budgets, dispatch, diagnostics and workers. Only legacy can fall through a disabled role. */
+export function pick(store: Pick<ModelStore, 'connections' | 'assignments' | 'routing'>, purpose: string, direct = true): { connection: Connection; model: string } | null {
+    const on = store.connections().filter(c => c.enabled), all = store.assignments(), policy = store.routing();
+    const exact = purpose === '*' ? undefined : all.find(x => x.purpose === purpose);
+    const wildcard = policy.mode === 'hybrid' || purpose === 'shadow' ? undefined : all.find(x => x.purpose === '*');
+    for (const a of policy.mode === 'legacy' ? [exact, wildcard] : [exact ?? wildcard]) {
         const c = a && on.find(x => x.id === a.connectionId);
-        if (a && c) return { connection: c, model: a.model ?? c.model };
+        if (!a || !c) continue;
+        const model = a.model ?? c.model;
+        if (policy.mode === 'legacy') return { connection:c, model };
+        if ((policy.mode === 'external' || policy.mode === 'hybrid') && c.kind === 'api')
+            return { connection:c, model };
+        if (direct && (policy.mode === 'local' || policy.mode === 'hybrid') && c.kind === 'local' && policy.local.includes(c.id)) {
+            const baseUrl = privateModelUrl(c.baseUrl);
+            if (baseUrl) return { connection:{ ...c, baseUrl }, model };
+        }
     }
     return null;
 }
@@ -82,6 +96,7 @@ export function pick(store: Pick<ModelStore, 'connections' | 'assignments'>, pur
 export function gateway(d: GatewayDeps): Models {
     const now = d.now ?? (() => new Date()), wait = d.wait ?? sleep, random = d.random ?? Math.random, send = d.fetch ?? fetch;
     const meter = new InputMeter();
+    const runtime = runtimeQueue(d.store, () => now().getTime());
     const failing = new Map<string, { failures: number; until: number }>();
     const mark = (id: string, ok: boolean) => {
         if (ok) { failing.delete(id); return; }
@@ -93,16 +108,22 @@ export function gateway(d: GatewayDeps): Models {
     async function ask(req: ModelRequest, signal: AbortSignal, onText?: (piece: string) => void): Promise<ModelAnswer> {
         const t0 = now(), since = () => now().getTime() - t0.getTime();
         const base = { id: d.newId(), purpose: req.purpose, lane: req.lane, storyId: req.storyId ?? null, attemptId: req.attemptId ?? null, startedAt: t0.toISOString() };
-        const chosen = pick(d.store, req.purpose);
+        const chosen = pick(d.store, req.purpose, d.direct);
+        const revision = req.routingRevision ?? d.store.routingRevision();
+        const changed = () => revision !== d.store.routingRevision();
+        const revoked = () => callError('none-configured', {message:'AI routing changed. Check the current assignments before retrying.'});
         const c = chosen?.connection;
+        let queueMs: number | undefined;
         /** Refused before anything was sent: nothing was spent, and nothing is counted. */
         const refuse = (error: CallError): ModelAnswer => ({
             text: '',
             receipt: {
-                ...base, connection: c?.id ?? null, adapter: c?.adapter ?? null, model: chosen?.model ?? null, firstTextMs: null, totalMs: 0, attempts: 0,
+                ...base, connection: c?.id ?? null, adapter: c?.adapter ?? null, model: chosen?.model ?? null, firstTextMs: null, totalMs: queueMs ?? 0, attempts: 0,
+                ...(queueMs === undefined ? {} : {queueMs}),
                 finish: error.kind === 'cancelled' ? 'cancelled' : 'error', native: null, providerId: null, usage: { input: 0, output: 0, cached: null, measured: false }, costMicros: 0, error,
             },
         });
+        if (changed()) return refuse(revoked());
         if (!chosen || !c || (req.storyId && d.closed?.(req.storyId))) return refuse(callError('none-configured'));
         const paused = d.store.paused();
         if (paused === 'all' || (paused === 'background' && req.lane === 'background')) return refuse(callError('paused', { retryable: true }));
@@ -111,100 +132,148 @@ export function gateway(d: GatewayDeps): Models {
         const chars = req.messages.reduce((n,m)=>n+m.content.length,0);
         const meterKey = meter.key(c,chosen.model,req.purpose,chars);
         const sent = meter.estimate(meterKey,chars,req.messages.reduce((n, m) => n + estimateTokens(m.content) + 4, 0));
-        const ceiling = req.purpose === 'extract' ? trackerBudget(c,req.trackerRetry) : c.maxOutput;
+        // A shadow evaluation must use identical tracker settings but an explicitly selected destination.
+        const role = req.purpose === 'shadow' ? 'extract' : req.purpose;
+        const ceiling = role === 'extract' ? trackerBudget(c,req.trackerRetry) : c.maxOutput;
         const maxOutput = Math.min(req.maxOutput ?? ceiling, ceiling);
         if (sent + maxOutput > c.contextTokens) return refuse(callError('too-long'));
 
-        // The most this call can cost is reserved before it is sent; its receipt replaces that (LLM-303, LLM-304, LLM-403).
-        const local = c.kind === 'local';
-        const estimateMicros = costMicros({ input: sent, output: maxOutput, cached: null, measured: false }, c.prices, local);
-        const r = d.store.reserve({ ...base, connection: c.id, model: chosen.model, estimateMicros, day: dayOf(t0) });
-        if (!r.ok) {
-            return refuse(callError('limit', {
-                retryable: true,
-                ...(r.why === 'unpriced' ? { message: 'A cost limit is set, but this connection has no prices, so its cost cannot be kept under it. Enter its prices, or limit calls instead.' }
-                    : req.lane === 'background' ? { message: 'Today\'s spending limit is close. Optional background work waits.' } : {}),
-            }));
-        }
-
-        const adapter = ADAPTERS[c.adapter];
         const total = AbortSignal.timeout(d.totalMs ?? 600_000);
-        let attempts = 0, text = '', first: number | null = null, usage: Usage | null = null, providerId: string | null = null;
-        let error: CallError | null = null, finish: Finish = 'error', native: string | null = null;
-        try {
-            const wire = adapter.build(roleConnection(c,req.purpose,!!req.trackerRetry || !!req.backgroundRetry), chosen.model, d.secrets.get(c.id), { messages: req.messages, maxOutput, json: req.json ?? false });
-            const body = JSON.stringify(wire.body);
-            for (;;) {
-                attempts++;
-                error = null;
-                const quiet = new AbortController();
-                let timer: ReturnType<typeof setTimeout> | undefined;
-                const heard = () => { clearTimeout(timer); timer = setTimeout(() => quiet.abort(), d.quietMs ?? 120_000); };
-                let sending = false, taken = false; // sending: the provider may have it; taken: it answered 200
-                try {
-                    heard();
-                    sending = true;
-                    // A redirect is refused: the key goes only to the address the owner entered.
-                    const res = await send(wire.url, { method: 'POST', headers: { ...wire.headers }, body, signal: AbortSignal.any([signal, total, quiet.signal]), redirect: 'error' });
-                    if (!res.ok) {
-                        error = httpError(res.status, (await res.text().catch(() => '')).slice(0, 2000));
-                        sending = false;
-                        clearTimeout(timer);
-                        if (req.singleAttempt || !BUSY.has(res.status) || attempts > MAX_RETRIES) break;
-                        await wait(retryAfter(res.headers.get('retry-after'), now()) ?? backoff(attempts), signal);
-                        continue;
-                    }
-                    taken = true;
-                    providerId = res.headers.get('request-id') ?? res.headers.get('x-request-id');
-                    const whole = adapter.framing === 'sse' && !/event-stream/i.test(res.headers.get('content-type') ?? '');
-                    const words: string[] = [];
-                    let ended = false, damaged = !res.body, failed = false;
-                    if (res.body) for await (const f of frames(res.body as unknown as AsyncIterable<Uint8Array>, adapter.framing, whole)) {
-                        heard();
-                        if ('damaged' in f) { damaged = true; continue; } // some text may be missing: never a complete answer (LLM-004)
-                        const p = adapter.read(f.value);
-                        if (p.failed) { failed = true; break; }
-                        if (p.text) { first ??= since(); text += p.text; onText?.(p.text); }
-                        if (p.endings) words.push(...p.endings);
-                        usage = mergeUsage(usage, p.usage ?? null);
-                        if (p.id) providerId ??= p.id;
-                        if (p.end) ended = true;
-                    }
-                    if (failed) error = callError('provider', { ambiguous: true });
-                    else ({ finish, native } = verdict(words, ended, damaged));
-                    break;
-                } catch (e) {
-                    if (signal.aborted) { error = callError('cancelled', { ambiguous: sending }); finish = 'cancelled'; break; }
-                    finish = taken ? 'incomplete' : 'error';
-                    if (quiet.signal.aborted || total.aborted) { error = callError('timeout', { ambiguous: true }); break; }
-                    const code = String((e as { cause?: { code?: unknown } }).cause?.code ?? (e as { code?: unknown }).code ?? '');
-                    if (taken || !NEVER_REACHED.has(code)) { error = callError('provider', { ambiguous: true }); break; }
-                    error = callError('unreachable', { retryable: true });
-                    if (req.singleAttempt || attempts > MAX_RETRIES) break;
-                    clearTimeout(timer);
-                    try { await wait(backoff(attempts), signal); } catch { error = callError('cancelled'); finish = 'cancelled'; break; }
-                } finally { clearTimeout(timer); }
+        const deadline = AbortSignal.any([signal,total]);
+        const dispatch = async (): Promise<ModelAnswer> => {
+            // The most this call can cost is reserved before it is sent; its receipt replaces that (LLM-303, LLM-304, LLM-403).
+            const local = c.kind === 'local';
+            const estimateMicros = costMicros({ input: sent, output: maxOutput, cached: null, measured: false }, c.prices, local);
+            const r = d.store.reserve({ ...base, connection: c.id, model: chosen.model, estimateMicros, day: dayOf(queueMs === undefined ? t0 : now()) });
+            if (!r.ok) {
+                return refuse(callError('limit', {
+                    retryable: true,
+                    ...(r.why === 'unpriced' ? { message: 'A cost limit is set, but this connection has no prices, so its cost cannot be kept under it. Enter its prices, or limit calls instead.' }
+                        : req.lane === 'background' ? { message: 'Today\'s spending limit is close. Optional background work waits.' } : {}),
+                }));
             }
-        } catch {
-            error = callError('provider', { ambiguous: attempts > 0 });
-        }
-        if (error?.kind !== 'cancelled') mark(c.id, !error || !['provider', 'unreachable', 'timeout', 'busy'].includes(error.kind));
-        // Certainly not taken: it cost nothing. Otherwise it is counted with what the provider measured, or with a
-        // cost that stays unknown (LLM-204, LLM-207, LLM-306).
-        const untaken = error !== null && !error.ambiguous && text === '' && usage === null;
-        const receipt: CallReceipt = {
-            ...base, connection: c.id, adapter: c.adapter, model: chosen.model, firstTextMs: first, totalMs: since(), attempts, finish, native, providerId,
-            inputEstimate:sent, outputLimit:maxOutput,
-            usage: usage ?? { input: untaken ? 0 : sent, output: untaken ? 0 : estimateTokens(text), cached: null, measured: false },
-            costMicros: untaken || local ? 0 : usage ? costMicros(usage, c.prices, false) : null, error,
+
+            const adapter = ADAPTERS[c.adapter];
+            let attempts = 0, text = '', first: number | null = null, usage: Usage | null = null, providerId: string | null = null;
+            let error: CallError | null = null, finish: Finish = 'error', native: string | null = null;
+            try {
+                const wire = adapter.build(roleConnection(c,role,!!req.trackerRetry || !!req.backgroundRetry), chosen.model, d.secrets.get(c.id), { messages: req.messages, maxOutput, json: req.json ?? false });
+                const body = JSON.stringify(wire.body);
+                for (;;) {
+                    // A destination, key or assignment can change while waiting for capacity or a retry.
+                    if (changed() || (req.storyId && d.closed?.(req.storyId))) { error = revoked(); break; }
+                    const pause = d.store.paused();
+                    if (pause === 'all' || (pause === 'background' && req.lane === 'background')) {
+                        error = callError('paused', {retryable:true}); break;
+                    }
+                    attempts++;
+                    error = null;
+                    const quiet = new AbortController();
+                    let timer: ReturnType<typeof setTimeout> | undefined;
+                    const heard = () => { clearTimeout(timer); timer = setTimeout(() => quiet.abort(), d.quietMs ?? 120_000); };
+                    let sending = false, taken = false; // sending: the provider may have it; taken: it answered 200
+                    try {
+                        heard();
+                        sending = true;
+                        // A redirect is refused: the key goes only to the address the owner entered.
+                        const res = await send(wire.url, { method: 'POST', headers: { ...wire.headers }, body, signal: AbortSignal.any([signal, total, quiet.signal]), redirect: 'error' });
+                        if (!res.ok) {
+                            error = httpError(res.status, (await res.text().catch(() => '')).slice(0, 2000));
+                            sending = false;
+                            clearTimeout(timer);
+                            if (req.singleAttempt || !BUSY.has(res.status) || attempts > MAX_RETRIES) break;
+                            await wait(retryAfter(res.headers.get('retry-after'), now()) ?? backoff(attempts), deadline);
+                            continue;
+                        }
+                        taken = true;
+                        providerId = res.headers.get('request-id') ?? res.headers.get('x-request-id');
+                        const whole = adapter.framing === 'sse' && !/event-stream/i.test(res.headers.get('content-type') ?? '');
+                        const words: string[] = [];
+                        let ended = false, damaged = !res.body, failed = false;
+                        if (res.body) for await (const f of frames(res.body as unknown as AsyncIterable<Uint8Array>, adapter.framing, whole)) {
+                            heard();
+                            if ('damaged' in f) { damaged = true; continue; } // some text may be missing: never a complete answer (LLM-004)
+                            const p = adapter.read(f.value);
+                            if (p.failed) { failed = true; break; }
+                            if (p.text) { first ??= since(); text += p.text; onText?.(p.text); }
+                            if (p.endings) words.push(...p.endings);
+                            usage = mergeUsage(usage, p.usage ?? null);
+                            if (p.id) providerId ??= p.id;
+                            if (p.end) ended = true;
+                        }
+                        if (failed) error = callError('provider', { ambiguous: true });
+                        else ({ finish, native } = verdict(words, ended, damaged));
+                        break;
+                    } catch (e) {
+                        if (signal.aborted) { error = callError('cancelled', { ambiguous: sending }); finish = 'cancelled'; break; }
+                        finish = taken ? 'incomplete' : 'error';
+                        if (quiet.signal.aborted || total.aborted) { error = callError('timeout', { ambiguous: sending }); break; }
+                        const code = String((e as { cause?: { code?: unknown } }).cause?.code ?? (e as { code?: unknown }).code ?? '');
+                        if (taken || !NEVER_REACHED.has(code)) { error = callError('provider', { ambiguous: true }); break; }
+                        error = callError('unreachable', { retryable: true });
+                        if (req.singleAttempt || attempts > MAX_RETRIES) break;
+                        clearTimeout(timer);
+                        try { await wait(backoff(attempts), deadline); } catch {
+                            error = callError(signal.aborted ? 'cancelled' : 'timeout');
+                            finish = signal.aborted ? 'cancelled' : 'error';
+                            break;
+                        }
+                    } finally { clearTimeout(timer); }
+                }
+            } catch {
+                error = callError('provider', { ambiguous: attempts > 0 });
+            }
+            if (error?.kind !== 'cancelled') mark(c.id, !error || !['provider', 'unreachable', 'timeout', 'busy'].includes(error.kind));
+            // Certainly not taken: it cost nothing. Otherwise it is counted with what the provider measured, or with a
+            // cost that stays unknown (LLM-204, LLM-207, LLM-306).
+            const untaken = error !== null && !error.ambiguous && text === '' && usage === null;
+            const receipt: CallReceipt = {
+                ...base, connection: c.id, adapter: c.adapter, model: chosen.model, firstTextMs: first, totalMs: since(), attempts, finish, native, providerId,
+                inputEstimate:sent, outputLimit:maxOutput,
+                ...(queueMs === undefined ? {} : {queueMs}),
+                usage: usage ?? { input: untaken ? 0 : sent, output: untaken ? 0 : estimateTokens(text), cached: null, measured: false },
+                costMicros: untaken || local ? 0 : usage ? costMicros(usage, c.prices, false) : null, error,
+            };
+            if (usage?.measured && !error) meter.observe(meterKey,chars,usage.input);
+            d.store.settle(receipt);
+            return { text, receipt };
         };
-        if (usage?.measured && !error) meter.observe(meterKey,chars,usage.input);
-        d.store.settle(receipt);
-        return { text, receipt };
+
+        if (!c.runtime) return dispatch();
+        const lease = await runtime.enter({id:c.id,model:chosen.model,runtime:c.runtime}, req.lane, deadline);
+        queueMs = typeof lease === 'string' ? Math.max(0,since()) : lease.queueMs;
+        if (lease === 'aborted') return refuse(callError(signal.aborted ? 'cancelled' : 'timeout'));
+        if (lease === 'busy') return refuse(callError('busy',{retryable:true,message:'The inference queue is full. Try again shortly.'}));
+        if (lease === 'impossible') return refuse(callError('bad-request',{message:'The configured model does not fit the runtime budget.'}));
+        let outcome: 'healthy' | 'degraded' | undefined;
+        try {
+            if (signal.aborted || total.aborted) return refuse(callError(signal.aborted ? 'cancelled' : 'timeout'));
+            if (changed() || (req.storyId && d.closed?.(req.storyId))) return refuse(revoked());
+            const pause = d.store.paused();
+            if (pause === 'all' || (pause === 'background' && req.lane === 'background')) return refuse(callError('paused',{retryable:true}));
+            if ((failing.get(c.id)?.until ?? 0) > now().getTime()) return refuse(callError('busy',{retryable:true}));
+            const answer = await dispatch();
+            const {attempts, error, finish} = answer.receipt;
+            if (attempts && finish !== 'cancelled') outcome = error || finish === 'incomplete' ? 'degraded' : 'healthy';
+            return answer;
+        } finally {
+            lease.release(outcome);
+        }
     }
-    return {
+    const models: Models = {
         ask,
-        ready: purpose => pick(d.store, purpose) !== null,
-        room: purpose => { const x = pick(d.store, purpose); return x && { contextTokens: x.connection.contextTokens, maxOutput: x.connection.maxOutput, ...(purpose === 'extract' ? { trackerOutput:x.connection.trackerOutput, trackerRetryOutput:x.connection.trackerRetryOutput } : {}) }; },
+        runtimeStatus: runtime.status,
+        pin() {
+            const routingRevision = d.store.routingRevision(), current = () => d.store.routingRevision() === routingRevision;
+            return {
+                current, strict:d.store.routing().mode !== 'legacy',
+                ask: (req, signal, onText) => ask({ ...req, routingRevision }, signal, onText),
+                ready: purpose => current() && models.ready(purpose),
+                room: purpose => current() ? models.room(purpose) : null,
+            };
+        },
+        ready: purpose => pick(d.store, purpose,d.direct) !== null,
+        room: purpose => { const x = pick(d.store, purpose,d.direct); return x && { contextTokens: x.connection.contextTokens, maxOutput: x.connection.maxOutput, ...(purpose === 'extract' || purpose === 'shadow' ? { trackerOutput:x.connection.trackerOutput, trackerRetryOutput:x.connection.trackerRetryOutput } : {}) }; },
     };
+    return models;
 }

@@ -106,3 +106,29 @@ test('11-T15 operator: configure nested options and inspect bounded administrato
     await expect(activity).not.toContainText(/Synthetic service|temperature|test-only/);
     expect(await axe(page)).toEqual([]);
 });
+
+test('save a scheduled private route, inspect it after reload and require confirmation before trials',async({page})=>{
+    await signIn(page,'Alex');await home(page);await page.goto(BASE+'/admin/ai');
+    const button=(name:string)=>page.getByRole('button',{name,exact:true});
+    await button('Add a connection').click();
+    await page.getByLabel('What it is').selectOption('local');
+    await page.getByLabel('Called').fill('Local trial');
+    await page.getByLabel('Model',{exact:true}).fill('fictional');
+    await page.getByLabel('Schedule inference on shared hardware').check();
+    await page.getByLabel('Host name',{exact:true}).fill('workstation');
+    await button('Save').click();
+    await expect(page.getByText('Local trial',{exact:true}).first()).toBeVisible();
+    await page.getByText('Set up routing',{exact:true}).click();
+    await page.getByLabel('Operating mode').selectOption('local');
+    await page.getByLabel('Approve Local trial').check();
+    await page.getByLabel('Default task \u00b7 route').selectOption('local-trial');
+    await page.getByLabel('Comparison tracker \u00b7 route').selectOption('local-trial');
+    await button('Apply routing').click();
+    await said(page,'Routing saved.');
+    await page.reload();
+    await expect(page.getByText(/Active mode . local/)).toBeVisible();
+    await expect(page.getByText(/workstation \/ cpu/)).toBeVisible();
+    await page.getByText('Compare trackers',{exact:true}).click();
+    await expect(button('Run 12 synthetic requests')).toBeVisible();
+    await expect(page.getByText(/No stories are read or changed/)).toBeVisible();
+});

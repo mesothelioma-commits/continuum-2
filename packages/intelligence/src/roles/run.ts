@@ -42,7 +42,7 @@ const retryShape: Partial<Record<RoleId,string>> = {
 const WHY: Readonly<Record<string, string>> = { length: 'the answer was cut off', filter: 'the provider withheld the answer', incomplete: 'the answer stopped early', cancelled: 'stopped', error: 'the call failed' };
 
 export async function runRole<I, A, O>(models: Models, role: Role<I, A, O>, input: I, meta: Meta, signal: AbortSignal, onText?: (piece: string) => void): Promise<Outcome<O>> {
-    let guide: Pick<Step,"omittedOperations"|"request"|"answerPresent"> = {};
+    let guide: Pick<Step,"proposed"|"omittedOperations"|"request"|"answerPresent"> = {};
     const fail = (why: string, receipt: Step['receipt'], more: { stage?:Step["stage"]; ambiguous?: boolean; retry?: boolean; waits?: boolean } = {}): Outcome<O> =>
         ({ ok: false, value: role.fallback(input, why), ambiguous: more.ambiguous ?? false, retry: more.retry ?? false, waits: more.waits ?? false, step: { ...guide, stage: more.stage ?? (more.ambiguous ? "ambiguous" : receipt?.finish === "cancelled" ? "cancelled" : receipt ? "provider" : "configuration"), role: role.id, ok: false, why, dropped: [], receipt } });
     if (!models.ready(role.id)) return fail('no model is set up for this', null);
@@ -78,7 +78,7 @@ export async function runRole<I, A, O>(models: Models, role: Role<I, A, O>, inpu
     const a = await models.ask(req, AbortSignal.any([signal, limit]), onText);
     guide = {...guide,answerPresent:a.text.length>0};
     const r = a.receipt, receipt: Step['receipt'] = { id: r.id, model: r.model, finish: r.finish, totalMs: r.totalMs,
-            attempts: r.attempts, firstTextMs: r.firstTextMs,
+            ...(r.queueMs===undefined?{}:{queueMs:r.queueMs}), attempts: r.attempts, firstTextMs: r.firstTextMs,
             ...(r.error ? { failure: r.error.kind, uncertain: r.error.ambiguous } : {}), ...(r.inputEstimate!==undefined ? {inputEstimate:r.inputEstimate} : {}), ...(r.outputLimit!==undefined ? {outputLimit:r.outputLimit} : {}), usage: r.usage, costMicros: r.costMicros };
     if (!isComplete(a)) {
         if (role.id === 'extract' && r.finish === 'length' && !r.error)
@@ -103,6 +103,10 @@ export async function runRole<I, A, O>(models: Models, role: Role<I, A, O>, inpu
         // Report only schema codes, never provider text, keys or values.
         const code = parsed.error.issues[0]?.code ?? 'invalid';
         return fail(`the JSON object did not match the expected fields (${code})`, receipt, { stage:"answer_schema",retry: true });
+    }
+    if(role.id==='extract' && obj) {
+        const ops=obj['ops'], activities=obj['activities'];
+        guide={...guide,proposed:(Array.isArray(ops)?ops.length:0)+(obj['elapsed']?1:0)+(Array.isArray(activities)?activities.length:0)};
     }
     const c = role.check(parsed.data, input);
     if (c.unreadable) {

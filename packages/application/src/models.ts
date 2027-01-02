@@ -2,13 +2,17 @@
 // The application asks for work by purpose; which connection and model answer it is the owner's choice. Every call
 // leaves one receipt in one shape, whatever the provider: what it was for, who answered, timing, attempts, how it
 // ended, what it used and what it cost. What is not known stays unknown (null), never zero.
-import { privateOption } from '@cn2/contracts';
+import { privateOption, privateModelUrl, type ModelRouting, type RuntimeContract } from '@cn2/contracts';
 import type { Context } from '@cn2/core';
+import type { RuntimeStatus } from '@cn2/contracts';
+import { runtimeBudgetProblem } from './runtime.ts';
 
 export type ChatMessage = Readonly<{ role: 'system' | 'user' | 'assistant'; content: string }>;
 /** core: the player's turn (narration, tracking, checks). background: everything a story can do without for a while. */
 export type Lane = 'core' | 'background';
 export type ModelRequest = Readonly<{
+    /** Local fence for queued calls, never part of a provider request. */
+    routingRevision?: number;
     purpose: string;
     lane: Lane;
     messages: readonly ChatMessage[];
@@ -54,6 +58,8 @@ export type CallReceipt = Readonly<{
     model: string | null;
     startedAt: string;
     firstTextMs: number | null;
+    /** Elapsed time waiting for declared inference capacity, included in totalMs. */
+    queueMs?: number;
     totalMs: number;
     /** Requests sent. A second is sent only when the first was certainly not taken. */
     attempts: number;
@@ -73,6 +79,9 @@ export type ModelAnswer = Readonly<{ text: string; receipt: CallReceipt }>;
 
 /** The port every orchestration step uses. It never throws for a provider's failure: the receipt says what happened. */
 export interface Models {
+    /** Hold one set of destinations for an orchestration step, stopping after an administrator changes them. */
+    pin?(): Models & { current(): boolean; strict: boolean };
+    runtimeStatus?(): RuntimeStatus[];
     ask(req: ModelRequest, signal: AbortSignal, onText?: (piece: string) => void): Promise<ModelAnswer>;
     /** Is there a connection for this purpose? */
     ready(purpose: string): boolean;
@@ -87,6 +96,7 @@ export type AdapterId = 'openai' | 'anthropic' | 'ollama';
 /** Prices in millionths of a dollar per million tokens. */
 export type Prices = Readonly<{ input: number; output: number }>;
 export type Connection = Readonly<{
+    runtime?: RuntimeContract | undefined;
     id: string;
     name: string;
     adapter: AdapterId;
@@ -122,7 +132,9 @@ export interface ModelStore {
     putConnection(c: Connection): void;
     deleteConnection(id: string): boolean;
     assignments(): Assignment[];
-    setAssignments(list: readonly Assignment[]): void;
+    routing(): ModelRouting;
+    routingRevision(): number;
+    setAssignments(list: readonly Assignment[], routing?: ModelRouting, expectedRevision?: number): boolean;
     limits(): Limit[];
     setLimits(list: readonly Limit[]): void;
     /** The owner's pause: background work waits, or everything does. */
@@ -163,10 +175,10 @@ export function limitProblem(l: Limit, spent: Spending, estimateMicros: number |
 
 // ---- the owner's use cases ------------------------------------------------------------------------------------
 
-export type AdminPorts = Readonly<{ admins: Admins; models: ModelStore; secrets: Secrets; clock: { now(): Date } }>;
+export type AdminPorts = Readonly<{ admins: Admins; models: ModelStore; secrets: Secrets; clock: { now(): Date }; runtimeStatus?: (() => RuntimeStatus[]) | undefined }>;
 export type AdminResult<T> = { kind: 'forbidden' } | { kind: 'refused'; reason: string } | { kind: 'missing' } | { kind: 'ok'; value: T };
 export type ConnectionView = Connection & { hasKey: boolean };
-export type ModelSettings = { connections: ConnectionView[]; assignments: Assignment[]; limits: Limit[]; paused: Pause; today: { all: Spending; background: Spending } };
+export type ModelSettings = { connections: ConnectionView[]; runtimeStatus?: RuntimeStatus[]; assignments: Assignment[]; routing: ModelRouting; routingRevision: number; limits: Limit[]; paused: Pause; today: { all: Spending; background: Spending } };
 
 /** What is wrong with a connection, or null. */
 export type TokenRoom = { contextTokens: number; maxOutput: number; trackerOutput?: number | undefined; trackerRetryOutput?: number | undefined };
@@ -188,7 +200,7 @@ export function connectionProblem(c: Connection): string | null {
         normal > c.maxOutput || retry < normal) return 'Check tracker limits. The first must fit the usual output limit and the retry must fit the context and be at least the first.';
     const roles=c.extra['cn2Roles'];
     if (roles!==undefined && (!roles || Array.isArray(roles) || typeof roles!=='object' ||
-        Object.entries(roles).some(([key,value])=> !/^(?:narrate|intent|extract|review|character|memory|world|npc|relate|edit|scene|campaign|simulate|summary)(?:-retry)?$/.test(key) ||
+        Object.entries(roles).some(([key,value])=> !/^(?:narrate|intent|extract|review|character|memory|world|npc|relate|edit|scene|campaign|create-campaign|simulate|summary)(?:-retry)?$/.test(key) ||
             !value || typeof value!=='object' || Array.isArray(value) ||
             Object.keys(value).some(k=>!['reasoning_effort','reasoning','thinking','enable_thinking'].includes(k)))))
         return 'Check cn2Roles. Use a role name and only reasoning settings supported by the service.';
@@ -203,7 +215,8 @@ export function modelSettings(ctx: Context, p: AdminPorts): AdminResult<ModelSet
     if (!isAdmin(ctx, p)) return { kind: 'forbidden' };
     return {
         kind: 'ok', value: {
-            connections: p.models.connections().map(c => view(p, c)), assignments: p.models.assignments(), limits: p.models.limits(),
+            ...(p.runtimeStatus ? {runtimeStatus:p.runtimeStatus()} : {}),
+            connections: p.models.connections().map(c => view(p, c)), assignments: p.models.assignments(), routing: p.models.routing(), routingRevision:p.models.routingRevision(), limits: p.models.limits(),
             paused: p.models.paused(), today: p.models.spent(dayOf(p.clock.now()), null),
         },
     };
@@ -213,6 +226,8 @@ export function saveConnection(ctx: Context, p: AdminPorts, c: Connection, key?:
     if (!isAdmin(ctx, p)) return { kind: 'forbidden' };
     const bad = connectionProblem(c);
     if (bad) return { kind: 'refused', reason: bad };
+    const resources = runtimeBudgetProblem([...p.models.connections().filter(x => x.id !== c.id), c], p.models.assignments());
+    if (resources) return { kind: 'refused', reason: resources };
     if (key !== undefined && /[^\x20-\x7e]/.test(key)) return { kind: 'refused', reason: 'That key has a character in it that keys do not have.' };
     const was = p.models.connections().find(x => x.id === c.id);
     // A key belongs to the address it was entered for: it never follows a connection to another one by itself.
@@ -229,12 +244,20 @@ export function removeConnection(ctx: Context, p: AdminPorts, id: string): Admin
     p.secrets.delete(id);
     return { kind: 'ok', value: null };
 }
-export function assignModels(ctx: Context, p: AdminPorts, list: readonly Assignment[]): AdminResult<Assignment[]> {
+export function assignModels(ctx: Context, p: AdminPorts, list: readonly Assignment[], routing?: ModelRouting, revision?: number): AdminResult<Assignment[]> | {kind:'conflict'} {
     if (!isAdmin(ctx, p)) return { kind: 'forbidden' };
+    if ((routing || revision !== undefined) && revision !== p.models.routingRevision()) return {kind:'conflict'};
     const known = new Set(p.models.connections().map(c => c.id));
     if (list.some(a => !known.has(a.connectionId))) return { kind: 'refused', reason: 'That connection does not exist.' };
     if (new Set(list.map(a => a.purpose)).size !== list.length) return { kind: 'refused', reason: 'A purpose is listed twice.' };
-    p.models.setAssignments(list);
+    if (routing) {
+        const eligible = new Set(p.models.connections().filter(c => c.kind === 'local' && privateModelUrl(c.baseUrl)).map(c=>c.id));
+        if (routing.local.some(id=>!eligible.has(id)) || new Set(routing.local).size !== routing.local.length)
+            return { kind:'refused', reason:'Approve only local services on a loopback or private IP address, once each.' };
+    }
+    const resources = runtimeBudgetProblem(p.models.connections(), list);
+    if (resources) return { kind: 'refused', reason: resources };
+    if (!p.models.setAssignments(list, routing, revision)) return {kind:'conflict'};
     return { kind: 'ok', value: p.models.assignments() };
 }
 /** Set, change or lift limits (an empty list lifts them all). */

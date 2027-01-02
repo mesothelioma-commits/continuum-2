@@ -60,7 +60,8 @@ test('Story diagnostics load on demand and download only the safe report',async(
     // Exercise the owner view with a populated synthetic read as well.
     const sample=await result.json();
     sample.report.runs=[{ref:1,at:sample.report.generated,used:null,room:null,corrections:1,clockCorrections:0,steps:[],signals:[]}];
-    sample.details=[{run:1,scope:'linked',turn:2,branch:1,revision:1,parent:null,mode:'queued',result:'replaced',
+    sample.attempts=['opaque-transient-reference'];
+    sample.details=[{run:1,scope:'linked',elapsed:{saved:130,tracked:240},turn:2,branch:1,revision:1,parent:null,mode:'queued',result:'replaced',
         minutes:2,staged:2,net:0,carryIn:149,carryOut:1,operations:1,holds:0,due:1,steps:[]}];
     await page.route('**/diagnostics?**',route=>route.fulfill({json:sample}));
     await page.getByRole('button',{name:'Refresh diagnostics'}).click();
@@ -68,5 +69,11 @@ test('Story diagnostics load on demand and download only the safe report',async(
     if(!await run.isVisible()) await page.getByText(/^Model runs \(/).click();
     await run.click();
     await expect(page.getByText(/Recorded 2 min.*net 0 min/)).toBeVisible();
+    await expect(page.getByText(/Server saved 130.*Tracking complete 240/)).toBeVisible();
+    const timingFile=page.waitForEvent('download');
+    await detailed.click();
+    const raw=readFileSync(await (await timingFile).path(),'utf8');
+    expect(raw).not.toContain('opaque-transient-reference');
+    expect(DiagnosticReportV2.parse(JSON.parse(raw)).details[0]?.elapsed?.tracked).toBe(240);
     await expect.poll(()=>reads).toBe(2);
 });

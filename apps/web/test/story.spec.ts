@@ -104,9 +104,16 @@ test('a reload mid-reply resumes the same reply and saves it once', async ({ pag
     await newStory(page, 'Harbor three');
     await send(page, 'I look at the clock.');
     await expect(page.getByTestId('pending')).toContainText('glances');
+    await expect.poll(()=>page.evaluate(()=>JSON.parse(sessionStorage.getItem('cn2.turn-times')??'[]').at(-1)?.firstFrame)).toBeGreaterThan(0);
     await page.reload();
     await expect(page.getByTestId('pending')).toContainText('glances');
     await expectCommittedOnce(page, 'I look at the clock.');
+    await expect.poll(()=>page.evaluate(()=>JSON.parse(sessionStorage.getItem('cn2.turn-times')??'[]').at(-1)?.finalFrame)).toBeGreaterThan(0);
+    const marks=await page.evaluate(()=>JSON.parse(sessionStorage.getItem('cn2.turn-times')!));
+    expect(marks).toHaveLength(1);
+    expect(marks[0].received).toBeGreaterThanOrEqual(marks[0].firstFrame);
+    expect(marks[0].finalFrame).toBeGreaterThanOrEqual(marks[0].received);
+    expect(JSON.stringify(marks)).not.toMatch(/glances|clock/);
 });
 
 test('a second browser opened mid-reply follows the same reply, and both show it once', async ({ page, browser }) => {

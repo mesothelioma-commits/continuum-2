@@ -2,6 +2,8 @@
 
 [Documentation](README.md) · [Ticket ledger](../registers/backlog.json)
 
+The [server AI assessment](SERVER-AI-ASSESSMENT.md) describes six extensions. See [implementation and remaining qualification](../evidence/server-ai-build.md). Existing ticket IDs and gate status remain authoritative.
+
 ## How to execute
 
 This is a clean implementation in a new repository. Use the working legacy installation for comparison and fallback. Build a thin playable path before expanding domains. Stage migrations on copies. No feature is implicitly retired. The legacy Economy mode (automatic quality-cutting presets) is superseded by the owner; owner-set spending limits are kept as an optional control, off by default ([ADR-0001](../decisions/ADR-0001-providers-and-spending-limits.md)).

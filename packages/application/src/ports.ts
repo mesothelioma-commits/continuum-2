@@ -191,6 +191,8 @@ export interface History {
     revisionsOf(occurrence: string): RevisionRecord[];
     /** The given revisions, in one read (any order; unknown ids are left out). */
     revisions(ids: readonly string[]): RevisionRecord[];
+    /** Same selected revisions, text only. Optional for adapters that only provide full records. */
+    revisionTexts?(ids:readonly string[]): ReadonlyMap<string,string>;
     /** The target an import already created in this story for a source id, if any (ce9ebc9 audit A05). */
     mapped(storyId: string, namespace: string, sourceId: string): string | null;
     /** Checkpoints carry a digest; one that fails it is ignored. */

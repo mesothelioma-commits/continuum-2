@@ -2,11 +2,15 @@
 
 [Project home](../README.md) · [Install](LOCAL-SETUP.md) · [Troubleshoot](LOCAL-SETUP.md#troubleshooting) · [Contribute](../CONTRIBUTING.md)
 
+[Server AI architecture assessment](SERVER-AI-ASSESSMENT.md) · [Implementation evidence](../evidence/server-ai-build.md)
+
 ## Play and create
 
 | Goal | Guide |
 | --- | --- |
 | Take a first turn | [Practice, start a story and recover drafts](PLAY.md) |
+| Choose external, hybrid or local AI | [Routing](AI-ROUTING.md) · [Host capacity and optional inference service](AI-RUNTIMES.md) · [Compare trackers](AI-TRACKER-TRIAL.md) |
+| Create a campaign from a brief | [Guided creation](AI-CREATION.md) |
 | Host a game | [Run a party](PLAY.md#run-a-party) · [Choose a narrator](LOCAL-SETUP.md#connect-a-narrator) |
 | Investigate review flags and delays | [Story diagnostics and private reports](STORY-DIAGNOSTICS.md) |
 | Launch a campaign | [Play The Clock Shop](START-CAMPAIGN.md#play-the-clock-shop) · [Campaign file format](START-CAMPAIGN.md#creating-an-edition) |

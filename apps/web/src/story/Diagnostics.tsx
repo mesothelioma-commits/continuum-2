@@ -1,4 +1,5 @@
 import { DeviceLog } from '../shell/device-log.ts';
+import { withDeviceTimes } from '../protocol/turn-timing.ts';
 import { useContext, useEffect, useState } from 'react';
 import { Diagnostics, type DiagnosticCause, type DiagnosticReport } from '@cn2/contracts';
 import { call } from '../protocol/api.ts';
@@ -89,6 +90,12 @@ function Report({ data }: { data: Diagnostics }) {
             {models.map((name,i)=><p className="small" key={i}>M{i+1} | {name}</p>)}
             {r.runs.map(t=><details key={t.ref}><summary>Run {t.ref} | {decisions.get(t.ref)?.scope==="linked"?"Linked history":"Page"} | {date(t.at)} | {t.signals.length ? 'Check signals' : 'No signals'}</summary>
                 {outcome(t.ref)}
+                {decisions.get(t.ref)?.elapsed && <div className="notice small">
+                    <strong>Turn timing in milliseconds</strong>
+                    <p>{Object.entries(decisions.get(t.ref)!.elapsed!).map(([k,n])=>
+                        (({firstFrame:'First text frame',received:'Save received',finalFrame:'Saved frame',tracked:'Tracking complete',saved:'Server saved'} as Record<string,string>)[k]??k)+' '+n).join(' · ')}</p>
+                    <p>Device times start at Send. Frames are estimates. Server times start when processing begins. Direction includes memory, context, narration and checks. Parallel calls overlap.</p>
+                </div>}
                 {t.used!==null && <p>Prompt {t.used} of {t.room} tokens</p>}
                 <p>{t.corrections} corrections including {t.clockCorrections} clock display repairs</p>
                 {t.steps.map((s,i)=><p key={i}>{role(s)} | {s.ms===null?'No timing':s.ms+' ms'} | {s.finish ?? 'No finish recorded'} | {s.dropped} filtered
@@ -97,6 +104,7 @@ function Report({ data }: { data: Diagnostics }) {
                     {decisions.get(t.ref)?.steps[i]?.change && ' | Time evidence '+decisions.get(t.ref)?.steps[i]?.change}
                     {s.failure && ' | '+s.failure}{s.attempts!==null && ' | attempts '+s.attempts}
                     {s.firstTextMs!==null && ' | first text '+s.firstTextMs+' ms'}
+                    {decisions.get(t.ref)?.steps[i]?.queueMs!==undefined && ' | queued '+decisions.get(t.ref)?.steps[i]?.queueMs+' ms'}
                     {s.input!==null && ' | '+(s.measured?'':'estimated ')+s.input+' input tokens'}
                     {s.output!==null && ' | '+s.output+' output tokens'}
                     {s.cached!==undefined && ' | '+s.cached+' cached input tokens'}
@@ -128,8 +136,8 @@ function Snapshot({ story }: { story:string }) {
     const [data,set] = useState<Diagnostics | 'failed' | null>(null);
     useEffect(()=>{
         const abort = new AbortController();
-        void call('GET','/stories/'+story+'/diagnostics?page='+page+'&detail=2',Diagnostics,undefined,undefined,undefined,abort.signal)
-            .then(value=>{if(!abort.signal.aborted) set({...value,report:{...value.report,device:log.slice()}});},()=>{if(!abort.signal.aborted) set('failed');});
+        void call('GET','/stories/'+story+'/diagnostics?page='+page+'&detail=3',Diagnostics,undefined,undefined,undefined,abort.signal)
+            .then(value=>{if(!abort.signal.aborted) set({...withDeviceTimes(value),report:{...value.report,device:log.slice()}});},()=>{if(!abort.signal.aborted) set('failed');});
         return ()=>abort.abort();
     },[story,page,revision,log]);
     function load(n:number) { set(null); go(n); refresh(x=>x+1); }

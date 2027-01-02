@@ -2,6 +2,14 @@
 
 Open **Storyteller / Story diagnostics** as the story owner. The same panel is in **To review**, even after the last item is resolved while the panel is open. Opening the panel reads a snapshot. Refresh to see newer decisions or calls. There is no background upload, remote support account or automatic approval. Viewing a report never sends a model request.
 
+## Reply timing
+
+Expand **Model runs** and select a recent turn. Server times begin when the accepted attempt starts executing. Scene includes the initial state and prior-read checks. Campaign includes any action interpretation. Direction includes memory construction, context assembly, narration and overlapping checks. Validation includes staging and preparation of jobs. Commit is the transaction. Saved is elapsed time through durable commit. Tracking complete can be later for a deferred read. Look at the decision as well, since held proposals still require review. Queue time for a scheduled model is included in that request's total.
+
+First text frame and Saved frame estimate the next display opportunity in the sending tab using two animation frames. They are approximate and can be absent, for example if the document is hidden, the view is away from the end or privacy rules withhold streaming. Save received measures delivery of the confirmation. These durations start on the device when a turn is submitted. Network time, scheduling and reconnects can all contribute. Avoid adding nested or parallel stages.
+
+Only recent AI runs have these timings. Server samples occupy a ring of up to 512 attempts per installation process. The tab retains at most 50 send records in session storage, ignores records older than a day and can link an in-progress reply through a reload. These records contain random request references and times. Storage denial does not block play. The owner snapshot uses `detail=3` for this correlation. The browser discards the identifiers before export. Only timing numbers are added to the v2 detail rows. `node tools/diagnose.ts report.json` summarizes measured page rows by median, p95, maximum and count. Missing stages stay missing. Reconnects, restarts and historical reports may offer only the existing receipts.
+
 ## Investigating an incident
 
 1. Note when it happened. Download the report before leaving the story if the problem involves browser responsiveness. The device log lives only in memory.

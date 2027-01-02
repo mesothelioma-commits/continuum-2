@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { NarratedSetup } from './NarratedSetup.tsx';
+import { GuidedCreation } from './GuidedCreation.tsx';
 import type { SavedSetup, WorldIndex, WorldEdition, CampaignListing as Edition, CampaignSetup, CampaignResponse, CampaignInstance, LibraryItem } from '@cn2/contracts';
 import { call, readLibrary, template, templates, studio } from './protocol/api.ts';
 
@@ -150,6 +151,7 @@ function EditPackage({source,done,close}:{source?:string;done:(b:Edition)=>void;
 export function Campaigns({studio=false,saved}:{studio?:boolean;saved?:string}) {
     const [interview,open]=useState<{b:Edition;library:boolean}>();
     const [creating,create]=useState(false);
+    const [guiding,guide]=useState(false);
     const [items,list]=useState<Edition[]>([]),[selected,choose]=useState<{b:Edition;test:boolean;saved?:SavedSetup}>(),[error,fail]=useState('');
     const [installed,done]=useState<Edition>(),[edit,write]=useState<string>(),[versions,setVersions]=useState<Record<string,number>>({});
     const refresh=()=>catalog().then(xs=>{list(xs);if(saved)done(xs.find(x=>x.id===saved&&x.legacy));
@@ -179,9 +181,11 @@ export function Campaigns({studio=false,saved}:{studio?:boolean;saved?:string}) 
         {installed && <div className="notice stack"><p role="status">Ready to play · {installed.title}</p>{controls(installed)}
             <a href="/library">Return to Library</a>
             {installed.authoring && <button onClick={()=>installed.legacy?done(undefined):void author(installed)}>Continue Editing</button>}</div>}
-        {studio && edit===undefined && <button type="button" onClick={()=>create(!creating)}>{creating?'Close campaign builder':'New full campaign'}</button>}
+        {studio && edit===undefined && !creating && !guiding && <button type="button" onClick={()=>guide(true)}>Guided campaign creation</button>}
+        {guiding && <GuidedCreation close={()=>guide(false)} done={b=>{guide(false);done(b);void refresh();}}/>}
+        {studio && edit===undefined && !guiding && <button type="button" onClick={()=>create(!creating)}>{creating?'Close campaign builder':'New full campaign'}</button>}
         {creating && <FromLibrary edit={text=>{create(false);write(text);}}/>}
-        {edit!==undefined?<EditPackage key={edit} source={edit} close={()=>write(undefined)} done={b=>{write(undefined);done(b);void refresh();}}/>:
+        {guiding?null:edit!==undefined?<EditPackage key={edit} source={edit} close={()=>write(undefined)} done={b=>{write(undefined);done(b);void refresh();}}/>:
             <button type="button" onClick={()=>write('')}>Install campaign</button>}
         {!groups.length && <p>Choose an approved campaign file or create one in Campaign Studio.</p>}
         {groups.map(key=>{

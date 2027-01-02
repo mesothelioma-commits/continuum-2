@@ -42,12 +42,19 @@ export const DiagnosticReport = z.strictObject({
 export type DiagnosticReport = z.infer<typeof DiagnosticReport>;
 const stage=z.enum(['context_fit','configuration','length_no_text','length_partial','json_object','answer_schema','missing_quote','unsupported_operation','ambiguous','cancelled','provider','inconclusive','invalid_timing','evidence']);
 const stepDetail=z.strictObject({
-    pass:ref, receipt:ref.nullable(),stage:stage.nullable(),answer:z.boolean().nullable(),preview:z.boolean().nullable(),
+    queueMs:count.optional(),pass:ref, receipt:ref.nullable(),stage:stage.nullable(),answer:z.boolean().nullable(),preview:z.boolean().nullable(),
     change:z.enum(['unchanged','missing','introduced','changed','ambiguous','aligned','retired']).nullable(),
     omitted:count.nullable(), uncertain:z.boolean().nullable(), estimatedCostMicros:count.nullable(),
     request:z.strictObject({messages:count,before:count,final:count,system:count,output:count,attempt:z.enum(['ordinary','format','expanded'])}).nullable(),
 });
+const elapsed=z.strictObject({
+    scene:count.optional(),campaign:count.optional(),direction:count.optional(),memory:count.optional(),
+    context:count.optional(),narration:count.optional(),checks:count.optional(),validation:count.optional(),
+    commit:count.optional(),saved:count.optional(),tracked:count.optional(),
+    firstFrame:count.optional(),received:count.optional(),finalFrame:count.optional()
+});
 const detail=z.strictObject({
+    elapsed:elapsed.optional(),
     run:ref, scope:z.enum(['page','linked']),branch:ref.nullable(),turn:ref.nullable(),revision:ref.nullable(),parent:ref.nullable(),
     mode:z.enum(['inline','queued','manual','handoff','restored','background']).nullable(),
     result:z.enum(['applied','held','pending','replaced','retry','unresolved','replay_conflict','commit_conflict','stale','stage_refused','background']).nullable(),
@@ -56,6 +63,24 @@ const detail=z.strictObject({
 });
 export const DiagnosticReportV2=DiagnosticReport.extend({format:z.literal('continuum-2/diagnostics@2'),details:z.array(detail)});
 export type DiagnosticReportV2=z.infer<typeof DiagnosticReportV2>;
+/** Observed times only. Stages overlap and queue time is included in call durations. */
+export function turnTimings(report:DiagnosticReportV2) {
+    const rows=new Map<string,number[]>();
+    const add=(name:string,n:number)=>{
+        const values=rows.get(name)??[];
+        values.push(n);
+        rows.set(name,values);
+    };
+    for(const d of report.details) {
+        if(d.scope!=='page') continue;
+        for(const [name,n] of Object.entries(d.elapsed??{})) if(n!==undefined) add(name,n);
+        for(const step of d.steps) if(step.queueMs!==undefined) add('queue',step.queueMs);
+    }
+    return [...rows].map(([stage,values])=>{
+        const a=values.sort((x,y)=>x-y),n=a.length;
+        return {stage,n,medianMs:(a[Math.floor((n-1)/2)]!+a[Math.floor(n/2)]!)/2,p95Ms:a[Math.ceil(n*.95)-1]!,maxMs:a[n-1]!};
+    });
+}
 export const DiagnosticFile=z.discriminatedUnion('format',[DiagnosticReport,DiagnosticReportV2]);
 
 // Scope these totals to a single page. Never count a receipt twice, fill gaps with
@@ -89,5 +114,5 @@ export function accountPage(report:DiagnosticReportV2) {
         acceptedOnPage:turns.size,pendingRecords:pending,estimatedCostMicros:priced?estimatedCostMicros:null,priced};
 }
 // Owner-only labels are deliberately outside the downloadable object.
-export const Diagnostics = z.strictObject({ report:DiagnosticReport,details:z.array(detail).optional(), models:z.array(z.string().max(200)) });
+export const Diagnostics = z.strictObject({ attempts:z.array(z.string().nullable()).optional(), report:DiagnosticReport,details:z.array(detail).optional(), models:z.array(z.string().max(200)) });
 export type Diagnostics = z.infer<typeof Diagnostics>;

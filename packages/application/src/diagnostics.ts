@@ -41,7 +41,8 @@ function counts(signals:Cause[]) {
 }
 const fallback:Record<ReviewRecord['finding']['kind'],Cause> = {held:'held',suggestion:'proposal',conflict:'contradiction',untracked:'not-tracked'};
 
-export function diagnostics(ctx:Context, p:Ports, story:string, page=0, build='local'): Diagnostics | null {
+import { timingOf } from './turn-timing.ts';
+export function diagnostics(ctx:Context, p:Ports, story:string, page=0, build='local', timing=false): Diagnostics | null {
     if (p.stories.role(story,ctx.accountId)!=='owner' || !Number.isSafeInteger(page) || page<0 || page>100000) return null;
     const data=p.direction.diagnosticPage(story,page*PAGE,PAGE+1);
     const models:string[]=[], branches:string[]=[], signals:Cause[]=[];
@@ -92,9 +93,12 @@ export function diagnostics(ctx:Context, p:Ports, story:string, page=0, build='l
         return {at:stamp(t.at),system:group(t.system),state:t.state,attempts:t.attempts,run:refs.get(t.key) ?? null,cause};
     });
     const receipts:string[]=[], turns:string[]=[], revisions:string[]=[];
-    const details=data.traces.map(({trace},i)=>{
+    const attempts:(string|null)[]=[];
+    const details=data.traces.map(({key,trace},i)=>{
+        const elapsed=timing ? timingOf(p,story,key) : undefined;
+        attempts.push(elapsed ? key : null);
         const d=trace.decision, passes=new Map<string,number>();
-        return {run:i+1,scope:i<(data.selected??PAGE)?'page':'linked',
+        return {...(elapsed ? {elapsed}:{}),run:i+1,scope:i<(data.selected??PAGE)?'page':'linked',
             branch:d?number(branches,d.branch):null,turn:d?number(turns,d.occurrence):null,
             revision:d?number(revisions,d.revision):null,parent:d?.parent?refs.get(d.parent)??null:null,
             mode:d?.mode??null,result:d?.result??null,minutes:d?.minutes??null,net:d?.net??null,
@@ -104,13 +108,13 @@ export function diagnostics(ctx:Context, p:Ports, story:string, page=0, build='l
                 const r=s.receipt, pass=(passes.get(s.role)??0)+1;
                 passes.set(s.role,pass);
                 const q=s.request;
-                return {pass,receipt:r?.id && r.attempts!==0?number(receipts,r.id):null,
+                return {...(timing && r?.queueMs!==undefined?{queueMs:r.queueMs}:{}),pass,receipt:r?.id && r.attempts!==0?number(receipts,r.id):null,
                     answer:s.answerPresent??null,stage:s.stage??null,preview:s.previewAvailable??null,change:s.comparison??null,
                     omitted:s.omittedOperations??null,uncertain:r?r.uncertain??false:null,estimatedCostMicros:r?.costMicros??null,
                     request:q?{messages:q.messages,before:q.before,final:q.final,system:q.system,output:q.output,attempt:q.attempt}:null};
             })};
     });
-    return Diagnostics.parse({details,models:models.map(m=>m.slice(0,200)),report:{
+    return Diagnostics.parse({...(timing?{attempts}:{}),details,models:models.map(m=>m.slice(0,200)),report:{
         format:'continuum-2/diagnostics@1',generated:ctx.now.toISOString(),build:/^[a-f0-9]{7,64}$/.test(build)?build:'local',
         page,more:data.moreTraces || data.reviews.length>PAGE || data.tasks.length>PAGE,
         totals:data.totals,flags,runs,tasks,patterns:counts(signals),

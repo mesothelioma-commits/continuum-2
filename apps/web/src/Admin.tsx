@@ -2,7 +2,8 @@
 // administrator; the server asks again at every request, and one "no" takes the whole page away. It shows no story, no
 // title and no key.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { ModelConnection, privateOption, type AccountView, type AdminActivity, type ServerState } from '@cn2/contracts';
+import { Routing, Resources, QueueStatus, Trial } from './RuntimeSettings.tsx';
+import { Runtime, ModelConnection, privateOption, type AccountView, type AdminActivity, type ServerState } from '@cn2/contracts';
 import { ApiError, addAccount, assignModels, changeAccount, modelSettings, pauseModels, readAccounts, readServer, removeConnection, saveConnection, setLimits, type Connection, type ModelSettings } from './protocol/api.ts';
 import { Part, useAct } from './Account.tsx';
 import { Backups } from './Home.tsx';
@@ -61,12 +62,12 @@ function Accounts({ act, busy, failed }: Ways) {
 const SORTS = [
     { id: 'openai', name: 'A service that speaks OpenAI’s protocol', adapter: 'openai', kind: 'api', url: 'https://', help: 'Most providers do. The address usually ends in /v1.' },
     { id: 'anthropic', name: 'Anthropic', adapter: 'anthropic', kind: 'api', url: 'https://api.anthropic.com', help: 'The address without /v1.' },
-    { id: 'ollama', name: 'Ollama on a computer of yours', adapter: 'ollama', kind: 'local', url: 'http://127.0.0.1:11434', help: 'Nothing leaves your network.' },
+    { id: 'ollama', name: 'Ollama on a computer of yours', adapter: 'ollama', kind: 'local', url: 'http://127.0.0.1:11434', help: 'Use an inference host you trust.' },
     { id: 'local', name: 'Another program on a computer of yours', adapter: 'openai', kind: 'local', url: 'http://127.0.0.1:1234/v1', help: 'LM Studio, llama.cpp and the like speak OpenAI’s protocol.' },
 ] as const;
 const sortOf = (c: Pick<Connection, 'adapter' | 'kind'>) => SORTS.find(s => s.adapter === c.adapter && s.kind === c.kind) ?? SORTS.find(s => s.adapter === c.adapter)!;
 const DOES: Record<string, string> = {
-    narrate: 'Writes the replies', intent: 'Understands a turn', extract: 'Reads what changed', review: 'Checks a reply', edit: 'Smooths repeated phrases', character: 'Speaks for a character', memory: 'Remembers', world: 'Moves the world on',
+    shadow:'Comparison tracker', 'create-campaign':'Creates campaign drafts', narrate: 'Writes the replies', intent: 'Understands a turn', extract: 'Reads what changed', review: 'Checks a reply', edit: 'Smooths repeated phrases', character: 'Speaks for a character', memory: 'Remembers', world: 'Moves the world on',
     npc: 'Decides for others', relate: 'Follows relationships', scene: 'Sets the scene', campaign: 'Follows the campaign', simulate: 'Works out time that is skipped', summary: 'Sums chapters up',
 };
 const dollars = (micros: number) => (micros / 1e6).toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 4 });
@@ -81,7 +82,7 @@ function Models({ tab, act, busy, failed }: Ways & { tab: 'ai' | 'limits' }) {
     const does = async (what: () => Promise<unknown>, done: string) => { const ok = await act(what, done); void load(); return ok; };
     if (tab === 'limits') return <Limits m={m} busy={busy} does={does} />;
     const of = (purpose: string) => m.assignments.find(a => a.purpose === purpose)?.connectionId ?? '';
-    const assign = (purpose: string, id: string) => does(() => assignModels([...m.assignments.filter(a => a.purpose !== purpose), ...(id ? [{ purpose, connectionId: id, model: null }] : [])]), 'Saved. It holds from the next call on.');
+    const assign = (purpose: string, id: string) => does(() => assignModels([...m.assignments.filter(a => a.purpose !== purpose), ...(id ? [{ purpose, connectionId: id, model: null }] : [])],undefined,m.routingRevision), 'Saved. It holds from the next call on.');
     const choice = (purpose: string, name: string, none: string) => <label key={purpose} className="field">{name}<select value={of(purpose)} disabled={busy} onChange={e => void assign(purpose, e.target.value)}><option value="">{none}</option>{m.connections.map(c => <option key={c.id} value={c.id}>{c.name}{c.enabled ? '' : ' (off)'}</option>)}</select></label>;
     const done = async (what: () => Promise<unknown>, text: string) => { if (await does(what, text)) setEdit(null); };
     return (
@@ -90,14 +91,19 @@ function Models({ tab, act, busy, failed }: Ways & { tab: 'ai' | 'limits' }) {
                 <ul className="stories">{m.connections.map(c => <li key={c.id} data-testid="connection"><div className="story-line"><strong>{c.name}</strong><span className="muted small under">{[c.model, sortOf(c).name, c.kind === 'api' && (c.hasKey ? 'A key is kept' : 'No key'), !c.enabled && 'Off', !m.assignments.some(a => a.connectionId === c.id) && 'Nothing uses it yet'].filter(Boolean).join(' · ')}</span></div>
                     {edit === c.id ? null : <button type="button" onClick={() => setEdit(c.id)} aria-label={`Change ${c.name}`}>Change</button>}{edit === c.id && <Edit c={c} taken={[]} busy={busy} save={done} close={() => setEdit(null)} remove={() => done(() => removeConnection(c.id), `${c.name} and its key are removed.`)} />}</li>)}</ul>
                 {edit === '' ? <Edit c={null} taken={m.connections.map(c => c.id)} busy={busy} save={done} close={() => setEdit(null)} /> : <button type="button" onClick={() => setEdit('')}>Add a connection</button>}</section>
-            {m.connections.length > 0 && <section aria-labelledby="uses" className="stack"><h2 id="uses">Which does the work</h2>{choice('*', 'Everything', 'Nothing: no AI')}
-                <details><summary>Something else for part of it</summary><div className="stack">{Object.entries(DOES).map(([k, name]) => choice(k, name, 'As everything'))}</div></details></section>}
+            <Routing key={m.routingRevision} settings={m} roles={DOES} busy={busy}
+                save={(policy,routes)=>void does(()=>assignModels(routes,policy,m.routingRevision),'Routing saved.')} />
+            {m.assignments.some(a=>a.purpose==='shadow') && <Trial key={'trial-'+m.routingRevision} settings={m} />}
+            <QueueStatus settings={m} refresh={()=>void load()} />
+            {m.connections.length > 0 && m.routing.mode==='legacy' && <section aria-labelledby="uses" className="stack"><h2 id="uses">Which does the work</h2>{choice('*', 'Everything', 'Nothing: no AI')}
+                <details><summary>Something else for part of it</summary><div className="stack">{Object.entries(DOES).map(([k, name]) => choice(k, name, k==='shadow'?'Unassigned':'As everything'))}</div></details></section>}
             <section aria-labelledby="pause" className="stack"><h2 id="pause">Pause</h2><label className="field">AI calls<select value={m.paused} disabled={busy} onChange={e => void does(() => pauseModels(e.target.value as ModelSettings['paused']), 'Saved.')}><option value="off">Go on</option><option value="background">Only for turns; other work waits</option><option value="all">None at all</option></select></label></section>
         </>
     );
 }
 
 function Edit({ c, taken, busy, save, close, remove }: { c: Connection | null; taken: readonly string[]; busy: boolean; save: (what: () => Promise<unknown>, done: string) => Promise<void>; close: () => void; remove?: () => Promise<void> }) {
+    const [runtime,setRuntime]=useState(c?.runtime);
     const price = (x: number | undefined) => (x === undefined ? '' : String(x / 1e6));
     const [f, set] = useState(() => ({ sort: c ? sortOf(c).id as string : 'openai', name: c?.name ?? '', url: c?.baseUrl ?? 'https://', model: c?.model ?? '', key: '', drop: false, holds: String(c?.contextTokens ?? 128000), writes: String(c?.maxOutput ?? 8000), tracker: String(c?.trackerOutput ?? ''), retry: String(c?.trackerRetryOutput ?? ''), input: price(c?.prices?.input), output: price(c?.prices?.output), options: c && Object.keys(c.extra).length ? JSON.stringify(c.extra, null, 2) : '', on: c?.enabled ?? true }));
     const [wrong, setWrong] = useState<string | null>(null), [sure, setSure] = useState(false), top = useRef<HTMLHeadingElement>(null), id = c?.id ?? 'new', sort = SORTS.find(s => s.id === f.sort)!;
@@ -119,7 +125,9 @@ function Edit({ c, taken, busy, save, close, remove }: { c: Connection | null; t
             if (privateOption(value)) return setWrong('Use the separate key field for credentials.');
             extra = ModelConnection.shape.extra.parse(value);
         } catch { return setWrong('Provider options need a JSON object. Check the names, quotes and values.'); }
-        const connection: Connection = { id: c?.id ?? slug, name: f.name.trim(), adapter: sort.adapter, kind: sort.kind, baseUrl: f.url.trim(), model: f.model.trim(), contextTokens: holds, maxOutput: writes,
+        const capacity=Runtime.safeParse(runtime);
+        if(sort.kind==='local' && runtime && !capacity.success) return setWrong(capacity.error.issues[0]?.message??'Check resource budgets.');
+        const connection: Connection = { ...(runtime && sort.kind==='local'?{runtime}:{}), id: c?.id ?? slug, name: f.name.trim(), adapter: sort.adapter, kind: sort.kind, baseUrl: f.url.trim(), model: f.model.trim(), contextTokens: holds, maxOutput: writes,
             ...(f.tracker.trim() ? {trackerOutput:normal} : {}), ...(f.retry.trim() ? {trackerRetryOutput:retry} : {}), prices: input === null || output === null ? null : { input, output }, extra, enabled: f.on };
         void save(() => saveConnection(connection, f.drop ? '' : f.key.trim() || undefined), `${connection.name} is saved.`);
     };
@@ -135,6 +143,7 @@ function Edit({ c, taken, busy, save, close, remove }: { c: Connection | null; t
                 {text('tracker', 'Tracker output tokens', 'Leave blank for 6,000 or the usual output limit, whichever is lower.', {inputMode:'numeric'})}
                 {text('retry', 'Tracker retry tokens', 'One retry after a cutoff. Blank uses up to 10,000 within the usual limit. Set a higher value to override that limit for this retry only. Match the first limit to disable the retry.', {inputMode:'numeric'})}
                 {text('input', 'Dollars for a million tokens read', 'Empty: not known. Then its cost is not counted, and a limit in dollars stops it.', { inputMode: 'decimal' })}{text('output', 'Dollars for a million tokens written', undefined, { inputMode: 'decimal' })}</div></details>
+            {sort.kind==='local' && <Resources value={runtime} onChange={setRuntime} />}
             <details><summary>Provider options</summary>
                 <p className="muted small" id={id + '-options-help'}>Optional JSON object sent to this model service. Leave blank for defaults. For per-role reasoning, use cn2Roles with keys such as extract, review, simulate or simulate-retry. Each accepts provider-supported reasoning_effort, reasoning, thinking or enable_thinking settings. Other administrators can read these options. Keep credentials in the key field.</p>
                 <label className="field">Request options<textarea rows={5} spellCheck={false} autoComplete="off" aria-describedby={id + '-options-help'} value={f.options} onChange={e => put({ options: e.target.value })} /></label>

@@ -11,14 +11,16 @@ import { hashPassword } from '../src/auth.ts';
 import { fileSecrets } from '../src/secrets.ts';
 
 const KEY = 'sk-CANARY-9d1f';
-async function world() {
+import { scripted, type Double } from '@cn2/intelligence';
+import { NOTHING, read, wait } from './play.ts';
+async function world(models?:Double) {
     const dir = mkdtempSync(join(tmpdir(), 'cn2-mod-')), clock = fakeClock();
     const store = openStore(join(dir, 'c.sqlite'));
     store.migrate(clock.now());
     for (const name of ['Alex', 'Blair']) store.accounts.create({ id: crypto.randomUUID(), name, passwordHash: await hashPassword(`${name} long password`), authEpoch: 1, disabled: false, createdAt: clock.now().toISOString() });
     const logs: string[] = [];
     const secrets = fileSecrets(join(dir, 'model-keys.json'));
-    const app = buildApp({ build: 'test', storage: store, logStream: { write: l => { logs.push(l); } }, ports: portsOf(store, { next: () => crypto.randomUUID() }, clock), secrets });
+    const app = buildApp({ ...(models?{partyModels:models}:{}), build: 'test', storage: store, logStream: { write: l => { logs.push(l); } }, ports: portsOf(store, { next: () => crypto.randomUUID() }, clock), secrets });
     const as = async (name: string) => {
         const r = await app.inject({ method: 'POST', url: '/api/v2/sessions', payload: { name, password: `${name} long password` } });
         const headers = { cookie: String(r.headers['set-cookie']).split(';')[0]!, 'x-cn2-csrf': r.json().csrf as string };
@@ -27,6 +29,59 @@ async function world() {
     return { app, store, logs, secrets, dir, alex: await as('Alex'), blair: await as('Blair') };
 }
 const CONN = { id: 'main', name: 'Main', adapter: 'openai', kind: 'api', baseUrl: 'https://ai.example/v1', model: 'm-1', contextTokens: 32000, maxOutput: 2000, prices: null };
+
+test('a confirmed synthetic comparison checks actual staged changes and never switches a tracker', async()=>{
+    const give={kind:'item.give',payload:{item:'blue mug',to:'Sam Reed'},quote:'Robin gives the blue mug to Sam Reed.'};
+    const models=scripted({extract:NOTHING,shadow:[NOTHING,read(wait(7,'They wait seven minutes.')),NOTHING,read(give),NOTHING,
+        read(wait(3,'They wait three minutes.'),give)]});
+    const w=await world(models);
+    try {
+        const path='/admin/models/trial';
+        await w.alex('PUT','/admin/models/connections',{connection:CONN});
+        await w.alex('PUT','/admin/models/assignments',{assignments:[{purpose:'shadow',connectionId:'main'}]});
+        const before=w.store.models.assignments();
+        const body={confirm:'synthetic-only',routingRevision:w.store.models.routingRevision()};
+        assert.equal((await w.blair('POST',path,body)).statusCode,403);
+        assert.equal((await w.alex('POST',path,{...body,story:'private'})).statusCode,400);
+        assert.equal((await w.alex('POST',path,{...body,routingRevision:body.routingRevision+1})).statusCode,409);
+        assert.equal(models.calls.length,0);
+        const result=await w.alex('POST',path,body);
+        assert.equal(result.statusCode,200,result.body);
+        assert.equal(result.json().passed,true,result.body);
+        assert.equal(result.json().cases[1].current.proposed,0);
+        assert.equal(result.json().cases[1].current.matched,1);
+        assert.equal(result.json().cases[3].current.missed,1);
+        assert.equal(models.count('shadow'),6);
+        assert.equal(models.count('extract'),6);
+        assert.ok(models.calls.every(r=>r.singleAttempt && r.storyId===null && r.lane==='background'));
+        assert.doesNotMatch(result.body,/Robin|Sam Reed|Kitchen/);
+        assert.deepEqual(w.store.models.assignments(),before);
+    } finally {await w.app.close();w.store.close();}
+});
+
+test('routing and assignments change together only for administrators and survive older client writes', async () => {
+    const w = await world();
+    try {
+        const path='/admin/models/assignments', assignments=[{purpose:'narrate',connectionId:'main'}], routing={mode:'local',local:['main']};
+        const settings=async()=> (await w.alex('GET','/admin/models')).json();
+        assert.deepEqual((await settings()).routing,{mode:'legacy',local:[]});
+        assert.equal((await w.alex('PUT','/admin/models/connections',{connection:CONN})).statusCode,200);
+        const stale=(await settings()).routingRevision;
+        assert.equal((await w.alex('PUT',path,{assignments,routing,routingRevision:stale})).statusCode,422);
+        assert.deepEqual((await settings()).assignments,[]);
+        const connection={...CONN,kind:'local',baseUrl:'http://127.0.0.1:7799'};
+        assert.equal((await w.alex('PUT','/admin/models/connections',{connection})).statusCode,200);
+        assert.equal((await w.blair('PUT',path,{assignments,routing})).statusCode,403);
+        assert.equal((await w.alex('PUT',path,{assignments,routing})).statusCode,409);
+        assert.equal((await w.alex('PUT',path,{assignments,routing,routingRevision:stale})).statusCode,409);
+        assert.equal((await w.alex('PUT',path,{assignments,routing,routingRevision:(await settings()).routingRevision})).statusCode,200);
+        assert.deepEqual((await settings()).routing,routing);
+        assert.equal((await w.alex('PUT',path,{assignments:[]})).statusCode,200);
+        assert.deepEqual((await settings()).routing,routing);
+        await w.alex('DELETE','/admin/models/connections/main');
+        assert.deepEqual((await settings()).routing,{mode:'local',local:[]});
+    } finally { await w.app.close(); w.store.close(); }
+});
 
 test('P08.1 connections: the first account is the administrator; anyone else gets 403 and changes nothing', async () => {
     const w = await world();

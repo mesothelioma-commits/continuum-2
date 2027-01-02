@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { decoded, digest } from '@cn2/persistence';
 export { cleanPicture, digest } from '@cn2/persistence';
 import { z } from 'zod';
-import type { VoiceRequest } from '@cn2/contracts';
+import { privateModelUrl, type VoiceRequest } from '@cn2/contracts';
 
 export type ImageAnswer = { png?: string | undefined; remote?: string | undefined; failed?: boolean | undefined };
 export type ImageAdapter = {
@@ -23,6 +23,12 @@ export type Integrations = {
     voice?: (input: VoiceRequest, signal: AbortSignal) => Promise<{ text?: string; wav?: string }>;
     routes?: Relay[];
 };
+
+/** Refuse private inference under Node's automatic environment proxy transport. Inbound web proxies are unrelated. */
+export function directInference(env: NodeJS.ProcessEnv = process.env, args = process.execArgv): boolean {
+    const selected = env['NODE_USE_ENV_PROXY'] === '1' || /--use[-_]env[-_]proxy/.test([env['NODE_OPTIONS'],...args].join(' '));
+    return !selected || ![env['HTTP_PROXY'],env['HTTPS_PROXY'],env['http_proxy'],env['https_proxy']].some(Boolean);
+}
 export function pcm(value: string) {
     const b = decoded(value,3100000);
     if (b.length < 46 || b.toString('latin1',0,4) !== 'RIFF' || b.readUInt32LE(4) !== b.length-8 ||
@@ -49,12 +55,20 @@ const config = z.strictObject({
 });
 const result = z.object({ png: z.string().optional(), remote: z.string().min(1).max(200).optional(), failed: z.boolean().optional() });
 
-export function configured(file: string | undefined, request: typeof fetch = fetch): Integrations {
+export function configured(file: string | undefined, request: typeof fetch = fetch, localOnly: () => boolean = () => false): Integrations {
     if (!file) return {};
     const parsed = config.safeParse(JSON.parse(readFileSync(file,'utf8')));
     if (!parsed.success) throw new Error('Invalid optional integration settings');
     const cfg = parsed.data, services: Integrations = {};
-    const call = async (url: string, signal: AbortSignal, body?: object, token?: string, binary = false) => {
+    const call = async (url: string, signal: AbortSignal, body?: object, token?: string, binary = false, relay = false) => {
+        // Operator-configured image and speech adapters are AI too. Messaging relays have independent opt-in.
+        if (!relay && localOnly()) {
+            if (!directInference()) throw new Error('Local AI requires direct connections.');
+            const target = new URL(url), local = privateModelUrl(target.origin);
+            if (!local) throw new Error('Local AI only. Check the integration address.');
+            target.hostname = new URL(local).hostname;
+            url = target.href;
+        }
         const r = await request(url,{ signal, redirect: 'error', method: body ? 'POST' : 'GET',
             headers: { 'content-type': 'application/json', ...(token ? { authorization: 'Bearer ' + token } : {}) },
             ...(body ? { body: JSON.stringify(body) } : {}) });
@@ -110,10 +124,10 @@ export function configured(file: string | undefined, request: typeof fetch = fet
     services.routes = cfg.routes?.map(r => ({
         story: r.story, owner: r.owner, seat: r.seat, identity: digest(r.url),
         async send(message,signal) {
-            const answer = await call(r.url,signal,{ action: 'deliver', ...message },r.token);
+            const answer = await call(r.url,signal,{ action: 'deliver', ...message },r.token,false,true);
             if (answer.accepted !== message.id) throw new Error('Missing receipt');
         },
-        async check(id,signal) { return (await call(r.url,signal,{ action: 'check', id },r.token)).accepted === id; },
+        async check(id,signal) { return (await call(r.url,signal,{ action: 'check', id },r.token,false,true)).accepted === id; },
     })) ?? [];
     return services;
 }

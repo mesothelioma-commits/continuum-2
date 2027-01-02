@@ -68,8 +68,7 @@ export function dialogue(p: Ports, source: State['lines']): readonly StoryLine[]
         return hit;
     });
     if (missing.length) {
-        const texts = new Map<string, string>();
-        for (const r of p.history.revisions(missing)) texts.set(r.id, r.text);
+        const texts = p.history.revisionTexts?.(missing) ?? new Map(p.history.revisions(missing).map(r=>[r.id,r.text]));
         for (let i = 0; i < lines.length; i++) {
             if (lines[i]) continue;
             const l = source[i]!;

@@ -11,6 +11,7 @@ import { firstUnread, readTurns, trackJob } from './read-queue.ts';
 import { readKey, sceneAt } from './scene.ts';
 import { atCommit } from './decisions.ts';
 import { campaignChat } from './launch.ts';
+import { beginTiming } from './turn-timing.ts';
 import { afterTurn, stageTurn } from './stage.ts';
 
 /** Background work recorded with each committed turn (the outbox): a note on it, written by the worker. */
@@ -35,7 +36,7 @@ export function plainWriter(provider: Provider): Director {
     };
 }
 
-async function rewriteAttempt(p:Ports,director:Director,base:Scene,attemptId:string,rewrite:string,signal:AbortSignal) {
+async function rewriteAttempt(p:Ports,director:Director,base:Scene,attemptId:string,rewrite:string,signal:AbortSignal,timing:ReturnType<typeof beginTiming>) {
     const {storyId,branchId}=base, now=()=>p.clock.now().toISOString();
     // Only refresh the text note. Never plan campaign actions or extract effects here.
     const last=base.lines.at(-1), previous=base.lines.at(-2);
@@ -53,7 +54,9 @@ async function rewriteAttempt(p:Ports,director:Director,base:Scene,attemptId:str
     const start=sceneAt(p,{storyId,branchId,seq:last.seq-1,player:previous.text,attemptId});
     const writing:Scene={...base,player:previous.text,lines:base.lines.slice(0,-2),resolvedCampaign:true,
         rewriteText:last.text,campaignStart:start.frame.now,settings:{...base.settings,track:false,background:false}};
-    const draft=await director.turn(writing,signal,()=>{});
+    timing.lap('scene');
+    const draft=await director.turn({...writing,measure:timing.add},signal,()=>{});
+    timing.lap('direction');
     const trace=director.open?undefined:{key:attemptId,storyId,createdAt:now(),trace:draft.trace};
     if(signal.aborted || draft.kind==='stopped'){
         return p.turns.discard(storyId,attemptId,signal.aborted?'interrupted':draft.kind==='stopped'?draft.reason:'failed',
@@ -63,6 +66,7 @@ async function rewriteAttempt(p:Ports,director:Director,base:Scene,attemptId:str
         return stop('The rewrite did not fit the saved scene. The original reply is unchanged.');
     const revision=p.ids.next();
     const job={workKey:'turn-note:'+turn.attemptId+':'+revision,kind:'turn-note',payload:{attemptId:turn.attemptId}};
+    timing.lap('validation');
     return p.turns.commit(storyId,attemptId,{event:p.ids.next(),player:previous.occurrence,playerRevision:previous.revision,
         reply:rewrite,replyRevision:revision},now(),[job],{text:draft.text,draft:draft.draft,
         rewrite:{occurrence:rewrite,parent:last.revision},...(trace?{trace}:{})});
@@ -77,12 +81,15 @@ export async function runAttempt(p: Ports, writer: Provider | Director, storyId:
     const deliver = (e: StoredEvent | null) => { if (e) try { publish(e); } catch { /* a page that misses it reads it from the stream */ } };
     const now = () => p.clock.now().toISOString();
     let done: StoredEvent;
+    const timing=beginTiming(p,storyId,attemptId);
+    let tracked=true;
     try {
         const a = p.turns.attempt(attemptId);
         if (!a) throw new Error('unknown attempt');
         const base = sceneAt(p, { storyId, branchId: a.branchId, seq: a.baseHead, player: playerText, attemptId });
         if(rewrite){
-            const result=await rewriteAttempt(p,director,base,attemptId,rewrite,signal);
+            const result=await rewriteAttempt(p,director,base,attemptId,rewrite,signal,timing);
+            if(result?.type==='changed') { timing.lap('commit'); timing.saved(false); }
             deliver(result);
             if(result?.type!=='changed')return 'discarded';
             try { maybeCheckpoint(p,a.branchId,a.baseHead+1); } catch { /* saved already */ }
@@ -93,7 +100,14 @@ export async function runAttempt(p: Ports, writer: Provider | Director, storyId:
             body.type === 'revision.added' || body.type === 'event.corrected' ||
             (body.type === 'turn.committed' && body.tracked === false)) && firstUnread(p,storyId,a.branchId,readTurns(base.events,base.state),base.head);
         const scene = pending ? { ...base,deferTracking:true } : base;
+        timing.lap('scene');
+        const routing=director.open ? null : p.models.routingRevision();
         const action = await campaignChat(p,scene,director,signal);
+        timing.lap('campaign');
+        if(routing!==null && routing!==p.models.routingRevision()) {
+            deliver(p.turns.discard(storyId,attemptId,'failed',{message:'AI routing changed. Check the current assignments before retrying.'}));
+            return 'discarded';
+        }
         if (action==='limit') {
             deliver(p.turns.discard(storyId,attemptId,'limit',{message:'Campaign interpretation paused by the configured provider limit.'}));
             return 'discarded';
@@ -105,7 +119,8 @@ export async function runAttempt(p: Ports, writer: Provider | Director, storyId:
         }
         const writing=action?.scene??scene;
         const shown = () => !action && (director.open || p.stories.members(storyId) === 1);
-        const draft = await director.turn({ ...writing, allowTrackingHandoff: !action }, signal, piece => { if (shown()) deliver(p.turns.token(storyId, attemptId, piece)); });
+        const draft = await director.turn({ ...writing, measure:timing.add, allowTrackingHandoff: !action }, signal, piece => { if (shown()) deliver(p.turns.token(storyId, attemptId, piece)); });
+        timing.lap('direction');
         const trace = director.open ? undefined : { key: attemptId, storyId, createdAt: now(), trace: draft.trace };
         if (draft.kind === 'stopped') {
             deliver(p.turns.discard(storyId, attemptId, draft.reason, { message: draft.message, text: draft.reason === 'withheld' ? '' : draft.text, ...(trace ? { trace } : {}) }));
@@ -128,12 +143,17 @@ export async function runAttempt(p: Ports, writer: Provider | Director, storyId:
                 ...atCommit(scene,action.changes.events??[],undefined,draft.findings.filter(f=>f.kind==='held'||f.kind==='conflict').length,
                     action.changes.ops?.length??0),
             }}};
+            timing.lap('validation');
             done=p.turns.commit(storyId,attemptId,ids,now(),[...turnJobs(attemptId),...workJobs(due,attemptId,revision)],
                 {...action.changes,text:draft.text,draft:draft.draft,reviews,...(audit?{trace:audit}:{})});
         } else {
             const { jobs, extras } = director.open ? { jobs: [], extras: { text: draft.text } } : settle(p, director, scene, draft, ids, now());
+            tracked=scene.settings.track && extras.tracked!==false;
+            timing.lap('validation');
             done = p.turns.commit(storyId, attemptId, ids, now(), [...turnJobs(attemptId), ...jobs], { ...extras, draft: draft.draft });
         }
+        timing.lap('commit');
+        if(done.type==='committed') timing.saved(tracked);
     } catch {
         deliver(p.turns.discard(storyId, attemptId, signal.aborted ? 'interrupted' : 'failed'));
         return 'discarded';

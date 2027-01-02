@@ -117,14 +117,27 @@ export function stateText(cat: Catalog, scene: Scene, reply = ""): string {
     // The lines stand last: a state too long for the room keeps its end.
     return `${views.map(([m, v]) => `${m}: ${v}`).join('\n')}\n${lines.map(l => `- ${l}`).join('\n')}`;
 }
-const extractInput = (d: DirectorDeps, scene: Scene, reply: string) => ({
+// Scope reuse to this exact attempt and its authorized immutable frame. Small
+// contexts use reply-dependent item priority, so always rebuild their catalogue.
+export function trackerContext(cat:Catalog,scene:Scene) {
+    let stable:string|undefined, packs:string|undefined;
+    return (reply:string,room:number)=>{
+        const state=room<96000 ? stateText(cat,scene,reply) : (stable??=stateText(cat,scene));
+        return state+(packs??=trackerPacks(scene));
+    };
+}
+const extractInput = (d: DirectorDeps, scene: Scene, reply: string, context=trackerContext(d.catalog,scene)) => {
+    const room=d.models.room('extract')??SMALL;
+    const people=peopleOf(scene);
+    return {
     accountOwner: (account: unknown) => {
         const money = scene.state.world['money'] as {accounts?: Record<string,{id:string;name:string;owner:string|null}>} | undefined;
         return Object.values(money?.accounts ?? {}).find(a => [a.id,a.name].some(k => k.toLowerCase() === String(account).trim().toLowerCase()))?.owner ?? null;
     },
-    reply, now: scene.frame.now, player: scene.player, state: stateText(d.catalog, scene, (d.models.room('extract') ?? SMALL).contextTokens<96000 ? reply : '') + trackerPacks(scene), expandAct: (payload: Record<string,unknown>) => expandAct(scene,payload), guide: operationGuide(d.catalog, scene.state.bundle), names: peopleOf(scene).map(p => p.name).join('; '),
-    things: allThings(scene), people: peopleOf(scene), playerName: scene.frame.player ? scene.frame.names[scene.frame.player] ?? null : null, settings: scene.settings, room: (d.models.room('extract') ?? SMALL).contextTokens, output: trackerBudget(d.models.room('extract') ?? SMALL,scene.trackerRetry),
-});
+    reply, now: scene.frame.now, player: scene.player, state: context(reply,room.contextTokens), expandAct: (payload: Record<string,unknown>) => expandAct(scene,payload), guide: operationGuide(d.catalog, scene.state.bundle), names: people.map(p => p.name).join('; '),
+    things: allThings(scene), people, playerName: scene.frame.player ? scene.frame.names[scene.frame.player] ?? null : null, settings: scene.settings, room: room.contextTokens, output: trackerBudget(room,scene.trackerRetry),
+    };
+};
 
 function clockStep(read:Outcome<Extracted>, beats:readonly Candidate[] | null): Step {
     const held = read.value.findings.flatMap(f=>f.ops).filter(o=>o.kind.startsWith('clock.'));
@@ -253,6 +266,22 @@ export function director(d: DirectorDeps): Director {
 
 
     async function turn(scene: Scene, signal: AbortSignal, onText: (piece: string) => void): Promise<Draft> {
+        const pinned = d.models.pin?.();
+        if (!pinned) return write(d,scene,signal,onText);
+        // Switching models during an attempt must not send an existing prompt to a new destination.
+        if (pinned.strict) {
+            const required = ['narrate', ...(scene.settings.track ? ['extract'] : []), ...(scene.settings.review ? ['review'] : [])];
+            const missing = required.filter(purpose => !pinned.ready(purpose));
+            if (missing.length) return { kind:'stopped', reason:'failed', text:'', finish:null,
+                message:'AI routing is missing a permitted connection for ' + missing.join(', ') + '. Check AI connections before retrying.',
+                trace:{ manifest:null, steps:[], edits:[], notes:[] } };
+        }
+        const draft = await write({...d,models:pinned},scene,signal,onText);
+        if (!pinned.current()) return { kind:'stopped', reason:'failed', text:'', finish:null, trace:draft.trace,
+            message:'AI routing changed while writing. No reply was saved. Check AI connections before retrying.' };
+        return draft;
+    }
+    async function write(d: DirectorDeps, scene: Scene, signal: AbortSignal, onText: (piece: string) => void): Promise<Draft> {
         const meta: Meta = { storyId: scene.storyId, attemptId: scene.attemptId }, steps: Step[] = [], notes: string[] = [], made: Edit[] = [];
         let manifest: Manifest | null = null;
         const trace = (): Trace => ({ manifest, steps, edits: made, notes });
@@ -270,7 +299,9 @@ export function director(d: DirectorDeps): Director {
         if (signal.aborted) return stop('interrupted', 'Stopped before anything was written.');
 
         // 2. Whoever is asked something thinks for themselves, from what they alone know.
+        const memoryStart=performance.now();
         const store = storeOf(d.catalog, scene);
+        scene.measure?.('memory',performance.now()-memoryStart);
         const others = scene.frame.present.filter(id => id !== scene.frame.player);
         const asked = reading.parts.some(p => p.mode === 'asks'), characters: CharacterNote[] = [];
         if (asked && others.length && others.length <= 4 && d.models.ready('character')) {
@@ -295,16 +326,20 @@ export function director(d: DirectorDeps): Director {
             const instructions = pass ? [boundary ?? (original
                 ? 'Write the reply afresh in the surrounding language. Use the Latin alphabet throughout ordinary dialogue and narration. Avoid accidental foreign words and mixed alphabets. Preserve intentional names and quotations.'
                 : 'Do not tell what only one person knows, nor hint that there is something untold.')] : [];
+            const composeStart=performance.now();
             const c = composeNarration(scene, store, reading, room, { characters: without.size ? [] : characters, without, notes: instructions });
+            const askStart=performance.now();
+            scene.measure?.('context',askStart-composeStart);
             if (!c.ok && original) { notes.push('Language retry did not fit. Kept the first reply for review.'); break; }
             manifest = c.manifest;
             if (!c.ok) return stop('too-long', `This scene needs about ${c.need} tokens and the model holds ${c.have}. Nothing was left out and nothing was sent: use a model that holds more, or shorten the message or the story's standing rules.`);
             packAvoid = c.avoid;
             const a = await d.models.ask({ purpose: 'narrate', lane: 'core', messages: c.messages, maxOutput: c.maxOutput, ...meta, singleAttempt: !!pass }, AbortSignal.any([signal, AbortSignal.timeout(NARRATE_MS)]), pass || c.secrets.length || characters.length || scene.campaignGuidance || scene.rewriteText ? undefined : preview);
+            scene.measure?.('narration',performance.now()-askStart);
             const r = a.receipt;
             const size=(system:boolean)=>c.messages.reduce((n,m)=>n+(!system||m.role==='system'?estimateTokens(m.content)+4:0),0);
             steps.push({ answerPresent:!!a.text,request:{messages:c.messages.length,before:size(false),final:size(false),system:size(true),output:c.maxOutput,attempt:'ordinary'},role: 'narrate', ok: isComplete(a), why: isComplete(a) ? null : r.error?.message ?? r.finish, dropped: [], receipt: { id: r.id, model: r.model, finish: r.finish, totalMs: r.totalMs,
-            attempts: r.attempts, firstTextMs: r.firstTextMs,
+            ...(r.queueMs===undefined?{}:{queueMs:r.queueMs}), attempts: r.attempts, firstTextMs: r.firstTextMs,
             ...(r.error ? { failure: r.error.kind, uncertain: r.error.ambiguous } : {}), ...(r.inputEstimate!==undefined ? {inputEstimate:r.inputEstimate} : {}), ...(r.outputLimit!==undefined ? {outputLimit:r.outputLimit} : {}), usage: r.usage, costMicros: r.costMicros } });
             if (original) {
                 if (signal.aborted) return stop('interrupted', 'Stopped during language review.', original.text, r.finish);
@@ -344,14 +379,15 @@ export function director(d: DirectorDeps): Director {
             notes.push('written again: the first draft told something private');
         }
 
-        const written = text;
+        const written = text, checkStart=performance.now();
 
         // 4. Read, check and edit the same text at once; a changed text is read and checked again.
         const evidence = evidenceOf(scene.sections, store, scene.frame.player, scene.frame.present)
             .filter(e=>scene.piercingSight?.get(e.id)!==null);
         const reviewRoom = (d.models.room('review') ?? SMALL).contextTokens;
         const review = (reply: string) => (scene.settings.review && d.models.ready('review') ? runRole(d.models, REVIEW, { reply, player: scene.player, evidence, frame: scene.frame, room: reviewRoom, projected:!!scene.campaignStart }, meta, signal) : null);
-        const extract = (reply: string) => (scene.settings.track && !scene.deferTracking && d.models.ready('extract') ? runRole(d.models, EXTRACT, extractInput(d, scene, reply), meta, signal) : null);
+        const context=trackerContext(d.catalog,scene);
+        const extract = (reply: string) => (scene.settings.track && !scene.deferTracking && d.models.ready('extract') ? runRole(d.models, EXTRACT, extractInput(d, scene, reply, context), meta, signal) : null);
         const voice = (scene.state.world['voice'] as { narration?: { avoid?: string[] } | null; voices?: Record<string, { bits?: string[]; phrases?: string[]; ticsOk?: string[] }> } | undefined);
         const tics = scene.settings.edit ? ticsIn(text, scene.lines.filter(l => l.role === 'reply').map(l => l.text), { avoid: [...voice?.narration?.avoid ?? [], ...packAvoid], allowed: Object.values(voice?.voices ?? {}).flatMap(v => [...(v.bits ?? []), ...(v.phrases ?? []), ...(v.ticsOk ?? [])]) }) : [];
         let read: Outcome<Extracted> | null = null, seen: Outcome<Reviewed> | null = null;
@@ -519,6 +555,7 @@ export function director(d: DirectorDeps): Director {
             if (q) findings.push({ kind: 'held', why: 'The words this rests on contradict the story. Decide that first.', quote: c.quote, ops: [c.op], cites: [] });
             return !q;
         });
+        scene.measure?.('checks',performance.now()-checkStart);
         const tracked = !scene.settings.track || (!!read?.ok && !read.value.inconclusive && !read.value.invalidTiming);
         if(read?.ok && !tracked) read={...read,step:{...read.step,why:'No conclusive changes or valid no-change declaration. Check the saved reply.'}};
         if (seen && !seen.ok) notes.push(`not checked: ${seen.step.why}`);
@@ -544,7 +581,7 @@ export function director(d: DirectorDeps): Director {
             const why = 'The original tracker request is no longer available. Check the reply before requesting another read.';
             return { kind:'unread', why, retry:false, trace:{ manifest:null, steps:[], edits:[], notes:[why] } };
         }
-        const result = reuse ? await flight.result : await runRole(d.models, EXTRACT, extractInput(d, scene, reply), { storyId: scene.storyId, attemptId: scene.attemptId, retryFormat: !!scene.retryFormat, trackerRetry: !!scene.trackerRetry }, signal);
+        const result = reuse ? await flight.result : await runRole(d.models.pin?.() ?? d.models, EXTRACT, extractInput(d, scene, reply), { storyId: scene.storyId, attemptId: scene.attemptId, retryFormat: !!scene.retryFormat, trackerRetry: !!scene.trackerRetry }, signal);
         const {read:o, beats, independent, speech} = clockRead(scene,result,reply);
         const trace: Trace = { manifest: null, steps: [o.ok ? clockStep(o,beats) : o.step], edits: [], notes: reuse ? ['Used the original in-flight tracker request.'] : [] };
         if (!o.ok) return { kind: 'unread', why: o.step.why ?? 'it failed', retry: o.retry && !o.ambiguous, trace };
@@ -559,7 +596,8 @@ export function director(d: DirectorDeps): Director {
 
     return {
         async campaignIntent(scene,labels,signal) {
-            if (!d.models.ready('intent')) return null;
+            const models = d.models.pin?.() ?? d.models;
+            if (!models.ready('intent')) return null;
             const {player,present,names,now}=scene.frame;
             const visible=scene.sections.filter(s=>['now','due','schedule','deals','objects'].includes(s.id))
                 .flatMap(s=>s.lines.filter(l=>l.for==='all'||(player && Array.isArray(l.for) && l.for.includes(player))).map(l=>l.text));
@@ -570,20 +608,20 @@ export function director(d: DirectorDeps): Director {
                 recent:scene.lines.slice(-8).map(l=>({role:l.role,text:l.text.slice(-1200)}))};
             const input={message:scene.player,labels,context};
             const meta={storyId:scene.storyId,attemptId:scene.attemptId};
-            let result=await runRole(d.models,CHOICE,input,meta,signal);
+            let result=await runRole(models,CHOICE,input,meta,signal);
             // Retry only a completed, unusable response, never uncertain transport or a valid no-match.
             if(!result.ok && result.retry && !result.ambiguous && !result.waits && !signal.aborted &&
                 result.step.receipt?.finish==='stop') {
                 const retry={...CHOICE,prompt:()=>CHOICE.prompt(input).map(m=>m.role==='system' ?
                     {...m,content:m.content+'\nPrevious format unusable. Return one object with action, quote, certainty, mode and more. Copy the quote from the current message exactly. If there is no matching action use null and certainty none.'}:m)};
-                result=await runRole(d.models,retry,input,meta,signal);
+                result=await runRole(models,retry,input,meta,signal);
             }
             if (result.waits) return 'limit';
             return result.ok ? result.value : 'clarify';
         },
         turn, track,
         due: (scene: Scene, reply: string, ops: readonly Operation[]): Background[] => dueWork(scene, reply, ops).filter(b => d.models.ready(ROLE_OF[b])),
-        background: (role: Background, scene: Scene, signal: AbortSignal): Promise<Proposal> => runBackground(d, role, scene, storeOf(d.catalog, scene), signal),
+        background: (role: Background, scene: Scene, signal: AbortSignal): Promise<Proposal> => runBackground({...d,models:d.models.pin?.() ?? d.models}, role, scene, storeOf(d.catalog, scene), signal),
     };
 }
 /** Which of the fourteen roles does each piece of background work. */

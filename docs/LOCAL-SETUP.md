@@ -85,7 +85,7 @@ Optional. A configured provider can receive story context and charge for calls. 
 
 1. As administrator, open **Administration → AI → Add a connection**. Choose an OpenAI-compatible endpoint, Anthropic or Ollama.
 2. Enter the service address reachable from the server, the model, its limits and any required key. In a container, loopback refers to that container. Save the connection.
-3. Under **Which does the work**, select the connection for **Everything** or set individual assignments. Review spending limits before sending a normal turn.
+3. Under **Which does the work**, select the connection for **Everything** or set individual assignments. For explicit external, hybrid or fully local operation, open **Set up routing** and [review each destination](AI-ROUTING.md). Local servers can optionally [share capacity](AI-RUNTIMES.md). Review spending limits before sending a normal turn.
 4. In an ordinary story, send a short action. Read the reply and inspect **To review** for proposed changes that need a decision.
 
 Protect `model-keys.json` in the data directory separately from [database snapshots](RECOVERY.md). Configure [media and delivery services](OPTIONAL-INTEGRATIONS.md) separately.

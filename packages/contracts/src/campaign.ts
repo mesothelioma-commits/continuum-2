@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { WorldTemplate } from './studio.ts';
+export * from './guided.ts';
 
 const id = z.uuid(), short = z.string().trim().min(1).max(100), text = z.string().trim().min(1).max(800);
 const modulePin = z.strictObject({ id: short, version: short });
