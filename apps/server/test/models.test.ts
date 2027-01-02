@@ -1,5 +1,5 @@
 // P08.1: AI connections over HTTP. Only an administrator sees or changes them; a key goes in and never comes out.
-import { test } from 'node:test';
+import { test, type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -24,7 +24,8 @@ async function world(models?:Double) {
     const as = async (name: string) => {
         const r = await app.inject({ method: 'POST', url: '/api/v2/sessions', payload: { name, password: `${name} long password` } });
         const headers = { cookie: String(r.headers['set-cookie']).split(';')[0]!, 'x-cn2-csrf': r.json().csrf as string };
-        return (method: 'GET' | 'PUT' | 'POST' | 'DELETE', url: string, payload?: object) => app.inject({ method, url: `/api/v2${url}`, headers, ...(payload ? { payload } : {}) });
+        return (method: 'GET' | 'PUT' | 'POST' | 'DELETE', url: string, payload?: object, payloadAsStream = false) =>
+            app.inject({ method, url: `/api/v2${url}`, headers, payloadAsStream, ...(payload ? { payload } : {}) });
     };
     return { app, store, logs, secrets, dir, alex: await as('Alex'), blair: await as('Blair') };
 }
@@ -57,6 +58,102 @@ test('a confirmed synthetic comparison checks actual staged changes and never sw
         assert.doesNotMatch(result.body,/Robin|Sam Reed|Kitchen/);
         assert.deepEqual(w.store.models.assignments(),before);
     } finally {await w.app.close();w.store.close();}
+});
+
+async function slowTrial(t: TestContext, callMs: number, stream = false) {
+    const started = Promise.withResolvers<void>();
+    const models = scripted({ '*': () => {
+        started.resolve();
+        return callMs ? { ...NOTHING, after: new Promise<void>(resolve => setTimeout(resolve, callMs)) } : NOTHING;
+    } });
+    const w = await world(models);
+    t.after(async () => { await w.app.close(); w.store.close(); });
+    await w.alex('PUT', '/admin/models/connections', { connection: CONN });
+    await w.alex('PUT', '/admin/models/assignments', { assignments: [{ purpose: 'shadow', connectionId: 'main' }] });
+    const body = { confirm: 'synthetic-only', routingRevision: w.store.models.routingRevision() };
+    // AbortSignal.timeout uses an internal timer outside the test clock.
+    t.mock.timers.enable({ apis: ['setTimeout', 'setInterval'] });
+    t.mock.method(AbortSignal, 'timeout', (ms: number) => {
+        const controller = new AbortController();
+        setTimeout(() => controller.abort(), ms);
+        return controller.signal;
+    });
+    const run = () => w.alex('POST', '/admin/models/trial', body, stream);
+    const pending = Promise.resolve(run());
+    await started.promise;
+    const tick = async (ms: number) => {
+        t.mock.timers.tick(ms);
+        await new Promise<void>(resolve => setImmediate(resolve));
+    };
+    return { w, models, run, pending, tick, finishQuickly: () => { callMs = 0; } };
+}
+
+test('the comparison survives a minute with JSON whitespace and stays exclusive until the last case', async t => {
+    const { models, run, pending, tick } = await slowTrial(t, 10_000);
+    for (let i = 0; i < 7; i++) await tick(10_000);
+    assert.equal((await run()).json().code, 'busy');
+    assert.equal(models.calls.length, 8);
+    for (let i = 0; i < 5; i++) await tick(10_000);
+    const r = await pending;
+    assert.equal(r.statusCode, 200);
+    assert.equal(r.headers['x-accel-buffering'], 'no');
+    assert.equal(r.headers['cache-control'], 'no-store');
+    assert.match(String(r.headers['content-type']), /^application\/json/);
+    assert.match(r.body, /^\n{8}\{/);
+    assert.equal(r.json().cases.length, 6);
+    assert.equal(models.calls.length, 12);
+});
+
+test('the full comparison expires at ten minutes, cancels the active call and releases its slot', async t => {
+    const { models, run, pending, tick, finishQuickly } = await slowTrial(t, 55_000);
+    for (let i = 0; i < 10; i++) await tick(55_000);
+    await tick(49_999);
+    assert.equal(models.calls.length, 11);
+    assert.equal(models.receipts.length, 10);
+    await tick(1);
+    const r = await pending;
+    assert.equal(r.statusCode, 200); // Already streaming whitespace.
+    assert.equal(r.json().code, 'refused');
+    assert.equal(r.json().traceId, r.headers['x-trace-id']);
+    assert.match(r.json().message, /ten-minute limit/);
+    assert.equal(models.receipts.at(-1)?.finish, 'cancelled');
+    assert.equal(models.calls.length, 11);
+    finishQuickly();
+    assert.equal((await run()).json().cases.length, 6);
+    assert.equal(models.calls.length, 23);
+});
+
+test('signing out during a slow trial stops further dispatch and withholds results', async t => {
+    const { w, models, pending, tick } = await slowTrial(t, 40_000);
+    await tick(15_000);
+    await w.alex('DELETE', '/sessions/current');
+    await tick(15_000);
+    const r = await pending;
+    assert.equal(r.json().code, 'refused');
+    assert.equal(models.calls.length, 1);
+    assert.equal(models.receipts[0]?.finish, 'cancelled');
+    assert.doesNotMatch(r.body, /cases|Robin|Kitchen/);
+});
+
+test('the browser receives a heartbeat before results and disconnect cancels the active tracker', async t => {
+    const { models, pending, tick } = await slowTrial(t, 40_000, true);
+    await tick(15_000);
+    const r = await pending;
+    assert.equal(r.stream().read().toString(), '\n');
+    assert.equal(models.receipts.length, 0);
+    r.raw.res.destroy();
+    await tick(0);
+    assert.equal(models.calls.length, 1);
+    assert.equal(models.receipts[0]?.finish, 'cancelled');
+});
+
+test('shutdown cancels a trial before its first heartbeat and retains the normal HTTP error', async t => {
+    const { w, models, pending } = await slowTrial(t, 40_000);
+    await w.app.close();
+    const r = await pending;
+    assert.equal(r.statusCode, 422);
+    assert.equal(r.json().code, 'refused');
+    assert.equal(models.receipts[0]?.finish, 'cancelled');
 });
 
 test('routing and assignments change together only for administrators and survive older client writes', async () => {

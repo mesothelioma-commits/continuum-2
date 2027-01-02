@@ -136,7 +136,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
     });
 
     /** The per-request context, or a 401 already sent. */
-    const contextFor = (req: FastifyRequest, reply: FastifyReply): Context | null => {
+    const contextFor = (req: FastifyRequest, reply: FastifyReply, timeoutMs = 60_000): Context | null => {
         if (req.signed && req.headers['x-cn2-account'] && req.headers['x-cn2-account'] !== req.signed.account.id) {
             void fail(reply,'unauthenticated','The signed-in account changed.'); return null;
         }
@@ -144,7 +144,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
         return Object.freeze({
             accountId: req.signed.account.id, worldId: null, campaignId: null, branchId: null, actorId: null,
             principal: Object.freeze({ kind: 'account' as const, id: req.signed.account.id }), authEpoch: req.signed.authEpoch, baseRevision: null,
-            now: p.clock.now(), traceId: String(req.id), signal: AbortSignal.timeout(60_000),
+            now: p.clock.now(), traceId: String(req.id), signal: AbortSignal.timeout(timeoutMs),
         });
     };
 

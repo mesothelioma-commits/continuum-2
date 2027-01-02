@@ -1,8 +1,8 @@
 // AI connections, what uses them, spending limits and the pause (P08.1). Administrators only (403 to anyone else
 // signed in); no answer ever holds a key. Any member of a story may read what its calls used.
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
-import { TrackerTrialRequest,TrackerTrial } from '@cn2/contracts';
-import { CATALOG,trackerTrial,type Models } from '@cn2/application';
+import { TrackerTrialRequest,TrackerTrial,type ErrorBody } from '@cn2/contracts';
+import { CATALOG,trackerTrial,resolveSession,type Models } from '@cn2/application';
 import { director } from '@cn2/intelligence';
 import { AssignModels, Id, ModelConnection, PauseModels, SaveConnection, SetLimits, type ErrorCode } from '@cn2/contracts';
 import { assignModels, modelSettings, pauseModels, removeConnection, saveConnection, setLimits, type AdminPorts, type AdminResult, type Context, type Ports } from '@cn2/application';
@@ -11,7 +11,7 @@ export type RouteKit = Readonly<{
     models?: Models|undefined;
     ports: Ports;
     admin: AdminPorts;
-    contextFor: (req: FastifyRequest, reply: FastifyReply) => Context | null;
+    contextFor: (req: FastifyRequest, reply: FastifyReply, timeoutMs?: number) => Context | null;
     fail: (reply: FastifyReply, code: ErrorCode, message: string, retryable?: boolean) => FastifyReply;
 }>;
 export function modelRoutes(app: FastifyInstance, k: RouteKit): void {
@@ -37,11 +37,14 @@ export function modelRoutes(app: FastifyInstance, k: RouteKit): void {
         const ctx = contextFor(req, reply);
         return ctx ? send(reply, modelSettings(ctx, admin)) : reply;
     });
-    let comparing=false;
+    let comparing: AbortController | null = null;
+    app.addHook('preClose', async () => { comparing?.abort(); });
     app.post('/api/v2/admin/models/trial',async(req,reply)=>{
-        const ctx=contextFor(req,reply);
+        // All twelve calls share one ten-minute deadline. Each role still has its own shorter timeout.
+        const ctx=contextFor(req,reply,600_000);
         if(!ctx) return reply;
-        const allowed=()=>k.ports.admins.isAdmin(ctx.accountId);
+        const token=req.signed!.tokenHash;
+        const allowed=()=>k.ports.admins.isAdmin(ctx.accountId) && !!resolveSession(k.ports,token);
         if(!allowed()) return send(reply,{kind:'forbidden'});
         const requested=TrackerTrialRequest.safeParse(req.body);
         if(!requested.success) return fail(reply,'malformed','Confirm a synthetic tracker comparison.');
@@ -52,25 +55,51 @@ export function modelRoutes(app: FastifyInstance, k: RouteKit): void {
             !k.ports.models.assignments().some(a=>a.purpose==='shadow'))
             return fail(reply,'refused','Assign both the current tracker and a comparison tracker first.');
         const cancel=new AbortController(), close=()=>cancel.abort();
-        const signal=AbortSignal.any([cancel.signal,ctx.signal,AbortSignal.timeout(600000)]);
+        const signal=AbortSignal.any([cancel.signal,ctx.signal]);
+        const current=()=>allowed() && (!pinned || pinned.current());
         const writer=(purpose:string)=>director({catalog:CATALOG,models:{
             ready:()=>models.ready(purpose),room:()=>models.room(purpose),
             ask:(r,s)=>{
                 s.throwIfAborted();
-                if(!allowed() || (pinned && !pinned.current())) throw new Error('Revoked');
+                if(!current()) throw new Error('Revoked');
                 return models.ask({...r,purpose,storyId:null,attemptId:null,singleAttempt:true,lane:'background'},s);
             },
         }});
-        comparing=true;
-        reply.raw.once('close',close);
+        comparing=cancel;
+        const res=reply.raw;
+        res.once('close',close);
+        // Keep idle proxies connected. Leading whitespace is valid JSON, so old clients still
+        // read a single document. Delay committing 200 so quick failures retain their HTTP status.
+        const beat=setInterval(()=>{
+            if(signal.aborted || res.destroyed) return;
+            try {
+                if(!current()) return close();
+                if(!res.headersSent){
+                    reply.hijack();
+                    res.writeHead(200,{
+                        'content-type':'application/json; charset=utf-8', 'x-accel-buffering':'no',
+                        'cache-control':'no-store', 'x-trace-id':ctx.traceId,
+                    });
+                }
+                res.write('\n');
+            } catch { close(); }
+        },15_000);
         try {
-            const result=await trackerTrial(writer('extract'),writer('shadow'),signal);
-            return TrackerTrial.parse(result);
+            const result=TrackerTrial.parse(await trackerTrial(writer('extract'),writer('shadow'),signal));
+            signal.throwIfAborted();
+            if(!current()) throw new Error('Revoked');
+            if(!res.headersSent) return result;
+            res.end(JSON.stringify(result));
         } catch {
-            return fail(reply,'refused','Comparison stopped. Check access, assignments and availability.');
+            if(res.destroyed) return;
+            const message=ctx.signal.aborted ? 'The comparison reached its ten-minute limit.' :
+                'Comparison stopped. Check access, assignments and availability.';
+            if(!res.headersSent) return fail(reply,'refused',message);
+            res.end(JSON.stringify({code:'refused',message,traceId:ctx.traceId,retryable:false} satisfies ErrorBody));
         } finally {
-            comparing=false;
-            reply.raw.off('close',close);
+            clearInterval(beat);
+            comparing=null;
+            res.off('close',close);
         }
     });
     put('/api/v2/admin/models/connections', SaveConnection, (ctx, b) => saveConnection(ctx, admin, b.connection, b.key));

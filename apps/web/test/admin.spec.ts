@@ -131,4 +131,45 @@ test('save a scheduled private route, inspect it after reload and require confir
     await page.getByText('Compare trackers',{exact:true}).click();
     await expect(button('Run 12 synthetic requests')).toBeVisible();
     await expect(page.getByText(/No stories are read or changed/)).toBeVisible();
+
+    await test.step('a comparison can pass one minute, report a late error or stop while reading the response',async()=>{
+        await page.clock.install();
+        await page.evaluate(()=>{
+            const real=window.fetch.bind(window), encoder=new TextEncoder();
+            let run=0;
+            window.fetch=async(input,init)=>{
+                if(input!=='/api/v2/admin/models/trial')return real(input,init);
+                const result=++run===1?{version:1,cases:[],passed:true}:
+                    {code:'refused',message:'Comparison expired.',traceId:'test',retryable:false};
+                return new Response(new ReadableStream({
+                    start(stream){
+                        // The server has sent a heartbeat so even a late error arrives as HTTP 200.
+                        stream.enqueue(encoder.encode(' \n'));
+                        const timer=setTimeout(()=>{
+                            stream.enqueue(encoder.encode(JSON.stringify(result)));
+                            stream.close();
+                        },75_000);
+                        init?.signal?.addEventListener('abort',()=>{
+                            clearTimeout(timer);
+                            stream.error(new DOMException('Stopped','AbortError'));
+                        },{once:true});
+                    },
+                }),{headers:{'content-type':'application/json'}});
+            };
+        });
+        const run=button('Run 12 synthetic requests'), stop=button('Stop comparison');
+        await run.click();
+        await page.clock.fastForward(61_000);
+        await expect(page.getByText(/Comparing trackers.*ten minutes/)).toBeVisible();
+        await page.clock.fastForward(15_000);
+        await expect(page.getByText(/Candidate passed these cases/)).toBeVisible();
+        await run.click();
+        await page.clock.fastForward(76_000);
+        await expect(page.getByRole('alert')).toHaveText('Comparison expired.');
+        await run.click();
+        await page.clock.fastForward(61_000);
+        await stop.click();
+        await expect(page.getByRole('alert')).toContainText('Stopped.');
+        await expect(run).toBeEnabled();
+    });
 });

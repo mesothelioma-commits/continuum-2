@@ -1,8 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
-import { TrackerTrial } from '@cn2/contracts';
-import { call, ApiError } from './protocol/api.ts';
-import { privateModelUrl, RUNTIME_DEFAULTS, type RuntimeContract, type ModelRouting } from '@cn2/contracts';
-import type { ModelSettings } from './protocol/api.ts';
+import { ErrorBody, TrackerTrial, privateModelUrl, RUNTIME_DEFAULTS, type RuntimeContract, type ModelRouting } from '@cn2/contracts';
+import { call, ApiError, type ModelSettings } from './protocol/api.ts';
 
 const explanations = {
     legacy:'Uses the assigned connection or the default for each task.',
@@ -85,7 +83,11 @@ export function Trial({settings:m}:{settings:ModelSettings}) {
         control.current=abort;
         working(true);set(null);
         try {
-            set(await call('POST','/admin/models/trial',TrackerTrial,{confirm:'synthetic-only',routingRevision:m.routingRevision},undefined,undefined,abort.signal));
+            // JSON whitespace keeps slow comparisons connected. After that first write the server
+            // can still send its normal error body, but the HTTP status has already been sent.
+            const result=await call('POST','/admin/models/trial',TrackerTrial.or(ErrorBody),{confirm:'synthetic-only',routingRevision:m.routingRevision},undefined,undefined,abort.signal);
+            abort.signal.throwIfAborted();
+            set('message' in result?result.message:result);
         } catch(e) {
             set(abort.signal.aborted?'Stopped. Completed calls may still be billed.':e instanceof ApiError && e.body?e.body.message:'Could not complete the comparison.');
         } finally { working(false); }
@@ -93,7 +95,8 @@ export function Trial({settings:m}:{settings:ModelSettings}) {
     return <details><summary>Compare trackers</summary><div className="stack">
         <p>Current · {current??'Unavailable'}<br/>Candidate · {candidate??'Unavailable'}</p>
         <p>Six fictional scenes. Up to 12 model requests may incur charges. No stories are read or changed. This never switches your tracker.</p>
-        {busy?<button type="button" onClick={()=>control.current?.abort()}>Stop comparison</button>:
+        {busy?<><p role="status">Comparing trackers. This can take up to ten minutes. Stay on this page to keep the comparison running.</p>
+            <button type="button" onClick={()=>control.current?.abort()}>Stop comparison</button></>:
             <button type="button" disabled={!current||!candidate} onClick={()=>void compare()}>Run 12 synthetic requests</button>}
         {typeof result==='string'?<p role="alert">{result}</p>:result && <>
             <p role="status">{result.passed?'Candidate passed these cases.':'Candidate needs review.'} This small check cannot establish overall quality.</p>

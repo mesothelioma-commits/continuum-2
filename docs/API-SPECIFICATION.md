@@ -97,7 +97,7 @@ The routes in use today, under `/api/v2`. Each change names `expectedHead` (`s<s
 | DELETE /admin/models/connections/{id} | | Removes the connection, its key and what used it |
 | PUT /admin/models/assignments | `assignments`, optional `routing` and `routingRevision` | Replaces assignments. Changing routing requires the current revision. Conflicts return 409. |
 | PUT /admin/models/limits, pause | `limits` or `paused` | Replaces limits or sets the pause (`off`, `background`, `all`) |
-| POST /admin/models/trial | `confirm` and `routingRevision` | [Explicit synthetic tracker comparison](AI-TRACKER-TRIAL.md), administrator only |
+| POST /admin/models/trial | `confirm` and `routingRevision` | [Synthetic tracker comparison](AI-TRACKER-TRIAL.md), administrator only. Up to ten minutes. After a whitespace heartbeat, HTTP 200 contains either `TrackerTrial` or `ErrorBody`. |
 | POST /campaigns/guide | `generate` or `rehearse` | [Guided draft proposals and initialization preview](AI-CREATION.md), authenticated, no install |
 | GET /admin/models/calls, GET /stories/{id}/calls | | Receipts of the last 200 model calls: all of them (administrators), or one story's (its members) |
 | POST /stories/{id}/stop | | Stops the reply being written; `stopped` is false when there is none. Not for viewers |
